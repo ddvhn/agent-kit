@@ -1,6 +1,6 @@
 ---
 name: testing-cloud-functions
-description: Write, run, and debug Firebase Functions tests — pure domain unit tests, repository and migrator suites against the Firestore emulator, callable/HTTP/trigger/task integration suites against the full emulator stack — with entity builders and provider mocks. Use when adding or changing tests, covering changed behavior, running suites, or changing test infrastructure and provider mocks.
+description: Write, run, and debug Firebase Functions tests (domain units, repositories on the Firestore emulator, callable and trigger integration). Use when adding tests or changing test infrastructure.
 ---
 
 # Testing
@@ -82,3 +82,10 @@ Commands: `CLAUDE.md` → Verification. The narrowest suite while iterating; bot
 - [ ] Provider mocks match the policy (no paid or remote calls)
 - [ ] Test-only code stays in the test tree
 - [ ] Targeted command passes; failures reported exactly
+
+## Gotchas
+
+- Behind an HTTPS proxy, unset `HTTPS_PROXY` / `https_proxy` for the test command, or the client SDK sends emulator calls on localhost through the proxy and they fail.
+- A crashed emulator build can leave its temporary build folder behind, and the next lint run fails on it: delete it before re-running.
+- ESLint and a full integration suite run out of memory next to other heavy jobs: raise `NODE_OPTIONS=--max-old-space-size=4096` and shard the integration suite on small machines.
+- Restarting the Auth emulator invalidates the ID tokens of every connected client app; sign them in again before treating their errors as backend bugs.

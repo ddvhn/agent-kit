@@ -1,6 +1,6 @@
 ---
 name: writing-background-functions
-description: Write Firestore / Storage triggers, scheduled functions, and Cloud Tasks queues in a Firebase Functions backend — at-least-once delivery and idempotency (event id dedupe or state compare-and-set), retries and poison events, enqueue after commit, no irreversible side effects in transactions, structured logging without personal data, cold starts, global init, concurrency, and minInstances. Use when adding or changing a trigger, schedule, task queue handler, or the code that enqueues tasks.
+description: Write Firestore/Storage triggers, schedules, and Cloud Tasks queues (idempotency, retries, enqueue after commit). Use when adding or changing a trigger, schedule, or task handler.
 ---
 
 # Background functions

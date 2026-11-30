@@ -1,6 +1,6 @@
 ---
 name: writing-go-use-cases
-description: Write or change a use case in a Go backend module — one file and one struct named verb-first with Run(ctx, in) (out, error), its input and output types, the permission check on the actor and resource, domain functions for the rules, one transaction through the Transactor with the change hint, audit row, and jobs in it, typed errors, and table-driven unit tests with an in-memory Transactor plus integration coverage. Use when adding business behavior, a state transition, or a write path, or when refactoring a module-wide Service into use cases.
+description: "Write a Go use case: one struct, Run, permission check, one transaction, typed errors, tests. Use when adding business behavior, a state transition, or a write path."
 ---
 
 # Writing Go use cases

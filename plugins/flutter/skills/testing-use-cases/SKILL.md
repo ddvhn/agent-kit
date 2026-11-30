@@ -1,6 +1,6 @@
 ---
 name: testing-use-cases
-description: Test-drive domain logic in a Flutter app the kit way — write the failing test first from the acceptance criteria, unit-test use cases, entities, drafts, and calculators in the pure-Dart domain package with dart test and mocktail repository doubles (fallback values for enums and record params), stream assertions with emitsInOrder, error mapping and pass-through, no Flutter in domain tests, blocs covered through their screen's widget tests (bloc_test only by exception), and how this layer fits with repository round-trips and Patrol flows. Use when adding or changing a use case, a domain rule, an entity method, or a calculator, when fixing a domain bug (reproduce it in a test first), or when setting up domain or bloc unit tests.
+description: "Test-drive domain logic: use cases, entities, calculators with dart test and mocktail doubles. Use when adding or changing a use case or domain rule, or reproducing a domain bug."
 ---
 
 # Testing use cases

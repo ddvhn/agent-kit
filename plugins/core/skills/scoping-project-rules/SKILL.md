@@ -1,6 +1,6 @@
 ---
 name: scoping-project-rules
-description: Split a repository's own agent rules (CLAUDE.md and .claude/rules) by path, so each session loads only the rules for the files it touches — measure what loads, move screen, feature, later-feature, and tooling sections word for word into path-scoped files, leave pointers, check that no line is lost and every glob matches the real code and tests, review, and measure again. Use when a repository's loaded rules grow past the budget, when a session over several repositories carries the neighbor's rules, or when the user asks to slim, split, or scope project rules.
+description: Split a repository's CLAUDE.md and .claude/rules into path-scoped files so sessions load less. Use when loaded rules grow past the budget or the user asks to slim rules.
 ---
 
 # Scoping project rules

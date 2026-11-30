@@ -1,6 +1,6 @@
 ---
 name: adding-flutter-auth
-description: Add sign-in to a kit Flutter app — the AuthService over Firebase Auth, the Session model and SessionRepository, ObserveSessionUseCase and the app-wide ObserveSessionBloc, the router's auth redirect with deep-link return, the web restore wait, clearing the previous user's cached data on a user change, emulator wiring, and the tests. Use when the app gets its first signed-in screen, a sign-in or sign-out flow, an auth gate on routes, or when one user's data shows to another.
+description: Add sign-in to a Flutter app (AuthService, session, auth redirect, clearing cached data on user change). Use for the first signed-in screen, sign-in/out flows, or auth gates.
 ---
 
 # Adding auth

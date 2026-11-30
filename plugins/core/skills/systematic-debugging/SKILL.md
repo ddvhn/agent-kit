@@ -1,6 +1,6 @@
 ---
 name: systematic-debugging
-description: Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes
+description: "Root-cause debugging: reproduce, isolate, hypothesize, prove with a failing test. Use for any bug, failing or flaky test, or unexpected behavior, before proposing a fix."
 ---
 
 # Systematic Debugging

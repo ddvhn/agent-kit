@@ -1,6 +1,6 @@
 ---
 name: calling-cloud-functions
-description: Add or change Firebase callable clients (API client method, wire model, DTO) in a Flutter app. Use when wiring a new Cloud Function, changing request/response JSON, region, or pagination.
+description: Add or change a Firebase callable client in Flutter (API client method, wire model, DTO). Use when wiring a new Cloud Function or changing its JSON, region, or pagination.
 ---
 
 # Calling Cloud Functions

@@ -1,6 +1,6 @@
 ---
 name: scaffolding-functions-backend
-description: Create a Firebase Functions backend from scratch the kit way, or bring an existing one onto the kit layout — functions/ folders by layer, package.json scripts and Node engines, tsconfig path aliases, ESLint, firebase.json with emulators, Functions v2 API choice and shared options, callable middleware (auth, Zod, typed error to HttpsError mapping), DB registry with typed converter and versioned schemas, params and secrets, the emulator test harness, CI, and what to record in CLAUDE.md. Use when starting a new backend, adding the first callable or entity to an empty one, or unifying an existing backend's structure.
+description: Create a Firebase Functions backend the kit way or align an existing one (layers, middleware, DB registry, emulator harness). Use when starting a backend or unifying its structure.
 ---
 
 # Scaffolding a Functions backend

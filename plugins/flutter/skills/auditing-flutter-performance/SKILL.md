@@ -1,6 +1,6 @@
 ---
 name: auditing-flutter-performance
-description: Audit and optimize Flutter performance — jank, rebuilds, lists, maps, images, network calls, and local DB.
+description: Audit and optimize Flutter performance (jank, rebuilds, lists, maps, images, network, local DB). Use when a screen is slow or janky or asked to optimize.
 ---
 
 # Performance Audit

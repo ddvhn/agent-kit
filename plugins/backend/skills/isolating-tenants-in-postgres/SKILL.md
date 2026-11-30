@@ -1,6 +1,6 @@
 ---
 name: isolating-tenants-in-postgres
-description: Set up or extend multi-tenant isolation in a shared Postgres database — database roles (owner, application without BYPASSRLS, system), schemas per module, transaction-local tenant context with set_config, forced fail-closed Row-Level Security policies, composite (tenant_id, id) foreign keys, append-only triggers, read-only global tables, and the tests that prove isolation. Use when creating the first tenant table, adding a tenant table or a cross-scope policy, adding a global job that spans tenants, or reviewing tenant isolation.
+description: Multi-tenant isolation in Postgres (roles, Row-Level Security, tenant context, composite keys). Use when adding a tenant table or policy, a cross-tenant job, or reviewing isolation.
 ---
 
 # Isolating tenants in Postgres

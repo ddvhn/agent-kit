@@ -37,11 +37,42 @@ for f in "$kit"/plugins/*/skills/*/SKILL.md; do
   dir=$(basename "$(dirname "$f")")
   name=$(sed -n '2s/^name: //p' "$f")
   [ "$name" = "$dir" ] || bad "skill name '$name' != folder '$dir'"
-  desc=$(sed -n 's/^description: //p' "$f")
-  [ -n "$desc" ] || bad "skill $dir has no description"
-  [ ${#desc} -le 1024 ] || bad "skill $dir description is ${#desc} chars; keep it under 1024"
   names+="$name"$'\n'
 done
+# Claude Code lists every skill as "- plugin:name: description" within a budget of
+# 1% of the context window in characters (8,000 at 200k tokens); past it,
+# descriptions collapse to bare names and those skills stop triggering. Keep each
+# description a short "what + Use when" line and core plus one stack under 10,000.
+if command -v python3 >/dev/null 2>&1; then
+  listing=$(python3 -I - "$kit" <<'PY'
+import glob, os, re, sys
+kit = sys.argv[1]
+sizes = {}
+for f in sorted(glob.glob(os.path.join(kit, 'plugins/*/skills/*/SKILL.md'))):
+    plugin, name = f.split(os.sep)[-4], f.split(os.sep)[-2]
+    head = open(f).read().split('\n---\n', 1)[0]
+    m = re.search(r'^description: *(.*)$', head, re.M)
+    desc = (m.group(1) if m else '').strip()
+    if desc[:1] in '"\'':
+        desc = desc[1:-1]
+    if not desc or desc in ('>-', '>', '|', '|-'):
+        print(f"FAIL skill {plugin}:{name} needs a one-line description (no folded or empty value)")
+        continue
+    if len(desc) > 200:
+        print(f"FAIL skill {plugin}:{name} description is {len(desc)} chars; keep it at 200 or less")
+    sizes[plugin] = sizes.get(plugin, 0) + len(f"- {plugin}:{name}: {desc}") + 1
+for plugin, size in sizes.items():
+    total = size + (sizes.get('core', 0) if plugin != 'core' else 0)
+    label = plugin if plugin == 'core' else f"core + {plugin}"
+    print(("ok   " if total <= 10000 else "FAIL ") + f"skill listing {label}: {total} chars (limit 10000)")
+PY
+)
+  while IFS= read -r line; do
+    case $line in ok*) ok "${line#ok   }" ;; FAIL*) bad "${line#FAIL }" ;; esac
+  done <<< "$listing"
+else
+  skip "skill listing budget (python3 not installed)"
+fi
 dupes=$(printf '%s' "$names" | sort | uniq -d)
 [ -z "$dupes" ] && ok "skill names unique across plugins" || bad "duplicate skill names: $dupes"
 for f in "$kit"/plugins/*/agents/*.md; do
@@ -145,6 +176,13 @@ if command -v gofmt >/dev/null 2>&1; then
 else
   skip "edit hook Go checks (go not installed)"
 fi
+careful="$kit/plugins/core/scripts/block-risky-command.sh"
+for c in 'rm -rf build' 'git push --force origin main' 'git push origin --delete old' 'git reset --hard HEAD~1' 'psql -c "DROP TABLE users"' 'firebase deploy --only functions' 'kubectl delete pod x'; do
+  jq -n --arg c "$c" '{tool_input:{command:$c}}' | bash "$careful" 2>/dev/null; [ $? -eq 2 ] && ok "careful blocks: $c" || bad "careful let through: $c"
+done
+for c in 'git push -u origin feature/x' 'git status' 'rm notes.txt' 'gcloud logging read severity>=ERROR' 'psql -c "DELETE FROM jobs WHERE id = 1"'; do
+  jq -n --arg c "$c" '{tool_input:{command:$c}}' | bash "$careful" 2>/dev/null && ok "careful allows: $c" || bad "careful blocked: $c"
+done
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/flutter/.claude/rules/ui" "$tmp/firebase-functions/.claude"

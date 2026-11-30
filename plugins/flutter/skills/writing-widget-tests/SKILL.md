@@ -1,6 +1,6 @@
 ---
 name: writing-widget-tests
-description: Write Flutter widget and golden tests for a screen the kit way — pumpScreen with the real theme, localization, platform, text scale, and size; the screen's real blocs registered in GetIt over mocktail use cases; every control in every state (enabled, disabled, loading, success, each error, offline, empty, maximum); double and concurrent taps, back during a submit, disposal before the answer; accessibility guidelines and overflow at large text; base and stress goldens with bundled fonts and --update-goldens. Use when adding or changing a screen, a screen state, a shared widget, or a bloc (blocs are tested through their screen).
+description: "Widget and golden tests for a screen: every control in every state, taps, large text, goldens. Use when adding or changing a screen, a screen state, a shared widget, or a bloc."
 ---
 
 # Writing widget tests

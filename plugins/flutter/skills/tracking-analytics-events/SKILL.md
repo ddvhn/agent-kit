@@ -1,6 +1,6 @@
 ---
 name: tracking-analytics-events
-description: Add product analytics to a Flutter app the kit way — one Analytics contract in domain, a sealed AnalyticsEvent per tracking-plan event with ids only, a buffered batch sender in data (persisted buffer, flush by size, age, interval, on background and on network, a 503 or offline keeps the buffer), screen views from route names, consent and opt-out, a fake for tests, and optional Diagnostics breadcrumbs and a local log file for support. Use when adding analytics, a new tracked event or property, screen tracking, or support diagnostics.
+description: "Product analytics: Analytics contract, sealed events with ids only, batched sender, consent. Use when adding analytics, a tracked event, or screen tracking."
 ---
 
 # Tracking analytics events

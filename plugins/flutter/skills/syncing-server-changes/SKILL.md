@@ -1,6 +1,6 @@
 ---
 name: syncing-server-changes
-description: Requirements and test checklist for keeping a Flutter app's local store in step with the server through "hint, then delta", for apps that declare delta sync — a full bundle on first load, a delta endpoint with one cursor per account, removals, unknown topics skipped, an expired cursor (by the server's code) reloading the bundle, rows with an open queue item never overwritten, coalesced sync runs, triggers (push, silent push, resume, screen open, sent queue item, poll timer), foreground polling with jitter and the server's poll-after hint that stays paused while a poll is in flight, freshness and stale warnings. The project writes the code against these requirements, test first. Use when adding sync, a new synced entity or topic, polling for a screen, handling silent pushes, or fixing stale or duplicated data.
+description: Requirements and tests for hint-then-delta sync into the local store (cursor, triggers, polling). Use when adding sync or a synced entity, polling, silent pushes, or fixing stale data.
 ---
 
 # Syncing server changes

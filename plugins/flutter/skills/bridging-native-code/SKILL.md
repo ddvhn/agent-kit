@@ -1,6 +1,6 @@
 ---
 name: bridging-native-code
-description: Call platform code from a Flutter app with pigeon — the API definition in the data package, generated Dart, Kotlin, and Swift committed and checked for freshness, the native implementation registered in the plugin or AppDelegate / MainActivity, a Dart adapter behind a data-layer contract, a web no-op or JS interop variant chosen by a factory, a fake for tests, and errors mapped to the data layer's exceptions. Use when a feature needs a native API no package offers (monotonic time with sleep, boot id, a Keystore / Secure Enclave key, backup exclusion, a system setting), or replacing a hand-written MethodChannel.
+description: Call native iOS/Android code with pigeon behind a data-layer contract, with a web variant and a fake. Use when a feature needs a native API no package offers.
 ---
 
 # Bridging native code

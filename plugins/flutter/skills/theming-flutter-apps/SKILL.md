@@ -1,6 +1,6 @@
 ---
 name: theming-flutter-apps
-description: Theme a Flutter app the kit way — ThemeColors (a ThemeExtension of semantic color tokens named element-tone-variant, light and dark palettes), AppThemeX (a ThemeExtension holding one component theme per shared widget or screen with its text styles, decorations, button styles, and sizes, built by makeAppThemeX from the colors), theme.dart's makeTheme(platform:, brightness:) turning both into a ThemeData per platform and brightness with Material component themes, and palettes generated from a design-token file when the design has one; widgets read AppThemeX.of(context).fooPage and ThemeColors.of(context), never hardcoded colors or text styles. Use when creating the theme of a new app, adding a color token or a component theme, styling a new screen or shared widget, adding dark mode, or replacing hardcoded colors and text styles in widgets.
+description: Theme tokens and component themes (ThemeColors, AppThemeX, makeTheme), dark mode. Use when styling a screen or widget, adding a color token, or removing hardcoded colors and styles.
 ---
 
 # Theming Flutter apps

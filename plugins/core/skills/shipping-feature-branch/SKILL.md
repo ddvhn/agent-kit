@@ -1,6 +1,6 @@
 ---
 name: shipping-feature-branch
-description: Ship a large feature (size L) on a feature branch — the note to the user before it starts, one small task PR per task into the feature branch (tests-first commit with the red run, implementation, local checks, review loop, PR description with the project's required sections such as Load and Compliance, merge per the project's merge policy), independent tasks in parallel worktrees while others are in review (up to the project's cap), a feature spanning backend and client (the contract PR first with fixtures, then both sides in parallel on mocks, an integration pass before the audit), keeping the branch fresh, then the final audit, demo, and merge commit into develop; also the release (develop → main, tag, live smoke, deploy, rollback) and hotfix steps. Use when delivering-changes sizes a request L, or the user asks for a feature branch.
+description: "Ship a size-L feature on a feature branch: task PRs, parallel tasks, backend + client, final audit, release, hotfix. Use when delivering-changes sizes a request L or a feature branch is asked for."
 ---
 
 # Shipping a feature branch

@@ -1,6 +1,6 @@
 ---
 name: persisting-with-isar
-description: Persist data locally in a Flutter app with Isar (isar_plus) — set up the database store (DatabaseClient contract, lazily initialized IsarDatabase, in-memory web variant), add Db models and their DTO conversions, read and save with timestamps, TTL-aware cache-then-network repositories, schema changes, and database tests (Isar core in flutter_test_config.dart). Use when adding offline caching or a new persisted entity, changing a Db model or schema, wiring the database in DI, or writing database round-trip tests.
+description: Local persistence with Isar (DatabaseClient, Db models, cache-then-network, schema changes, tests). Use when adding offline caching or a persisted entity, or changing a Db model.
 ---
 
 # Persisting with Isar

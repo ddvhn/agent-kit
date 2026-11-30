@@ -1,6 +1,6 @@
 ---
 name: testing-backends
-description: Stack-independent backend test design — the edge-case checklist, table-driven and property-based tests, fuzzing and mutation testing, contract validation and error-code coverage, route and cross-tenant census, idempotency and race tests, coverage gates with a closed exclusion list, fakes for paid providers and blocked network, the manual live smoke with a spend cap, and load and chaos runs by stage. Use when planning what to test for a backend change, setting up a backend test policy or coverage gate, writing a live smoke, or planning load and chaos tests. Go how-to: testing-go-backends.
+description: Stack-independent backend test design (edge cases, census, idempotency, races, coverage gate, live smoke, load). Use when planning backend tests or a test policy.
 ---
 
 # Testing backends

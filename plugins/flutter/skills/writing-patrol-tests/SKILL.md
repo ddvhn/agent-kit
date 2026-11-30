@@ -1,6 +1,6 @@
 ---
 name: writing-patrol-tests
-description: Write, extend, run, and debug Patrol end-to-end tests in a Flutter app (web or mobile) the kit way — a testApp harness with per-test mock dependencies (mocktail double per remote source, real per-test database, platform fakes), FooModule page objects, System for native UI, shared widget keys, one test per file. Use when adding or editing anything under patrol_test/, assigning widget keys for tests, running Patrol tests, or investigating a failing Patrol test. First-time setup is setting-up-patrol.
+description: Write, run, and debug Patrol end-to-end tests (harness, page-object modules, widget keys). Use for anything under patrol_test/ or a failing Patrol test.
 ---
 
 # Writing Patrol tests
@@ -313,3 +313,10 @@ Reproduce first and fix one failure at a time (`systematic-debugging`).
 | Build or install fails | Flavor or package mismatch between the `patrol:` block, Gradle, and Xcode (`setting-up-patrol`) |
 
 A real app bug found by a test: report it with the failing test; fix only when it is in scope.
+
+## Gotchas
+
+- Web runs in a sandbox: when the CanvasKit CDN is blocked, point the loader at the local build (`canvasKitBaseUrl: "canvaskit/"` in `web/flutter_bootstrap.js`) for the run only and restore the file afterwards; never commit it.
+- Set `LANG=en_US.UTF-8` before `patrol test` on Linux, or the run fails with "Incorrect locale information provided".
+- Web workers and parallel agents exhaust memory on small machines ("Flutter process exited", "web server timeout", "Total: 0"): run one Patrol command at a time, without workers, and raise `--web-server-timeout`.
+- Several open PRs tested together on a temporary local merge must be re-run when the base branch moves under them; that re-run is where regressions between PRs show up.

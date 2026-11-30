@@ -1,6 +1,6 @@
 ---
 name: securing-firebase-data
-description: Firestore and Storage security rules, rules unit tests, Firestore indexes, App Check, and CORS for a Firebase Functions backend. Kit default is deny-all — clients never read or write Firestore or Storage directly; every access goes through functions — unless a documented exception (public read of published content, uploads to the user's own path). Use when creating or changing firestore.rules, storage.rules, firestore.indexes.json, adding a direct client access path, enabling App Check, or exposing an HTTP function to browsers.
+description: Firestore and Storage security rules and their tests, indexes, App Check, CORS. Use when changing firestore.rules, storage.rules, indexes, or adding direct client access.
 ---
 
 # Securing Firebase data

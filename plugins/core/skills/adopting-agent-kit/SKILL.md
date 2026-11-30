@@ -1,6 +1,6 @@
 ---
 name: adopting-agent-kit
-description: Set up a repository to use agent-kit, or migrate a repository's own agent setup (CLAUDE.md, AGENTS.md, .claude rules / skills / agents / hooks, .cursor rules and skills, .agents skills) onto the kit — inventory, classify what the kit already covers, write CLAUDE.md, .claude/rules, settings, and verify. Use when the user wants the kit in a new or existing repository, or asks to clean up or move agent instructions.
+description: Set up agent-kit in a repository or migrate its own agent instructions (CLAUDE.md, .claude rules, skills) onto the kit. Use when adopting the kit or cleaning up agent setup.
 ---
 
 # Adopting agent-kit in a repository

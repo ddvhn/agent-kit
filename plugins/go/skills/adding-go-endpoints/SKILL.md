@@ -1,6 +1,6 @@
 ---
 name: adding-go-endpoints
-description: Add or change a REST operation in a Go backend contract-first — edit api/openapi.yaml, regenerate the oapi-codegen strict server and the 501 fallback, write the failing API tests (contract-validated responses, every declared error code, RBAC and cross-tenant cases, idempotency), implement the strict handler that resolves the actor and calls one use case, map domain ↔ apigen types, and promote the operation from draft to stable. Use when adding an endpoint, a field, a query parameter, or an error code to a Go backend, or implementing a draft operation.
+description: Add or change a REST operation in a Go backend contract-first (OpenAPI, strict handler, API tests). Use when adding an endpoint, field, parameter, or error code.
 ---
 
 # Adding a Go endpoint

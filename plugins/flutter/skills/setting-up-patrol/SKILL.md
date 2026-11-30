@@ -1,6 +1,6 @@
 ---
 name: setting-up-patrol
-description: Set up Patrol end-to-end testing in a Flutter app for the first time, the kit way — CLI and dev dependencies, the pubspec patrol block on the non-prod flavor, Android (PatrolJUnitRunner, test orchestrator, MainActivityTest), iOS (RunnerUITests target in every flavor scheme), web (Chrome), the patrol_test harness / mocks / modules skeleton with a first test, an optional isolated Patrol MCP runner, and Gradle or CI tasks. Use when adding Patrol to an app that has none, adding a platform or a second app to an existing Patrol setup, or fixing native Patrol wiring.
+description: First-time Patrol setup in a Flutter app (Android, iOS, web wiring, harness skeleton). Use when adding Patrol, a platform, or fixing native Patrol wiring.
 ---
 
 # Setting up Patrol

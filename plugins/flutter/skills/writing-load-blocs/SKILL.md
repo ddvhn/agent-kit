@@ -1,6 +1,6 @@
 ---
 name: writing-load-blocs
-description: Write or change a Flutter load bloc (LoadFooBloc, a Cubit) with the configure-then-reload lifecycle and cache-then-refresh — sealed state hierarchy, configure / reload, cache policy for offline-first apps, page wiring with BlocProvider and pull-to-refresh, and the tests to write. Use when adding a screen or screen region that loads data, loading an entity by id, adding offline cache or pull-to-refresh to a bloc, or fixing skeletons, error states, or lost payloads during refresh.
+description: "Load blocs (LoadFooBloc): configure/reload lifecycle, cache-then-refresh, pull-to-refresh, states. Use when a screen or region loads data, or fixing skeletons, errors, or lost data on refresh."
 ---
 
 # Writing load blocs

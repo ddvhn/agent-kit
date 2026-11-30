@@ -1,6 +1,6 @@
 ---
 name: creating-firestore-repositories
-description: Create or extend typed Firestore repositories in a Firebase Functions backend — object export, naming, dual-mode reads, WithinTransaction writes, partial updates, queries, and their emulator unit tests. Use when adding a repository, CRUD or query methods, or fixing repository transaction signatures.
+description: Create or extend typed Firestore repositories (reads, WithinTransaction writes, queries) with emulator tests. Use when adding a repository or its methods in a Functions backend.
 ---
 
 # Creating repositories
