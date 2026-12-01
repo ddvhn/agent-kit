@@ -105,6 +105,18 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Skill",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/log-skill-use.sh\"",
+            "timeout": 5
+          }
+        ]
+      }
     ]
   }
 }

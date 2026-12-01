@@ -1,6 +1,6 @@
 ---
 name: driving-flutter-app
-description: Drive the running Flutter debug app to see a change work — connect Marionette, hot reload, walk the flow, read logs and runtime errors, take screenshots. Use for the lead's short live check after a small UI change, when debugging behavior in the running app, and as the qa subagent's procedure.
+description: "Drive the running debug app through Marionette: hot reload, walk the flow, logs, screenshots. Use for a live check of a UI change or debugging in the running app."
 ---
 
 # Driving the Flutter app

@@ -1,6 +1,6 @@
 ---
 name: updating-npm-package
-description: Update one npm dependency safely — read the installed and published versions, classify the bump (0.x minors and any major are breaking), install within the current major for non-breaking bumps, and for breaking bumps read the upgrade guide, fix every affected usage, verify, and report. Use when the user asks to update, upgrade, or bump an npm package.
+description: "Update one npm dependency safely: classify the bump, read the upgrade guide, fix usages, verify. Use when asked to update, upgrade, or bump an npm package."
 ---
 
 # Updating an npm package

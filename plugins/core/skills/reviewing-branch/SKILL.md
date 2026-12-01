@@ -1,6 +1,6 @@
 ---
 name: reviewing-branch
-description: Full production-readiness review of a branch, merge request, commit, or staged changes — runs the project's static checks and affected test suites, checks compatibility with the related repos (API exports, client usage, shared modules), delegates risky zones to the reviewer subagent, and reports a merge verdict. Use whenever the user asks for a review ("сделай ревью", "review the branch", "можно мержить?").
+description: Production-readiness review of a branch, PR, commit, or staged changes with a merge verdict. Use for any review request ("review the branch", "can we merge?").
 ---
 
 # Reviewing a branch

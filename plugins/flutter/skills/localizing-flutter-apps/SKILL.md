@@ -1,6 +1,6 @@
 ---
 name: localizing-flutter-apps
-description: Add or change user-visible copy in a Flutter app with gen-l10n in one shared localization package used by the mobile and web entries (ARB files, AppLocalizations, context.strings) — every static string through it, key naming, locales kept in sync, plurals and placeholders, server error codes mapped to keys, formatting with intl, regeneration and its freshness check. Use when adding copy, changing copy, or adding a locale.
+description: Add or change user-visible copy with gen-l10n (ARB files, context.strings, plurals, every locale). Use when adding or changing any UI string or adding a locale.
 ---
 
 # Localization (gen-l10n)

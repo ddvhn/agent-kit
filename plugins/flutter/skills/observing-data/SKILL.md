@@ -1,6 +1,6 @@
 ---
 name: observing-data
-description: Keep Flutter screens in sync with data that changes elsewhere, the kit way — repository streams (a seeded BehaviorSubject for app-wide values, a broadcast update stream for entities, a database watch for offline-first data), observing use cases whose call() returns a Stream and that expose current, combining streams in domain, ObserveFooBloc with a subscription cancelled in close, how observe blocs sit next to load and action blocs, and tests with emitsInOrder and through the screen's widget tests. Use when a value is shown on several screens (session, settings, entitlement, a counter), when a screen must update after a change made on another screen or in the background, or when adding a stream to a repository.
+description: Keep screens in sync with data changed elsewhere (repository streams, observe use cases, ObserveFooBloc). Use when a value shows on several screens or must update after a change elsewhere.
 ---
 
 # Observing data

@@ -1,6 +1,6 @@
 ---
 name: modeling-domain
-description: Model a feature in a Flutter app's pure-Dart domain package the DDD way — entities and value objects (immutable final classes, equality, validation at construction, behavior on the model), ubiquitous language, sealed results and sealed feature exceptions, enums with an unknown fallback mapped in data, drafts with domain validation, calculators and domain services, feature folders as bounded contexts, repository contracts, and where use cases go. Use when adding a feature or concept, adding a field or rule to a domain model, deciding between a result and an exception, or moving logic out of blocs, widgets, or repositories into domain.
+description: Model a feature in the pure-Dart domain package (entities, value objects, sealed exceptions, calculators, repository contracts). Use when adding a concept or rule, or moving logic into domain.
 ---
 
 # Modeling the domain

@@ -1,6 +1,6 @@
 ---
 name: handling-errors
-description: Handle errors end to end in a Flutter app the kit way — transport and store failures classified in data (ApiException with an error code), repositories mapping them to the app's sealed domain exceptions (network unavailable, not found, unauthorized, permission denied, quota exceeded, validation, unknown, feature exceptions), use cases passing or raising them, blocs keeping the exception in failure states, one UI extension mapping them to localized copy and retry affordances, global crash handlers with Crashlytics, what to log and what never to log, and the tests for each mapping. Use when adding an API call or repository method, a new failure case, an error or retry UI, crash reporting, logging, or when an SDK exception or raw message reaches a bloc or widget.
+description: "Errors end to end: transport errors → sealed domain exceptions → bloc states → localized copy, crash handlers, logging. Use when adding a failure case, error UI, or when raw errors leak."
 ---
 
 # Handling errors

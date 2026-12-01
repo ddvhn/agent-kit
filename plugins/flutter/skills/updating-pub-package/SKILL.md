@@ -1,6 +1,6 @@
 ---
 name: updating-pub-package
-description: Safely update a Dart/Flutter pub package by checking pub.dev for the latest version, reading release notes, and handling minor vs major upgrades differently. For minor updates, just do it. For major updates, find the upgrade guide, validate breaking changes, and produce a detailed migration report.
+description: "Update a pub package: check the latest version and release notes, migrate breaking changes. Use when asked to update, upgrade, or bump a Dart or Flutter package."
 ---
 
 # Updating a pub package

@@ -1,6 +1,6 @@
 ---
 name: designing-api-contracts
-description: Add or change a REST operation contract-first in an OpenAPI file — paths and schemas in the kit conventions, milestone and draft/stable status with 501 for drafts, error codes and the conventions page, cursor pagination, idempotency keys, the acting membership header, breaking-change review, and regenerating server and client code. Use when adding an endpoint, a field, an error code, or an enum value, promoting a draft operation to stable, or reviewing whether an API change is breaking.
+description: "Add or change a REST operation in the OpenAPI contract. Use when adding an endpoint, field, error code, or enum value, promoting a draft operation, or checking whether a change is breaking."
 ---
 
 # Designing API contracts

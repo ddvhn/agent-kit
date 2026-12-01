@@ -1,6 +1,6 @@
 ---
 name: designing-client-sync
-description: Design or extend server-to-client sync the hint → delta way — an ids-only change log per tenant and scope written in the same transaction, opaque cursors that never skip a late-committing transaction, the delta endpoint reading entities through module policies, op remove, 410 on an expired cursor with a bootstrap bundle, poll-interval header, silent push hints, and later SSE. Use when a client needs to see server changes, when adding a new topic to the change log, or when choosing polling, push, SSE, or WebSocket.
+description: Design server-to-client sync (change log, delta cursor, push hints). Use when clients must see server changes, adding a sync topic, or choosing polling, push, or SSE.
 ---
 
 # Designing client sync

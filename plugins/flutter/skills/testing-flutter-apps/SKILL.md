@@ -1,6 +1,6 @@
 ---
 name: testing-flutter-apps
-description: Write, run, and verify unit, widget, golden, and integration (Patrol) tests in a Flutter app (web or mobile), test first — picking the owning suite, the scripts/test.sh unit / e2e / live entry points, the coverage gate, and the manual live smoke against real providers with a spend cap. Use when adding tests, covering changed behavior, executing tests, diagnosing suite setup, or changing test infrastructure.
+description: "Write, run, and debug Flutter tests: pick the owning suite, test scripts, coverage gate, live smoke. Use when adding tests, running suites, or changing test infrastructure."
 ---
 
 # Testing
@@ -61,3 +61,9 @@ Where the app queues actions (`architecture` rule → Offline and sync): a retry
 - Every new screen state has its widget test and golden; coverage gate green.
 - New API-client methods stubbed in every integration test that reaches them.
 - Targeted command passes; failures reported exactly.
+
+## Gotchas
+
+- A transition test that waits "eventually" hides a stuck state: assert the state is reached within a bound, and start from the real intermediate state the app passes through, not a shortcut.
+- Restarting a local Auth emulator invalidates every running app's session: re-sign the apps (simulators, devices) before reading their failures as bugs.
+- `google_fonts` loads weights at runtime; a weight that lands between layout and paint trips text-size asserts in widget, golden, and Patrol tests. Bundle the fonts for tests or preload them in the harness.

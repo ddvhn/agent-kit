@@ -1,6 +1,6 @@
 ---
 name: adding-go-modules
-description: Add a new module (bounded context) to a Go modular monolith — the internal/<module> folders and root package, domain types, errors and ports, the Transactor and repositories over sqlc, the schema migration with RLS, the sqlc.yaml entry, depguard rules, wiring in internal/server/wire.go, and the first tests. Use when a feature needs a new bounded context, when splitting a module, or when a module is missing layers. Adding an operation to an existing module: adding-go-endpoints; a use case: writing-go-use-cases.
+description: "Add a module (bounded context) to a Go modular monolith: folders, ports, repositories, migration, wiring. Use when a feature needs a new bounded context."
 ---
 
 # Adding a Go module

@@ -1,6 +1,6 @@
 ---
 name: adding-flutter-features
-description: Deliver one new feature end to end in a Flutter app that already follows the kit architecture, in TDD order — clarify the domain language, spec, backend contract, offline behavior, screens and states; then a backend subtask in a session opened in the backend repository when the contract is new, and client subtasks domain → data → DI → ui → integration tests → live check → docs, each naming the skill to load; a decision table for the frequent choices (use case or repository in the bloc, load / action / observe / paged bloc, cached or network-only, route or modal, new feature folder or extending one); a file checklist per layer with the kit's names and locations; and the review points the lead verifies per subtask. Use when adding a feature, screen, or user flow to a kit-shaped app, or when planning one with delivering-changes.
+description: Deliver a new feature end to end in a kit-shaped Flutter app, layer by layer in TDD order. Use when adding a feature, screen, or user flow, or planning one.
 ---
 
 # Adding Flutter features

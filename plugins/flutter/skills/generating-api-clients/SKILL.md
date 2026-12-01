@@ -1,6 +1,6 @@
 ---
 name: generating-api-clients
-description: Generate the Flutter data layer's REST client from the backend's OpenAPI contract — openapi-generator dart-dio writing its own workspace package (modules/generated_api) that only data depends on, excluded from analysis and coverage; one abstract client per remote source wrapping it, with the API store's extensions converting generated models to and from DTOs; headers (auth through a rotating token interceptor, Idempotency-Key, an acting-account header), error bodies mapped by code to typed ApiException, unknown enum values parsed to the generator's sentinel and mapped to `unknown`, the contract freshness check, and stub HTTP session tests against captured fixtures. Use when adding the API layer, regenerating after a contract change, adding an endpoint call, or mapping a new error code.
+description: Generate the Flutter REST client from the backend's OpenAPI contract and wrap it (headers, error codes, unknown enums, fixtures). Use when adding the API layer or after a contract change.
 ---
 
 # Generating API clients

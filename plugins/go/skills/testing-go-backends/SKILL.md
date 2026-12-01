@@ -1,6 +1,6 @@
 ---
 name: testing-go-backends
-description: Write, run, and debug tests in a Go backend — choose the owning suite, table-driven domain and use case tests, repository and RLS tests on a fresh Postgres, API tests through the server harness with contract validation, error-code, census, idempotency, and concurrency cases, job tests, rapid property tests, native fuzz tests, coverage with -coverpkg and the exclusion list, and debugging flaky or failing runs. Use when adding or changing tests, covering changed behavior, running the suites, chasing coverage gaps, or changing the test harness.
+description: Write, run, and debug Go backend tests (domain, repositories on Postgres, API, jobs, fuzz, coverage). Use when adding tests, chasing coverage, or fixing flaky runs.
 ---
 
 # Testing Go backends

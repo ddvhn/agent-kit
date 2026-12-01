@@ -1,6 +1,6 @@
 ---
 name: queueing-offline-actions
-description: Requirements and test checklist for the persistent offline action queue of a Flutter app that declares queued offline writes — queue records behind DatabaseClient methods, the optimistic write and the enqueue in one transaction, pending rows that sync never overwrites, one queue owner (no user change while the queue holds items), one idempotency key per item reused on every retry, a serial flush in completion order that skips refused items, explicit rollback on refusal and backoff on transient failures, background flush, user and account scoping, sign-out that flushes or asks, files deleted only after the server confirms, optional trusted completion time and device-key signing, storage and backup. The project writes the code against these requirements, test first. Use when an action must work offline, adding a queued action type, or changing retry, rollback, or sync-on-network behavior.
+description: Requirements and tests for the persistent offline action queue (optimistic writes, idempotency keys, rollback). Use when an action must work offline or retry/rollback behavior changes.
 ---
 
 # Queueing offline actions

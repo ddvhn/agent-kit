@@ -1,6 +1,6 @@
 ---
 name: running-mutation-tests
-description: Check that tests really guard the code they cover — after the changed code reaches full line coverage, run mutation testing on the changed files only, triage surviving mutants (equivalent, logging and UI-widget noise, real gaps), add tests for the real ones, record accepted survivors, and state the score in the PR; per-area configs because every mutant reruns the tests; tools per stack (Dart mutation_test, Stryker for TypeScript, mutmut for Python, Gremlins for Go, PIT for JVM). Use before pushing a change to logic that has tests, when adding mutation testing to a repository, or when asked how good a suite really is.
+description: Mutation testing on changed files after full coverage, survivor triage, score in the PR. Use before pushing tested logic, or when asked how good the tests really are.
 ---
 
 # Running mutation tests
@@ -67,3 +67,14 @@ Flutter example layout: `scripts/mutation/run.sh [config]` (installs the pinned 
 - Every changed file in a logic area ran through its config after its tests reached full line coverage.
 - Every survivor is killed by a new test, excluded as noise in the config, or recorded as equivalent with its reason.
 - The score is in the PR; accepted survivors are in the README table; when the whole area ran, the score is also in the README and not lower than the base.
+
+## Gotchas
+
+- Dart `mutation_test` skips a mutant only when its start or end lies inside an `<exclude>` match: start each exclude pattern at the preceding `;`, `{`, or `}`, or the logging mutant survives anyway.
+- A log-only `catch` exclude must stop at the log call's own `;` (`log\.\w+\([^;]*\);\s*\}`). A lazy `\(.*?\);` with dot-all can run past it and swallow real code, so whole methods go unmutated and the score is inflated.
+- A new test file joins the run only when it is added to the config's staged test command; otherwise every mutant it kills still shows as a survivor.
+- Timeouts are caught mutants (a hung test failed), even where the tool lists them next to undetected ones; read the categories before triaging.
+- A killed run can leave the mutated file or the tool's temp files behind: restore the source and delete the leftovers before the next run, or an unmodified run fails.
+- Coverage output (`lcov.info`, `coverage/`) produced for the run never goes into a commit.
+- Runs often take hours: start them detached (`nohup … &`, under `setsid` where it exists; macOS has none) with a done-file to poll; a background shell with a time cap kills them halfway.
+- A report full of logging or debug-only survivors is noise to the user: exclude them in the config and report only behavioral survivors, each with a plain example of the bug it would hide.

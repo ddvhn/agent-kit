@@ -1,6 +1,6 @@
 ---
 name: scaffolding-go-backend
-description: Create a Go backend from scratch the kit way, or bring an existing Go service onto the kit layout — go.mod, one binary with api / migrate / jobs / maintenance subcommands, the OpenAPI contract with oapi-codegen strict server and a 501 fallback, internal/platform plumbing (apperr, clock, config, db with tenant scope, ids, httpx), internal/server/wire.go, goose migrations with roles and RLS helpers, sqlc, depguard and golangci-lint, Makefile, compose, Dockerfile, the testdb and API test harness, git hooks, and what to record in CLAUDE.md. Use when starting a new Go backend, adding the first module or endpoint to an empty one, or unifying an existing Go backend's structure.
+description: Create a Go backend the kit way or align an existing one (one binary, OpenAPI, sqlc, goose, RLS, test harness). Use when starting a Go backend or unifying its structure.
 ---
 
 # Scaffolding a Go backend

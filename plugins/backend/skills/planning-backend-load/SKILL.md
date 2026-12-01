@@ -1,6 +1,6 @@
 ---
 name: planning-backend-load
-description: Plan and state the load cost of a backend change — derive requests, rows, jobs, and provider calls from the project's load profile with ×7 headroom, check hot queries with EXPLAIN on realistic data, N+1, locks and long transactions, fan-out, queue backlog, payload and pool use, decide caching and replica reads, and write the PR's Load section; also the scaling thresholds and the shed order under peaks. Use when a change adds or alters a query, endpoint, poll, job, fan-out, export, or provider call, when writing a Load section, or when asked whether the backend will hold a load.
+description: Estimate a backend change's load and write the PR's Load section. Use when a change adds a query, endpoint, poll, job, fan-out, or provider call, or asks "will it hold?".
 ---
 
 # Planning backend load

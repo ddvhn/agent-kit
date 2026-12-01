@@ -1,6 +1,6 @@
 ---
 name: writing-go-jobs
-description: Write background jobs and timers in a Go backend with River on Postgres — job args with Kind, inserting in the same transaction as the state change, unique jobs, scheduled timers, queues and priorities, workers in the module's jobs package that run one use case and re-check state, retries with backoff and the discarded dead state, periodic jobs, rate-limited provider calls, tenant context, and tests with a stepping clock. Use when adding a timer, reminder, escalation, notification, export, recomputation, retention, or any work that must not run in the request.
+description: Background jobs and timers with River on Postgres (enqueue in the transaction, retries, periodic jobs). Use for timers, reminders, exports, or any work outside the request.
 ---
 
 # Writing Go jobs

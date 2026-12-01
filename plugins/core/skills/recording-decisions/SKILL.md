@@ -1,6 +1,6 @@
 ---
 name: recording-decisions
-description: Keep the repository's written knowledge current — write an Architecture Decision Record (ADR) for a hard-to-reverse choice, and create or update the feature spec in docs/ when behavior changes. Use when a plan picks between real alternatives, when a change alters documented behavior, contracts, or flows, when adding a feature that needs a spec, or when the user asks to document a decision or a feature.
+description: Write an ADR for a hard-to-reverse choice or update a feature spec in docs/. Use when a plan picks between real alternatives, behavior or contracts change, or asked to document.
 ---
 
 # Recording decisions and specs

@@ -1,6 +1,6 @@
 ---
 name: writing-go-migrations
-description: Write a forward-only goose SQL migration for a Go backend on Postgres — numbering, Up only, StatementBegin blocks, NO TRANSACTION for concurrent indexes, lock_timeout, expand/contract steps for renames and type changes, batched backfills, grants and Row-Level Security for new tenant tables, append-only triggers, partitions, and the migration tests on an empty and a seeded database. Use when changing the database schema, adding a table, column, index, constraint, policy, or trigger, or planning a destructive change.
+description: "Forward-only goose SQL migrations (expand/contract, backfills, RLS, tests). Use when changing the schema: a table, column, index, constraint, policy, or trigger."
 ---
 
 # Writing Go migrations

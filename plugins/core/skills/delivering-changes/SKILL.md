@@ -1,6 +1,6 @@
 ---
 name: delivering-changes
-description: The lead workflow from request to a reviewed feature branch — size the task (S / M / L), plan subtasks in plan mode, then per subtask tests first, delegate to core:developer, verify, review where required, and commit; finish with a live QA pass for UI, a review of the whole branch, the PR per the project's merge policy, and independent tasks in parallel while it is in review; ends with the definition of done. Size L continues as a feature branch with task PRs (shipping-feature-branch). Use at the start of any change that touches more than one file or a review zone, before writing code.
+description: "Lead workflow from request to reviewed branch: size, plan, tests first, delegate, verify, review, commit. Use before writing code for any change touching several files or a review zone."
 ---
 
 # Delivering changes
@@ -59,3 +59,9 @@ A change is done when every line holds (the PR states each):
 ## Token discipline
 
 The working agreement's Token discipline applies. In this workflow: subagents get the brief, not the conversation, so the brief carries what you already read; full suites run once, at the end.
+
+## Gotchas
+
+- A subagent brief that tells it to merge its own PR is refused by permission checks and surfaces a confusing prompt to the user. A subagent never merges: push, PR, and merge follow the Merge policy (`delivery` rule), and under the default policy they wait for the user.
+- Parallel subagents that share a scratch folder overwrite each other's scripts and results: give each one its own subfolder in the brief.
+- A test that only covers a fresh start misses most real bugs: run the change through the state transitions a user hits (the previous flow ended, the app restarted mid-flow, a permission denied, the screen left open in the background) and in the user's real order.

@@ -1,6 +1,6 @@
 ---
 name: updating-go-dependency
-description: Update one Go module dependency or tool safely — read the current and latest versions, classify the bump (v0 minors and any new major path are breaking), read the changelog, update with go get and go mod tidy, fix usages, regenerate code when a generator changed, run govulncheck and make check, and report. Use when the user asks to update, upgrade, or bump a Go module, a pinned code generator or linter, or the Go toolchain.
+description: Update one Go module, generator, linter, or the toolchain safely (changelog, go get, regenerate, govulncheck). Use when asked to update or bump a Go dependency.
 ---
 
 # Updating a Go dependency

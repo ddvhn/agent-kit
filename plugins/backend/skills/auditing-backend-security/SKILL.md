@@ -1,6 +1,6 @@
 ---
 name: auditing-backend-security
-description: Audit a backend change, branch, or whole service against the kit security rules mapped to OWASP ASVS chapters and the OWASP API Security Top 10 — authentication and tokens, sessions, authorization and tenant isolation, route and cross-tenant census, input and output, secrets and supply chain, personal data in logs, media and signed URLs, rate limits and abuse cases, infrastructure — and report findings by severity. Use when reviewing a security-sensitive change, before a release or pentest, when adding sign-in, roles, tenants, uploads, exports, or a provider, or when asked whether a backend is secure.
+description: "Security audit of a backend change or service (OWASP ASVS, API Top 10). Use when adding sign-in, roles, tenants, uploads, exports, or a provider, before a release, or on \"is it secure?\"."
 ---
 
 # Auditing backend security

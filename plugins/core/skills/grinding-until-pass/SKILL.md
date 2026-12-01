@@ -1,6 +1,6 @@
 ---
 name: grinding-until-pass
-description: Loop fix → run → check until the project's analyzer, lint, typecheck, build, or tests pass. Use when making suites or analysis green after refactors, upgrades, or merge conflicts, or on an explicit "make it green" request.
+description: Loop fix → run → check until analyzer, lint, typecheck, build, or tests pass. Use to make things green after a refactor, upgrade, or merge, or on "make it green".
 ---
 
 # Grind until pass

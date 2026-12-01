@@ -1,6 +1,6 @@
 ---
 name: releasing-flutter-apps
-description: Set up or change the mobile release pipeline with fastlane — Gemfile and bundler, lanes per flavor (dev / staging / prod) that run unit tests, build the iOS IPA to TestFlight and the Android AAB to the Play internal track, build number = store latest + 1, prod version check and release-branch-only builds, prod never submitted for review or rolled out, annotated tags {stage}/{platform}/{version}+{build}, credentials only from the environment (App Store Connect .p8, Play service account), preflight checks, an outputs folder, one-time machine setup, an optional CI checklist and Firebase App Distribution lane. Use when adding fastlane, uploading a build to TestFlight or Play, changing build numbers, tags, or release credentials.
+description: Mobile release pipeline with fastlane (TestFlight, Play internal track, build numbers, tags, credentials). Use when adding fastlane, uploading a build, or changing release steps.
 ---
 
 # Releasing Flutter apps

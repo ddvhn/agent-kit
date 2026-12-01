@@ -1,6 +1,6 @@
 ---
 name: writing-action-blocs
-description: Write or change a Flutter action bloc (a Cubit for a mutation or form submit — create, update, delete, toggle, purchase) the kit way — constructor-injected use case (or repository contract for a plain CRUD call), Idle / InProgress / Success / Failure states holding the domain exception, double-submit guard, validation in domain, one-shot effects (navigation, toasts) as bloc_presentation events instead of state, an optimistic value held in the bloc state for online toggles, refreshing other screens through repository update streams instead of bloc-to-bloc calls, page wiring, and tests. Use when adding a button or form that changes data, fixing double submits, lost errors, repeated toasts or navigation, or stale screens after a change.
+description: Action blocs for mutations and form submits (InProgress/Success/Failure, double-submit guard, one-shot effects). Use when adding a button or form that changes data or fixing double submits.
 ---
 
 # Writing action blocs

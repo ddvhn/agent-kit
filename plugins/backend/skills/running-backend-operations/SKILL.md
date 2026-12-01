@@ -1,6 +1,6 @@
 ---
 name: running-backend-operations
-description: Prepare and run backend operations — environment setup, the deploy checklist (migrations first, flags, windows, error budget, smoke, auto-rollback), rollback and data repair, incident response with severities and kill switches, the blameless post-mortem template, backups and restore drills, database failover, observability setup (logs, metrics, SLOs, burn-rate alerts, synthetics, dashboards), and the runbook outline. Use when writing or changing a runbook, deploy or rollback steps, alerts or dashboards, during or after an incident, or when planning backup, restore, and failover drills.
+description: "Backend operations: deploys, rollback, incidents, post-mortems, backups, failover, observability, SLO alerts, dashboards, runbooks. Use when writing a runbook, in an incident, or for drills."
 ---
 
 # Running backend operations

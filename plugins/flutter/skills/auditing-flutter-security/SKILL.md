@@ -1,6 +1,6 @@
 ---
 name: auditing-flutter-security
-description: Perform a systematic security audit of a Flutter app (web or mobile) — secrets, auth, storage, payments, and insecure patterns.
+description: Security audit of a Flutter app (secrets, auth, storage, payments, insecure patterns). Use before a release or when asked whether the app is secure.
 ---
 
 # Security Audit

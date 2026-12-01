@@ -1,6 +1,6 @@
 ---
 name: refactoring-to-kit-architecture
-description: Migrate an existing Flutter app onto the kit architecture step by step, without a big-bang rewrite — assess packages and dependency direction (layer check), state management, DI, routing, persistence, data-layer conversions, errors, logger, theme, and tests; write a gap table and a migration ADR; migrate in an order that keeps every commit green (agent setup, guards in report mode, logger, errors, DI, data contracts and conversions, use cases, blocs, routing, persistence, theme), feature by feature with the strangler pattern; record exceptions and migrate-when-touched items in .claude/rules; safeguard risky moves (local database package or file format, routes and deep links, backend contracts, shared modules used by another app); characterization tests first; done criteria. Use when an existing app does not follow the kit layout or conventions and the user wants it moved there, or when planning which legacy parts to migrate.
+description: Migrate an existing Flutter app onto the kit architecture step by step, every commit green. Use when an app does not follow the kit layout and should move there.
 ---
 
 # Refactoring to the kit architecture

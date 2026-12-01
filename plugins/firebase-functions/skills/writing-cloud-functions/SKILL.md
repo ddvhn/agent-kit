@@ -1,6 +1,6 @@
 ---
 name: writing-cloud-functions
-description: Add or change a callable or HTTP Cloud Function in a Firebase Functions backend — auth surface, Zod request schema, use case vs direct repository call, ApiModel mapping, options and secrets, export, integration tests. Use when adding an endpoint or changing its auth, validation, response, timeouts, memory, or secrets. Triggers, schedules, and task queues: writing-background-functions.
+description: "Add or change a callable or HTTP Cloud Function (auth, Zod schema, ApiModel, export, tests). Use for its auth, validation, response, timeouts, memory, secrets; triggers: writing-background-functions."
 ---
 
 # Writing callable and HTTP functions

@@ -1,6 +1,6 @@
 ---
 name: running-review-loop
-description: The independent review loop for a pull request or a feature branch's final audit — up to 5 rounds (10 for critical zones), a fresh core:reviewer each round that reviews the whole diff (in task mode, once no blocking finding is left and outside critical zones, money, and security code, only the changes since the last round) and then verifies every open thread, findings posted as inline PR review threads marked blocking or non-blocking, the lead replying but never resolving on its own, a verifying round after every fix, no merge with an unresolved thread, a one-line round summary in the PR description, tech debt after round 3, and when and how to escalate to the user. Use after a PR's checks pass and before it is merged, or when the user asks for review round N.
+description: Independent review rounds for a PR or feature audit (fresh reviewer each round, PR threads, verifying rounds, escalation). Use after a PR's checks pass and before merge, or for review round N.
 ---
 
 # Running the review loop
@@ -116,3 +116,7 @@ The same rounds, threads, summary, and escalation, with a stricter brief: mode `
 6. **Demo**: screenshots or a recording of the user path, or the API scenario, attached to the PR, or in the reply when there is no PR; missing → blocking.
 
 Task PRs already reviewed are not a reason to skip a file: the audit reads the whole diff.
+
+## Gotchas
+
+- Developers tend to call real defects "oddities" or "no defect": ask the reviewer explicitly, for each odd behavior it saw, "is this a bug for the user?", and treat a yes as a finding.

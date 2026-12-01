@@ -1,6 +1,6 @@
 ---
 name: scaffolding-flutter-app
-description: Create a new, empty Flutter app the kit way — pub workspace with domain / data / ui / utils / logger / localization packages (optional analytics), per-package pubspecs and allowed dependencies, a layer-check script that fails on forbidden imports, shared strict analysis_options, the logger, the CallableUseCase base and AppException hierarchy, DI per layer, one example feature wired through every layer (repository, use case, load bloc, home screen with a skeleton and its widget test), the per-platform theme factory, an adaptive widget and the adaptive page helper, localization, utils (rate limiter, serial queue, memory cache), lib/main.dart bootstrap with error handlers, the one app config, launch configs, scripts/test.sh with the coverage gate, setup.sh and git hooks, the Flutter version pin, then the hand-offs (agent setup, flavors, web entry, backend, cache, auth, Patrol, mock backend). Use when starting a new app; an existing app moves to this layout with refactoring-to-kit-architecture.
+description: Create a new, empty Flutter app the kit way (layer packages, DI, theme, example feature, test scripts, hooks). Use when starting a new app.
 ---
 
 # Scaffolding a Flutter app

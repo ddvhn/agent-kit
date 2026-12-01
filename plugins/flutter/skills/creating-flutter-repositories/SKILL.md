@@ -1,10 +1,6 @@
 ---
 name: creating-flutter-repositories
-description: >-
-  Create or extend Flutter repositories: contract in domain, implementation in
-  data (FooRepository / FooRepositoryImpl), transport-error mapping to domain
-  exceptions, DTO mapping, DI registration. Use when adding a repository, CRUD
-  methods, or local database wrappers.
+description: Create or extend a Flutter repository (domain contract, data impl, error and DTO mapping, DI). Use when adding a repository, CRUD methods, or a local database wrapper.
 ---
 
 # Creating repositories

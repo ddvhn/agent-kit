@@ -1,6 +1,6 @@
 ---
 name: paging-lists
-description: Build paged or infinite lists in a Flutter app the kit way — a Paged<T> domain result with an opaque cursor, cursor and limit through the use case and repository contract, the cross-stack paged contract (cursor, limit, nextCursor), an offline-first first page cached per filter, bounded user-owned lists synced whole instead, a load bloc whose states extend the load-bloc lifecycle with LoadingMore and LoadMoreError (items always kept), refresh that resets to page one and drops stale pages, de-duplication by id, a scroll-end trigger that also fills short screens, page wiring, and tests. Use when a list grows by pages (feeds, search results, history, "load more"), when fixing duplicate or lost rows, endless spinners, or load-more errors that wipe the list.
+description: Paged and infinite lists (cursor contract, load-more states, refresh, dedupe). Use for "load more" lists, or fixing duplicate rows, endless spinners, or load-more errors.
 ---
 
 # Paging lists

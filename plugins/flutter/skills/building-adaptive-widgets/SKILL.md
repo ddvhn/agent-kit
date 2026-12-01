@@ -1,6 +1,6 @@
 ---
 name: building-adaptive-widgets
-description: Make a Flutter screen or widget look native on iOS, Android, and web from one MaterialApp.router — the per-platform ThemeData factory (makeTheme with UiPlatform and brightness), UiPlatform detected once at assembly and carried by AppThemeX, thin Adaptive* umbrella widgets (button, switch, dialog, sheet, spinner, refresh, navigation bar, date picker) that switch on the theme's platform, web hover, cursors, focus, and keyboard, the adaptive page helper, and widget and golden tests per platform. Use when a component must differ between Cupertino and Material, adding an Adaptive* widget, adding web hover or focus, or fixing a screen that branches on Platform.isIOS / kIsWeb.
+description: "Native look on iOS, Android, and web: per-platform theme, Adaptive* widgets, web hover and focus. Use when a component differs between Cupertino and Material or code branches on platform."
 ---
 
 # Building adaptive widgets

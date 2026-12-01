@@ -1,6 +1,6 @@
 ---
 name: working-with-firestore
-description: Plan Firestore access in a Firebase Functions backend — transactions in use cases, side effects after commit, batches and BulkWriter, multi-document races and idempotency, document and transaction size limits, queries and pagination, schema version changes, denormalization vs id-only modeling for read/write cost. Use when changing Firestore access patterns, multi-document writes, or entity schemas.
+description: "Plan Firestore access: transactions, side effects after commit, races, size limits, queries, schema versions. Use when changing access patterns, multi-document writes, or entity schemas."
 ---
 
 # Working with Firestore
