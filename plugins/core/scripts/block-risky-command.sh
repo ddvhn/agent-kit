@@ -9,9 +9,11 @@
 # when the command cannot be read, it is refused.
 input=$(cat)
 if command -v jq >/dev/null 2>&1; then
-  cmd=$(printf '%s' "$input" | jq -r '.tool_input.command // empty' 2>/dev/null) || cmd=
+  cmd=$(printf '%s' "$input" | jq -r '.tool_input.command // empty' 2>/dev/null) || {
+    echo "careful mode could not read this command, so it was not run." >&2; exit 2; }
 elif command -v python3 >/dev/null 2>&1; then
-  cmd=$(printf '%s' "$input" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("tool_input",{}).get("command",""))' 2>/dev/null) || cmd=
+  cmd=$(printf '%s' "$input" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("tool_input",{}).get("command",""))' 2>/dev/null) || {
+    echo "careful mode could not read this command, so it was not run." >&2; exit 2; }
 else
   echo "careful mode needs jq or python3 to read commands; install one, or end careful mode." >&2
   exit 2
@@ -20,16 +22,16 @@ fi
 
 s='[[:space:]]'
 # git with optional global options before the subcommand (git -C dir, git -c k=v, git --git-dir=x)
-git="(^|[^[:alnum:]_.-])git($s+(-C$s+[^[:space:]]+|-c$s+[^[:space:]]+|--[a-z-]+(=[^[:space:]]+)?))*$s+"
+git="(^|[^[:alnum:]_.-])git($s+(-C$s+[^[:space:]]+|-c$s+[^[:space:]]+|--(git-dir|work-tree|namespace|exec-path)$s+[^[:space:]]+|--[a-z-]+(=[^[:space:]]+)?))*$s+"
 patterns=(
   "(^|[;&|(\`]|$s)rm$s+([^;&|]*$s)?(-[a-zA-Z]*[rR][a-zA-Z]*|--recursive)($s|$)"
   "${git}push[^;&|]*$s(-f|--force|--force-with-lease|--force-if-includes|--delete|-d|--mirror)([[:space:]=]|$)"
   "${git}push[^;&|]*$s(\+[^[:space:]]+|:[^[:space:]]+)"
-  "${git}(reset$s+--hard|clean$s+-[a-zA-Z]*f|branch$s+(-D|--delete$s+--force)|checkout$s+(--$s+)?\.($s|$)|restore$s+([^;&|]*$s)?\.($s|$)|stash$s+(drop|clear)|filter-branch|filter-repo|reflog$s+expire|update-ref$s+-d)"
+  "${git}(reset$s+--hard|clean$s+-[a-zA-Z]*f|branch$s+(-D|--delete$s+--force)|checkout$s+(--$s+)?\.($s|$)|restore$s+(-W$s+|--worktree$s+)?\.($s|$)|stash$s+(drop|clear)|filter-branch|filter-repo|reflog$s+expire|update-ref$s+-d)"
   "find$s[^;&|]*$s-delete($s|$)"
   "gh$s+(repo|release)$s+delete|gh$s+api$s[^;&|]*-X$s*DELETE"
   "kubectl$s[^;&|]*(delete|drain)|kubectl$s+scale|(terraform|tofu)$s[^;&|]*(destroy|apply)|helm$s+(uninstall|delete)"
-  "firebase$s[^;&|]*(deploy|firestore:delete|database:remove|functions:delete|hosting:disable|auth:import)"
+  "firebase(-tools)?$s[^;&|]*(deploy|firestore:delete|database:remove|functions:delete|hosting:disable|auth:import)"
   "gcloud$s[^;&|]*$s(delete|deploy|reset)($s|$)|gsutil$s+(-m$s+)?(rm|rb)$s|aws$s[^;&|]*$s(delete-[a-z-]+|rm|rb|terminate-[a-z-]+)($s|$)"
   "docker$s+(system$s+prune|volume$s+(rm|prune)|compose$s[^;&|]*down[^;&|]*$s(-v|--volumes))"
   "dropdb$s|supabase$s+db$s+reset|(^|$s)dd$s[^;&|]*of=/dev/"

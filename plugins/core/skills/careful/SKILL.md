@@ -27,3 +27,4 @@ Tell the user in one line that careful mode is on and what it blocks. Then conti
 - Without `jq` or `python3` the hook refuses every command and says so.
 - The hook sees only Bash calls. Deletes through an MCP tool or a web console are not blocked; treat them by the same rule.
 - Patterns match the command text: a destructive command hidden in a script file (`./cleanup.sh`) passes. Read a script before running it in careful mode.
+- `git rm -r --cached` (untracking a folder) matches the recursive-delete pattern and is refused, though it keeps the files: the user runs it, or untrack the files one by one.

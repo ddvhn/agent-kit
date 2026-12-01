@@ -196,10 +196,10 @@ else
   skip "edit hook Go checks (go not installed)"
 fi
 careful="$kit/plugins/core/scripts/block-risky-command.sh"
-for c in 'rm -rf build' 'rm -r build' 'git push --force origin main' 'git -C ../repo push --force' 'git push origin --delete old' 'git reset --hard HEAD~1' 'git checkout .' 'psql -c "drop table users"' 'firebase --project p deploy' 'kubectl delete pod x' 'find . -name x -delete'; do
+for c in 'rm -rf build' 'rm -r build' 'git push --force origin main' 'git -C ../repo push --force' 'git push origin --delete old' 'git reset --hard HEAD~1' 'git checkout .' 'psql -c "drop table users"' 'firebase --project p deploy' 'kubectl delete pod x' 'find . -name x -delete' 'npx firebase-tools deploy' 'git --git-dir /r push --force' 'git restore .'; do
   jq -n --arg c "$c" '{tool_input:{command:$c}}' | bash "$careful" 2>/dev/null; [ $? -eq 2 ] && ok "careful blocks: $c" || bad "careful let through: $c"
 done
-for c in 'git push -u origin feature/x' 'git status' 'rm notes.txt' 'git branch -d merged' 'git checkout main' 'gcloud logging read severity>=ERROR' 'gcloud run services describe x | grep reset' 'psql -c "DELETE FROM jobs WHERE id = 1"' 'docker compose down'; do
+for c in 'git push -u origin feature/x' 'git status' 'rm notes.txt' 'git branch -d merged' 'git checkout main' 'gcloud logging read severity>=ERROR' 'gcloud run services describe x | grep reset' 'psql -c "DELETE FROM jobs WHERE id = 1"' 'docker compose down' 'git restore --staged .'; do
   jq -n --arg c "$c" '{tool_input:{command:$c}}' | bash "$careful" 2>/dev/null && ok "careful allows: $c" || bad "careful blocked: $c"
 done
 tmp=$(mktemp -d)
