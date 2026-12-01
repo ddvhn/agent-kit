@@ -109,7 +109,7 @@ While it waits, keep working on other tasks; do not merge this PR.
 The same rounds, threads, summary, and escalation, with a stricter brief: mode `feature audit`, the whole diff `origin/develop...<feature>` after `develop` was merged in, and this checklist in priority order:
 
 1. **Security**: authentication, authorization and tenancy (every new endpoint, query, and screen checks the actor and scope), input validation at trust boundaries, secrets, personal data in logs, abuse and spend (rate limits, paid-provider calls, unbounded fan-out).
-2. **Correctness and tests** on the merged result: the full checks and the coverage gate, every acceptance criterion of every task, integration points between the tasks, cross-repository compatibility (`reviewing-branch` → Cross-repo compatibility).
+2. **Correctness and tests** on the merged result: the full checks and the coverage gate, area-level mutation runs of every area the feature touched with scores not below their base (`running-mutation-tests` → Levels), every acceptance criterion of every task, integration points between the tasks, cross-repository compatibility (`reviewing-branch` → Cross-repo compatibility).
 3. **Performance**: requests, queries, payloads, background work against the project's load expectations.
 4. **Architecture**: the kit and repository rules across the whole feature, not per task.
 5. **Legal and compliance**, when the project defines it in its rules.
