@@ -12,16 +12,37 @@ Policy: core `architecture-principles` → Test-Driven Development. The project'
 ## When
 
 - **Order**: tests first (red, then green), then full line coverage of the changed code, then mutation testing on top. Mutating uncovered code only reports what coverage already showed.
-- **Locally, before the PR is pushed**, on the files the change touched — never the whole codebase. Rerun after adding tests until every survivor is killed, excluded, or recorded.
+- **Locally, at three levels** (below): the changed lines on every PR, the touched areas at the feature audit, every area before a release. No CI is assumed; the run script is the tool.
 - **Where it pays**: domain logic, state machines and their transitions, calculators, money, time and deadlines, parsers and mappers, repositories with rules in their queries, controllers that decide. Skip generated code, thin SDK adapters, DI wiring, and pure layout widgets.
 - **Only suites fast enough to run per mutant**: unit tests and fast widget or emulator tests. E2E and device tests (Patrol, browser flows) are too slow; behavior they alone guard needs a unit test first.
 - **CI**, when the project has one, at most checks that the score of a configured area did not drop below the recorded one. It never runs the full mutation suite on every push.
+
+## Levels
+
+| Level | When | Mutates | Gate |
+| --- | --- | --- | --- |
+| **Diff** | every PR that changes logic: after its checks pass, before the push; again when a review fix changes logic | the changed lines of the changed source files (`git diff <merge-base>`, base = the PR's base branch), against the owning areas' tests | every survivor on a changed line killed, excluded, or recorded; without the run a PR that changes logic does not pass review |
+| **Area** | the feature audit (feature → integration branch), on the merged result | every area any task of the feature touched, whole | the same, plus each area's score not lower than its base; scores refreshed in the README |
+| **Full** | before each release (integration → release branch), or the cadence in `CLAUDE.md` → Verification | every area | scores refreshed; a drop in an area whose code did not change means a test was weakened or removed: a finding |
+
+The diff level keeps the areas current with the code; the area and full levels catch what the diff level does not see (survivors on unchanged lines, tests weakened elsewhere).
+
+### Diff mode of the run script
+
+`run.sh --changed [<base>]` (the project's command: `CLAUDE.md` → Verification):
+
+1. Takes the merge-base with `<base>` (default: the PR's base branch, the feature branch for a task PR) and lists the changed source files (`git diff --name-only --diff-filter=AM <merge-base>`), skipping tests, generated files, and the config's exclusions.
+2. Maps each file to the area config that lists it. **A changed logic file in no area fails the run**: the PR adds it to an area (or a new area with its README row), or lists it in the exclusions as not logic (wiring, layout, a thin adapter) with the reason.
+3. Takes the changed line ranges from `git diff -U0 <merge-base>` and runs a temporary config limited to them: Dart `mutation_test` `<lines begin="" end=""/>` inside each `<file>`; Stryker `--mutate 'src/foo.ts:10-25'`; Gremlins `--diff <base>`; a tool without ranges mutates the whole file and the script gates only survivors on changed lines.
+4. Runs each touched area's test command, prints every survivor as `file:line` with its mutant, and exits non-zero while one is left.
+
+Survivors on unchanged lines of a changed file are not the PR's gate: list them as a follow-up in the PR; the area level makes them blocking. A PR without logic changes (tests, docs, copy, layout) records "no logic changed".
 
 ## Cost and scope
 
 Every mutant reruns the selected tests, so a run costs `mutants × test time`. Keep it small:
 
-- **One config per area** (a feature, a state machine, a group of related files), each listing its source files and only the tests that guard them. A change runs its area's tests but mutates only the changed files (Stryker `--mutate <files>`, Gremlins `--diff <base>`, PIT `targetClasses`, a temporary `mutation_test` config listing those files); the whole area runs only when its recorded score is refreshed.
+- **One config per area** (a feature, a state machine, a group of related files), each listing its source files and only the tests that guard them. A PR runs its areas' tests but mutates only its changed lines (the diff level); the whole area runs at the area and full levels, when its recorded score is refreshed.
 - Fast tests first, slower ones after, so a killed mutant stops early (staged test commands).
 - A **per-test timeout** (about 10 s, well above the slowest test's normal run): a mutant that makes a loop hang must fail fast instead of waiting for the runner's default.
 - Exclude noise in the config, not in triage: logging calls, debug-only branches, `assert`s, string literals (copy), generated files.
@@ -44,8 +65,8 @@ A survivor is never "accepted" because a test would be hard to write: a hard-to-
 ## Record
 
 - **In the repository**: the run script, one config per area, and a short README beside them with the command, each config's files and score (killed / total, with the date), and a table of accepted survivors (`file:line` at the time of the run, the mutant, why it is not a gap).
-- **Score** = killed ÷ (total − recorded equivalents), as a percentage. A run on the changed files only has no base: its gate is every survivor killed, excluded, or recorded. "Not lower than the base" compares whole-area runs only (a score refresh, a CI check); a new area has "base: none".
-- **In the PR**, under Tests: `Mutation: <files or config> <killed>/<total>, <score>%`, the tests added for survivors, and the survivors accepted with their reason; for a whole-area run also `(base <score>% or none)`. A whole-area score never drops without a recorded reason.
+- **Score** = killed ÷ (total − recorded equivalents), as a percentage. A diff-level run has no base: its gate is every survivor killed, excluded, or recorded. "Not lower than the base" compares whole-area runs only (area and full levels, a CI check); a new area has "base: none".
+- **In the PR**, under Tests: `Mutation (diff vs <base>, <head sha>): <n> files, <killed>/<total>, <score>%`, the tests added for survivors, the survivors accepted with their reason, and survivors on unchanged lines as follow-ups; for a whole-area run `Mutation (area <name>): <killed>/<total>, <score>% (base <score>% or none)`. A whole-area score never drops without a recorded reason.
 
 ## Tools by stack
 
@@ -60,11 +81,12 @@ Pick the stack's established tool; install it as a dev tool, not a runtime depen
 | JVM (Kotlin, Java) | PIT (`pitest`) with the Gradle or Maven plugin | `targetClasses` / `targetTests` per area, `withHistory` for incremental runs |
 | Swift | Muter | `muter.conf.yml` `exclude` and the test command per scheme |
 
-Flutter example layout: `scripts/mutation/run.sh [config]` (installs the pinned tool, refuses a dirty `lib`, restores it on exit, runs one or every config), `scripts/mutation/<area>.xml` per area, `scripts/mutation/flutter_test_stages.sh` (runs `flutter test --no-pub --timeout 10s` in stages split by `--`), and `scripts/mutation/README.md` with scores and accepted survivors. The same shape fits any stack: a run script, a config per area, a README with the scores.
+Flutter example layout: `scripts/mutation/run.sh <area>... | --all | --changed [<base>]` (installs the pinned tool, refuses a dirty `lib`, restores it on exit; one area, every area, or the diff mode), `scripts/mutation/<area>.xml` per area, `scripts/mutation/flutter_test_stages.sh` (runs `flutter test --no-pub --timeout 10s` in stages split by `--`), and `scripts/mutation/README.md` with scores and accepted survivors. The same shape fits any stack: a run script, a config per area, a README with the scores.
 
 ## Done when
 
-- Every changed file in a logic area ran through its config after its tests reached full line coverage.
+- Every PR that changes logic: a diff-level run on the head being pushed, after its tests reached full line coverage of the changed code; every changed logic file belongs to an area or is excluded with a reason.
+- A feature audit: an area-level run of every touched area; a release: a full run.
 - Every survivor is killed by a new test, excluded as noise in the config, or recorded as equivalent with its reason.
 - The score is in the PR; accepted survivors are in the README table; when the whole area ran, the score is also in the README and not lower than the base.
 
@@ -76,5 +98,7 @@ Flutter example layout: `scripts/mutation/run.sh [config]` (installs the pinned 
 - Timeouts are caught mutants (a hung test failed), even where the tool lists them next to undetected ones; read the categories before triaging.
 - A killed run can leave the mutated file or the tool's temp files behind: restore the source and delete the leftovers before the next run, or an unmodified run fails.
 - Coverage output (`lcov.info`, `coverage/`) produced for the run never goes into a commit.
+- The diff base of a task PR is its feature branch, not the integration branch: diffing against `develop` mutates every earlier task's lines again. Use the merge-base (three-dot), so lines that arrived by merging the base in are not counted.
+- Line ranges belong to one commit: a fix after the run shifts them. Rerun the diff mode on the head you push; the PR line names that sha.
 - Runs often take hours: start them detached (`nohup … &`, under `setsid` where it exists; macOS has none) with a done-file to poll; a background shell with a time cap kills them halfway.
 - A report full of logging or debug-only survivors is noise to the user: exclude them in the config and report only behavioral survivors, each with a plain example of the bug it would hide.
