@@ -1,6 +1,6 @@
 ---
 name: adding-flutter-auth
-description: Add sign-in to a Flutter app (AuthService, session, auth redirect, clearing cached data on user change). Use for the first signed-in screen, sign-in/out flows, or auth gates.
+description: "Add sign-in to a Flutter app (AuthService, session, auth redirect, cached data cleared on user change). Use for sign-in/out flows, auth gates, or one user's data showing to another."
 ---
 
 # Adding auth

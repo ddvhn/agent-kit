@@ -1,6 +1,6 @@
 ---
 name: running-backend-operations
-description: "Backend operations: deploy and rollback steps, incidents, post-mortems, backups and restore drills, alerts, runbooks. Use when writing a runbook, during an incident, or planning drills."
+description: "Backend operations: deploys, rollback, incidents, post-mortems, backups, failover, observability, SLO alerts, dashboards, runbooks. Use when writing a runbook, in an incident, or for drills."
 ---
 
 # Running backend operations

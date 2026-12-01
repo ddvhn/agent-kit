@@ -1,6 +1,6 @@
 ---
 name: auditing-backend-security
-description: Security audit of a backend change or service (OWASP ASVS, API Top 10, tenants, secrets, personal data). Use for security-sensitive changes, before a release, or "is it secure?".
+description: "Security audit of a backend change or service (OWASP ASVS, API Top 10). Use when adding sign-in, roles, tenants, uploads, exports, or a provider, before a release, or on \"is it secure?\"."
 ---
 
 # Auditing backend security

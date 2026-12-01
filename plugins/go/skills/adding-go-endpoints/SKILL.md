@@ -1,6 +1,6 @@
 ---
 name: adding-go-endpoints
-description: Add or change a REST operation in a Go backend contract-first (OpenAPI, strict handler, API tests). Use when adding an endpoint, field, parameter, or error code.
+description: "Add or change a REST operation in a Go backend contract-first (OpenAPI, strict handler, API tests). Use when adding an endpoint, field, parameter, or error code, or implementing a draft operation."
 ---
 
 # Adding a Go endpoint

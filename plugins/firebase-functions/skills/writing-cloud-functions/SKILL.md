@@ -1,6 +1,6 @@
 ---
 name: writing-cloud-functions
-description: Add or change a callable or HTTP Cloud Function (auth, Zod schema, use case, ApiModel, options, export, tests). Use when adding an endpoint or changing its auth, validation, or response.
+description: "Add or change a callable or HTTP Cloud Function (auth, Zod schema, ApiModel, export, tests). Use for its auth, validation, response, timeouts, memory, secrets; triggers: writing-background-functions."
 ---
 
 # Writing callable and HTTP functions

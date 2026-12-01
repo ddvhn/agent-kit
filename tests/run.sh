@@ -41,8 +41,10 @@ for f in "$kit"/plugins/*/skills/*/SKILL.md; do
 done
 # Claude Code lists every skill as "- plugin:name: description" within a budget of
 # 1% of the context window in characters (8,000 at 200k tokens); past it,
-# descriptions collapse to bare names and those skills stop triggering. Keep each
-# description a short "what + Use when" line and core plus one stack under 10,000.
+# descriptions collapse to bare names by priority and those skills stop
+# triggering. Keep each description a short "what + Use when" line and core plus
+# one stack under 10,000: it fits whole at 1M-token contexts (40,000) and keeps
+# most descriptions at 200k, where the largest stack (flutter) is just over.
 if command -v python3 >/dev/null 2>&1; then
   listing=$(python3 -I - "$kit" <<'PY'
 import glob, os, re, sys
@@ -50,13 +52,27 @@ kit = sys.argv[1]
 sizes = {}
 for f in sorted(glob.glob(os.path.join(kit, 'plugins/*/skills/*/SKILL.md'))):
     plugin, name = f.split(os.sep)[-4], f.split(os.sep)[-2]
-    head = open(f).read().split('\n---\n', 1)[0]
-    m = re.search(r'^description: *(.*)$', head, re.M)
-    desc = (m.group(1) if m else '').strip()
-    if desc[:1] in '"\'':
-        desc = desc[1:-1]
-    if not desc or desc in ('>-', '>', '|', '|-'):
-        print(f"FAIL skill {plugin}:{name} needs a one-line description (no folded or empty value)")
+    head = open(f).read()[4:].split('\n---\n', 1)[0]
+    try:
+        import yaml
+        try:
+            fm = yaml.safe_load(head) or {}
+        except yaml.YAMLError as e:
+            print(f"FAIL skill {plugin}:{name} front matter is not valid YAML (quote values that contain ': '): {str(e).splitlines()[0]}")
+            continue
+        desc = fm.get('description')
+        desc = desc if isinstance(desc, str) else ''
+        raw = re.search(r'^description:.*\n(?![ \t])', head + '\n', re.M)
+    except ImportError:
+        m = re.search(r'^description: *(.*)$', head, re.M)
+        desc = (m.group(1) if m else '').strip()
+        raw = re.search(r'^description:.*\n(?![ \t])', head + '\n', re.M)
+        if desc[:1] in '"\'':
+            desc = desc[1:-1]
+        elif ': ' in desc or ' #' in desc:
+            print(f"FAIL skill {plugin}:{name} description contains ': ' or ' #' unquoted; quote it")
+    if not desc.strip() or '\n' in desc or not raw or desc in ('>-', '>', '|', '|-'):
+        print(f"FAIL skill {plugin}:{name} needs a one-line description (not empty, folded, or continued)")
         continue
     if len(desc) > 200:
         print(f"FAIL skill {plugin}:{name} description is {len(desc)} chars; keep it at 200 or less")
@@ -71,6 +87,9 @@ PY
     case $line in ok*) ok "${line#ok   }" ;; FAIL*) bad "${line#FAIL }" ;; esac
   done <<< "$listing"
 else
+  for f in "$kit"/plugins/*/skills/*/SKILL.md; do
+    grep -q '^description: ..' "$f" || bad "skill $(basename "$(dirname "$f")") has no description"
+  done
   skip "skill listing budget (python3 not installed)"
 fi
 dupes=$(printf '%s' "$names" | sort | uniq -d)
@@ -177,10 +196,10 @@ else
   skip "edit hook Go checks (go not installed)"
 fi
 careful="$kit/plugins/core/scripts/block-risky-command.sh"
-for c in 'rm -rf build' 'git push --force origin main' 'git push origin --delete old' 'git reset --hard HEAD~1' 'psql -c "DROP TABLE users"' 'firebase deploy --only functions' 'kubectl delete pod x'; do
+for c in 'rm -rf build' 'rm -r build' 'git push --force origin main' 'git -C ../repo push --force' 'git push origin --delete old' 'git reset --hard HEAD~1' 'git checkout .' 'psql -c "drop table users"' 'firebase --project p deploy' 'kubectl delete pod x' 'find . -name x -delete'; do
   jq -n --arg c "$c" '{tool_input:{command:$c}}' | bash "$careful" 2>/dev/null; [ $? -eq 2 ] && ok "careful blocks: $c" || bad "careful let through: $c"
 done
-for c in 'git push -u origin feature/x' 'git status' 'rm notes.txt' 'gcloud logging read severity>=ERROR' 'psql -c "DELETE FROM jobs WHERE id = 1"'; do
+for c in 'git push -u origin feature/x' 'git status' 'rm notes.txt' 'git branch -d merged' 'git checkout main' 'gcloud logging read severity>=ERROR' 'gcloud run services describe x | grep reset' 'psql -c "DELETE FROM jobs WHERE id = 1"' 'docker compose down'; do
   jq -n --arg c "$c" '{tool_input:{command:$c}}' | bash "$careful" 2>/dev/null && ok "careful allows: $c" || bad "careful blocked: $c"
 done
 tmp=$(mktemp -d)

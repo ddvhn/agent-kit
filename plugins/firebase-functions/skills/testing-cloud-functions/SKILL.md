@@ -85,7 +85,7 @@ Commands: `CLAUDE.md` → Verification. The narrowest suite while iterating; bot
 
 ## Gotchas
 
-- Behind an HTTPS proxy, unset `HTTPS_PROXY` / `https_proxy` for the test command, or the client SDK sends emulator calls on localhost through the proxy and they fail.
+- Behind an HTTPS proxy, the client SDK can send emulator calls on localhost through the proxy and they fail: set `NO_PROXY=localhost,127.0.0.1`, and where a client ignores it, unset `HTTPS_PROXY` / `https_proxy` for the test command only (`env -u …`), not for npm steps.
 - A crashed emulator build can leave its temporary build folder behind, and the next lint run fails on it: delete it before re-running.
 - ESLint and a full integration suite run out of memory next to other heavy jobs: raise `NODE_OPTIONS=--max-old-space-size=4096` and shard the integration suite on small machines.
 - Restarting the Auth emulator invalidates the ID tokens of every connected client app; sign them in again before treating their errors as backend bugs.

@@ -1,6 +1,6 @@
 ---
 name: testing-backends
-description: Stack-independent backend test design (edge cases, census, idempotency, races, coverage gate, live smoke, load). Use when planning backend tests or a test policy.
+description: "Stack-independent backend test design (edge cases, census, idempotency, races, coverage gate, live smoke, load). Use when planning backend tests or a test policy; Go how-to: testing-go-backends."
 ---
 
 # Testing backends

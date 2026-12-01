@@ -76,5 +76,5 @@ Flutter example layout: `scripts/mutation/run.sh [config]` (installs the pinned 
 - Timeouts are caught mutants (a hung test failed), even where the tool lists them next to undetected ones; read the categories before triaging.
 - A killed run can leave the mutated file or the tool's temp files behind: restore the source and delete the leftovers before the next run, or an unmodified run fails.
 - Coverage output (`lcov.info`, `coverage/`) produced for the run never goes into a commit.
-- Runs often take hours: start them detached (`setsid nohup … &`) with a done-file to poll; a background shell with a time cap kills them halfway.
+- Runs often take hours: start them detached (`nohup … &`, under `setsid` where it exists; macOS has none) with a done-file to poll; a background shell with a time cap kills them halfway.
 - A report full of logging or debug-only survivors is noise to the user: exclude them in the config and report only behavioral survivors, each with a plain example of the bug it would hide.

@@ -1,6 +1,6 @@
 ---
 name: designing-api-contracts
-description: Add or change a REST operation in the OpenAPI contract. Use when adding an endpoint, field, error code, or enum value, or checking whether an API change is breaking.
+description: "Add or change a REST operation in the OpenAPI contract. Use when adding an endpoint, field, error code, or enum value, promoting a draft operation, or checking whether a change is breaking."
 ---
 
 # Designing API contracts

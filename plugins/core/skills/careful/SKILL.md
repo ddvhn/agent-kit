@@ -1,6 +1,6 @@
 ---
 name: careful
-description: Careful mode for the rest of the session: refuse destructive, history-rewriting, and deploy commands. Use only when the user asks for it before work near production or shared data.
+description: "Careful mode for the rest of the session: refuse destructive, history-rewriting, and deploy commands. Use only when the user asks for it before work near production or shared data."
 disable-model-invocation: true
 hooks:
   PreToolUse:
@@ -23,5 +23,7 @@ Tell the user in one line that careful mode is on and what it blocks. Then conti
 
 ## Gotchas
 
+- Patterns match the whole command, quoted text included: a commit message or `grep` that mentions `rm -rf` is refused too. Rephrase it; do not work around the hook.
+- Without `jq` or `python3` the hook refuses every command and says so.
 - The hook sees only Bash calls. Deletes through an MCP tool or a web console are not blocked; treat them by the same rule.
 - Patterns match the command text: a destructive command hidden in a script file (`./cleanup.sh`) passes. Read a script before running it in careful mode.
