@@ -62,8 +62,8 @@ Steps 1–4 are a test; the script runs the same seed, times the migration and r
 
 Released apps stay installed for months, so the server keeps every client version it still supports working.
 
-- The project names its minimum supported version of each client; raising it is a user decision and happens only once the release that replaces it is live (`running-backend-operations` → Rollback and data repair).
-- The backend repository keeps, in one folder per supported client version, the contract that release was generated from and its request list: added when the client release ships, deleted once the minimum supported version passes it; a breaking-change diff against each supported release's contract (`oasdiff breaking <release contract> <new> --fail-on ERR`; without `--fail-on` it exits 0) runs on every contract PR and fails it.
+- The project names its minimum supported version of each client; raising it is a user decision and happens only once the release that replaces it is live (`running-backend-operations` → Deploy checklist).
+- The backend repository keeps, in one folder per supported client version, the contract that release was generated from and its request list (JSON lines from the client, `testing-flutter-apps` → Old app versions): added when the client release ships, deleted once the minimum supported version passes it; a breaking-change diff against each supported release's contract (`oasdiff breaking <release contract> <new> --fail-on ERR`; without `--fail-on` it exits 0) runs on every contract PR and fails it.
 - API tests replay each supported release's recorded client requests (the request list in that release's folder) against the new server and validate the answers against that release's contract: no field the old client requires is missing, no enum value outside what it maps to `unknown` breaks it, no new required header or field.
 - The client side of this check (the old build itself against the new backend): `testing-flutter-apps` → Old app versions.
 
