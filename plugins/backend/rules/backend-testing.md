@@ -4,7 +4,7 @@ description: Backend test policy — owning suite per change, the real database 
 
 # Backend testing
 
-Applies core `architecture-principles` → Test-Driven Development. Patterns, the edge-case checklist, live smoke, load and chaos: `testing-backends`; stack how-to: Go `testing-go-backends`. Commands and the coverage gate: `CLAUDE.md` → Verification.
+Applies core `architecture-principles` → Test-Driven Development. Patterns, the edge-case checklist, API fuzzing, migrations on data, old clients, live smoke, load and chaos: `testing-backends`; stack how-to: Go `testing-go-backends`. Commands and the coverage gate: `CLAUDE.md` → Verification.
 
 ## Suites
 
@@ -25,6 +25,8 @@ Applies core `architecture-principles` → Test-Driven Development. Patterns, th
 - Route census: every route has a policy and an RBAC test. When multi-tenant, a cross-tenant census: every read with another tenant's ids → `404`.
 - Retried writes: same key twice, concurrently, and after a timeout → one effect. Concurrent actions on one aggregate run real transactions; the loser gets a stable code.
 - Every behavior has a test that fails when it breaks. A coverage gate is the project's choice (recommended: 100% of handwritten code with a closed exclusion list); coverage never drops.
+- The contract is fuzzed from its schema (no `5xx`, no contract violation, no leaked internals, foreign ids → `404`) on contract or request-handling changes and at the feature audit; the oldest supported client's requests still pass against the new server.
+- A migration that touches existing rows is tested on realistic seeded data: nothing lost, and the previous release's code still works on the upgraded schema.
 - Mutation tests on changed logic once its coverage is full, locally before the push; survivors get tests or a recorded reason (`running-mutation-tests`).
 
 ## Doubles

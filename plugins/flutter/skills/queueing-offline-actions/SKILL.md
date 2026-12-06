@@ -91,6 +91,7 @@ Only when `CLAUDE.md` declares "Device signatures: verified by the backend".
 ## Checks
 
 - [ ] Every requirement above that applies has its test, written first and seen failing
+- [ ] The seeded chaos suite (`testing-flutter-apps` → Offline chaos) passes: lost responses, duplicates, kills mid-flush, and clock skew leave every action applied once and nothing stuck
 - [ ] No JSON or engine type in a repository; queue methods only on `DatabaseClient`
 - [ ] Pending rows are protected from sync and bundle reloads; no user change while the queue holds items
 - [ ] Online-only actions are never queued; a refusal is never inferred from a transport failure
