@@ -26,7 +26,7 @@ Applies core `architecture-principles` → Test-Driven Development. Patterns, th
 - Retried writes: same key twice, concurrently, and after a timeout → one effect. Concurrent actions on one aggregate run real transactions; the loser gets a stable code.
 - Every behavior has a test that fails when it breaks. A coverage gate is the project's choice (recommended: 100% of handwritten code with a closed exclusion list); coverage never drops.
 - The contract is fuzzed from its schema (no `5xx`, no contract violation, no leaked internals, foreign ids → `404`) on contract or request-handling changes and at the feature audit; every client release from the minimum supported version still works against the new server (`testing-backends` → Old clients against the new server).
-- A migration that touches existing rows is tested on realistic seeded data: nothing lost, and the previous release's code still works on the upgraded schema.
+- A migration that touches an existing table is tested on realistic seeded data: nothing lost, and the previous release's code still works on the upgraded schema.
 - Mutation tests on changed logic once its coverage is full, locally before the push; survivors get tests or a recorded reason (`running-mutation-tests`).
 
 ## Doubles

@@ -48,23 +48,23 @@ Hostile and malformed requests generated from the contract find what hand-picked
 
 ## Migrations on realistic data
 
-Migrations are forward-only; rolling back means running the previous release's code on the upgraded schema (`backend-data` rule → Migrations). A test proves both directions keep the data:
+Migrations are forward-only; rolling back means running the previous release's code on the upgraded schema (`backend-data` rule → Migrations). A test and a script prove both directions keep the data:
 
-1. **Seed realistic data** under the previous schema with a seeder in the repository (synthetic, never a production copy): several tenants at the project's load profile scaled down, every enum value, nulls in every nullable column, maximum lengths, Unicode, soft-deleted and archived rows, append-only history, rows created by every earlier expand step.
+1. **Seed realistic data** under the previous schema from a seed written for that schema version and never changed afterwards (synthetic, never a production copy): several tenants at the project's load profile scaled down, every enum value, nulls in every nullable column, maximum lengths, Unicode, soft-deleted and archived rows, append-only history, rows created by every earlier expand step.
 2. **Snapshot** per table: row counts and a checksum of each column the migration must not change.
-3. **Migrate**, timing it and recording the locks it takes on the largest table.
+3. **Migrate.**
 4. **Assert no loss**: counts and checksums match; backfilled columns hold the expected values for every seeded case; constraints validate.
-5. **Run the previous code** (the last released tag) against the upgraded schema: its API smoke and its API scenario for the touched tables pass (its own repository suite would build a database from its old migrations, so it proves nothing here), and its writes read back in the new code.
+5. **Run the previous code** (the last released tag) against the upgraded schema (a script, not a test): its API smoke passes, and a scenario for the touched tables passes against it. The scenario is written in the new branch as HTTP calls that use only operations in the tag's contract (the tag rarely has one, and its own repository and API suites build a database from its old migrations, so they prove nothing here); the rows it writes read back in the new code.
 
-Run it on every PR with a migration that touches existing tables; the result (time, locks, previous-code run) goes into the PR's Load section.
+Steps 1–4 are a test; the script runs the same seed, times the migration and records the locks it takes on the largest table (never inside a test, which never reads the wall clock), then runs step 5. Both run on every PR with a migration that touches an existing table; the time, locks, and previous-code result go into the PR's Load section.
 
 ## Old clients against the new server
 
 Released apps stay installed for months, so the server keeps every client version it still supports working.
 
 - The project names its minimum supported version of each client; raising it is a user decision and happens only once the release that replaces it is live (`running-backend-operations` → Rollback and data repair).
-- The contract of every supported release stays reachable (the tagged contract file); a breaking-change diff against each supported release's contract (`oasdiff breaking <release contract> <new> --fail-on ERR`; without `--fail-on` it exits 0) runs on every contract PR and fails it.
-- API tests replay each supported release's recorded client requests (a small request list per release, kept with its tagged contract) against the new server and validate the answers against that release's contract: no field the old client requires is missing, no enum value outside what it maps to `unknown` breaks it, no new required header or field.
+- The backend repository keeps, in one folder per supported client version, the contract that release was generated from and its request list: added when the client release ships, deleted once the minimum supported version passes it; a breaking-change diff against each supported release's contract (`oasdiff breaking <release contract> <new> --fail-on ERR`; without `--fail-on` it exits 0) runs on every contract PR and fails it.
+- API tests replay each supported release's recorded client requests (the request list in that release's folder) against the new server and validate the answers against that release's contract: no field the old client requires is missing, no enum value outside what it maps to `unknown` breaks it, no new required header or field.
 - The client side of this check (the old build itself against the new backend): `testing-flutter-apps` → Old app versions.
 
 ## Retries and races

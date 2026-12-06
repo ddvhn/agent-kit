@@ -65,7 +65,7 @@ Backfills of large tables run as a job or a maintenance step in batches by id (`
 1. `make migrate` locally (or let `testdb` apply it), then `make generate` (sqlc reads `migrations/`).
 2. Tests:
    - the migration test applies every migration to an empty database and runs maintenance;
-   - a realistic-data test when the migration touches existing rows (below);
+   - a realistic-data test when the migration touches an existing table (below);
    - constraints exist and bite: a row violating the new `CHECK`, the composite key, or the policy is refused; append-only `UPDATE` fails;
    - the tenant census (every tenant table has forced RLS) still passes.
 3. PR: the expand / contract step this is, what the previous code version does with the new schema, the lock taken and its duration on the largest table (Load section), and for destructive steps the user's go-ahead.
@@ -75,7 +75,7 @@ Backfills of large tables run as a job or a maintenance step in batches by id (`
 Policy and the steps: `testing-backends` → Migrations on realistic data. In Go:
 
 ```go
-func TestMigration00NN_KeepsFoos(t *testing.T) {
+func TestMigration00042_KeepsFoos(t *testing.T) {
 	db := testdb.NewAtVersion(t, 41)                  // goose provider UpTo(ctx, 41): the previous schema
 	testdb.ExecFile(t, db.Admin, "testdata/00042_seed.sql") // synthetic rows written for version 41
 	cols := []string{"id", "name", "status"}
@@ -110,5 +110,5 @@ func tableDigest(t *testing.T, pool *pgxpool.Pool, table pgx.Identifier, cols ..
 - `testdb.NewAtVersion`, `testdb.MigrateTo` (thin helpers over the goose provider's `UpTo`), and `testdb.ExecFile` are added to the harness once.
 - **One seed file per migration**, `migrations/testdata/<version>_seed.sql`, written against the schema just before it, so it never changes when later migrations land and every older test keeps working. Synthetic only (reserved identifiers, `testing-go-backends` → Patterns); volume from `generate_series` scaled down from the load profile; every case `testing-backends` → Migrations on realistic data lists. Rows the migration does not touch are still seeded, so the digest proves they stayed.
 - **Timing and locks** come from the script below (it times `migrate` on a seeded database), not from the test: tests never read the wall clock.
-- **Previous code on the new schema** (the rollback path): in a worktree of the last release tag (`git worktree add ../prev <tag>`), build its binary and start only its `api` against a database the new code migrated (never its `migrate`), then run that tag's local smoke and its API scenario for the touched tables; finally read the rows it wrote with the new code. Script it once as a `make migration-compat TAG=<tag>` target (seed, time the new `migrate`, start the old `api`, run its checks, read back) so every migration PR runs the same steps and its PR gets the timing.
+- **Previous code on the new schema** (the rollback path): in a worktree of the last release tag (`git worktree add ../prev <tag>`), build its binary and start only its `api` against a database the new code migrated (never its `migrate`), then run that tag's local smoke and the scenario for the touched tables (written in this branch as HTTP calls using only operations in the tag's contract, for example under `migrations/testdata/<version>_compat`); finally read the rows it wrote with the new code. Script it once as a `make migration-compat TAG=<tag>` target (seed, time the new `migrate`, start the old `api`, run its checks, read back) so every migration PR runs the same steps and its PR gets the timing.
 

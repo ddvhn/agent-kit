@@ -64,6 +64,7 @@ Use them for invariants (ordering total and stable, every status reaches a termi
 Time invariants (`testing-backends` → Techniques, property-based for time) draw the zone, the date (DST change days weighted in), and the wall time, and assert the policy itself. `time.Date` is no oracle: for a wall time in a gap or an overlap Go does not say which offset it picks (New York's spring gap moves backward, Berlin's fall overlap gives the second occurrence), so the function under test resolves both explicitly. The default policy below: a gap moves forward by its length, an overlap takes its first occurrence.
 
 ```go
+// Zones whose DST shift is one hour (the overlap check below relies on it).
 var zones = []string{"Europe/Berlin", "America/New_York", "Asia/Kolkata", "Australia/Sydney", "UTC"}
 
 func TestDailyDeadlineFollowsDSTPolicy(t *testing.T) {
@@ -128,7 +129,7 @@ Run `go test -fuzz=FuzzParseCursor -fuzztime=60s ./internal/changelog/domain` wh
 
 Policy: `testing-backends` → Schema-driven API fuzzing. In Go, against `make dev` (fakes for every provider):
 
-- One target, `make fuzz-api` (optionally `OPS=<operationIds>` and `SEED=<n>`): it signs in two members of two tenants through the local fake sign-in, then runs the schema fuzzer three times over `api/openapi.yaml` (A's token, A's token with B's ids from a seeded fixture, no token) with the tool's pinned Docker image (`docker run … schemathesis/schemathesis:<version> run …`; Docker is already needed for `make dev`, so no Python toolchain), loads the custom checks from a committed hooks file (`SCHEMATHESIS_HOOKS`), and exits non-zero on any failed check.
+- One target, `make fuzz-api` (optionally `OPS=<operationIds>` and `SEED=<n>`): it signs in two members of two tenants through the local fake sign-in, then runs the schema fuzzer three times over `api/openapi.yaml` (A's token, A's token with B's ids from a seeded fixture, no token) with the tool's pinned Docker image (`docker run --rm --network host -v "$PWD:/work" -w /work -e PYTHONPATH=/work -e SCHEMATHESIS_HOOKS=fuzz.hooks schemathesis/schemathesis:<version> run …`, with `host.docker.internal` instead of host networking on macOS; Docker is already needed for `make dev`, so no Python toolchain), loads the custom checks from a committed hooks file (`SCHEMATHESIS_HOOKS`), and exits non-zero on any failed check.
 - A server-side assertion the fuzzer cannot make: the API run's logs hold no panic recovery and no `500 internal`; the target greps them after the run.
 - Each finding: reproduce with the printed seed or the curl line, add the case to the owning API test in `internal/server/`, see it fail, then fix.
 
