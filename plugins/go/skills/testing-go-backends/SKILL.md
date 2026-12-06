@@ -61,6 +61,35 @@ func TestBalanceIsSumOfEntries(t *testing.T) {
 
 Use them for invariants (ordering total and stable, every status reaches a terminal one, encode ∘ decode = identity), not for single examples.
 
+Time invariants (`testing-backends` → Techniques, property-based for time) draw the zone, the date, and the wall time:
+
+```go
+var zones = []string{"Europe/Berlin", "America/New_York", "Asia/Kolkata", "Australia/Sydney", "UTC"}
+
+func TestDailyDeadlineKeepsWallTime(t *testing.T) {
+	rapid.Check(t, func(t *rapid.T) {
+		loc, err := time.LoadLocation(rapid.SampledFrom(zones).Draw(t, "zone"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		day := time.Date(2026, 1, 1, 0, 0, 0, 0, loc).AddDate(0, 0, rapid.IntRange(0, 730).Draw(t, "day"))
+		wall := domain.WallTime{Hour: rapid.IntRange(0, 23).Draw(t, "h"), Minute: rapid.IntRange(0, 59).Draw(t, "m")}
+
+		got := domain.DeadlineOn(day, wall, loc) // the function under test
+		want := time.Date(day.Year(), day.Month(), day.Day(), wall.Hour, wall.Minute, 0, 0, loc)
+		if !got.Equal(want) { // time.Date already applies the policy: gap forward, overlap first
+			t.Fatalf("%s %v in %s: got %s, want %s", day.Format(time.DateOnly), wall, loc, got, want)
+		}
+		next := domain.DeadlineOn(day.AddDate(0, 0, 1), wall, loc)
+		if !next.After(got) {
+			t.Fatalf("next day's deadline %s is not after %s", next, got)
+		}
+	})
+}
+```
+
+`time.Date` moves a spring-forward gap forward and picks the first occurrence of a fall-back hour, the policy most projects adopt; a project with another policy asserts its own. Import `time/tzdata` in the test binary so zones load on any machine. Weight DST change days in with `rapid.SampledFrom` over the zone's transition dates when the range is wide.
+
 ## Fuzz tests
 
 ```go
@@ -80,6 +109,14 @@ func FuzzParseCursor(f *testing.F) {
 ```
 
 Run `go test -fuzz=FuzzParseCursor -fuzztime=60s ./internal/changelog/domain` when the decoder changes; commit any crasher it writes under `testdata/fuzz/`.
+
+## Schema-driven API fuzzing
+
+Policy: `testing-backends` → Schema-driven API fuzzing. In Go, against `make dev` (fakes for every provider):
+
+- One target, `make fuzz-api` (optionally `OPS=<operationIds>` and `SEED=<n>`): it signs in two members of two tenants through the local fake sign-in, then runs the schema fuzzer three times over `api/openapi.yaml` (A's token, A's token with B's ids from a seeded fixture, no token) with a pinned tool version (`uvx schemathesis@<version> run …`), and exits non-zero on any failed check.
+- A server-side assertion the fuzzer cannot make: the API run's logs hold no panic recovery and no `500 internal`; the target greps them after the run.
+- Each finding: reproduce with the printed seed or the curl line, add the case to the owning API test in `internal/server/`, see it fail, then fix.
 
 ## Coverage
 

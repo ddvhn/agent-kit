@@ -1,6 +1,6 @@
 ---
 name: testing-backends
-description: "Stack-independent backend test design (edge cases, census, idempotency, races, coverage gate, live smoke, load). Use when planning backend tests or a test policy; Go how-to: testing-go-backends."
+description: "Stack-independent backend test design (edge cases, census, races, API fuzzing, migrations on data, old clients, load). Use when planning backend tests or a test policy; Go how-to: testing-go-backends."
 ---
 
 # Testing backends
@@ -25,6 +25,7 @@ Adversarial cases first, the happy path last; each test named after the rule it 
 
 - **Table-driven** over the cross product of the inputs that matter (status × actor × timer state).
 - **Property-based** for invariants: balance = sum of entries, every non-terminal state reaches a terminal one, ordering is total and stable, encode ∘ decode = identity.
+- **Property-based for time**: generate the zone (one with DST, one without, a half-hour offset, a southern-hemisphere one), the date (DST change days weighted in), and the local wall time, then assert: a local schedule lands on its wall time on every day, and a wall time in a spring-forward gap or a fall-back overlap resolves by the project's one written policy (for example: the gap moves forward, the overlap takes its first occurrence); "next day" keeps the wall time (not + 24 h); a deadline is never before its start; ordering by local time equals ordering by instant within one zone; UTC → local → UTC is identity outside gaps. A failing seed becomes an example test.
 - **Fuzzing** for every handwritten parser and decoder the contract validation does not cover (cursors, signed payloads, money, ids, instants).
 - **Mutation testing** on changed logic once its coverage is full (money, state machines, and time first); a surviving mutant is a missing test or a recorded equivalent (`running-mutation-tests`).
 
@@ -35,6 +36,36 @@ Adversarial cases first, the happy path last; each test named after the rule it 
 - One test per declared error code, provoked through real prior calls for state-based codes; `501` for drafts; a test fails when a stable operation has no handler.
 - Route census: walk the router or the spec; each operation needs a policy and an entry in the RBAC table (allowed role + own scope succeeds; foreign scope, foreign tenant, insufficient role, dismissed member refused).
 - Cross-tenant census (multi-tenant products): tenants A and B; every read, list, delta, export, and signed link with B's ids as A → `404`. Under the application role: no tenant context → no rows; A's context → no B rows; a reference to B's row fails the composite key; append-only tables refuse `UPDATE` / `DELETE`.
+
+## Schema-driven API fuzzing
+
+Hostile and malformed requests generated from the contract find what hand-picked cases miss. A schema fuzzer (Schemathesis by default: `schemathesis run <contract> --url <base> --checks all --max-examples <n> --seed <s>`, flags per `--help` of the pinned version) runs against the local environment with every provider faked, never against shared or production hosts.
+
+- Inputs: valid requests from the schema, values at and past every `maxLength`, `minimum`, `maximum`, `maxItems`, and `pattern`, wrong types, missing required fields, unknown fields, broken JSON, huge and empty bodies, unexpected content types and headers; stateful sequences linked through the contract's ids.
+- Every operation runs as a signed-in member of tenant A; a second pass sends A's token with tenant B's ids, and a third sends none.
+- Fails on: any `5xx`; a response that does not validate against the contract (status, shape, extra fields); an error outside the one error shape or without a stable code; schema-violating input that is not refused with the typed validation error; a body echoing internals (stack traces, SQL, file paths, driver messages, another tenant's ids or data); B's ids answered with anything but `404`; a write that succeeded without its required header (idempotency key, acting tenant).
+- When: on every PR that changes the contract or request handling (the changed operations), and at the feature audit (all operations), with a bounded example count; a pinned seed reproduces a failure. Never in a git hook. Each finding becomes a regression test in the owning API suite before it is fixed.
+
+## Migrations on realistic data
+
+Migrations are forward-only; rolling back means running the previous release's code on the upgraded schema (`backend-data` rule → Migrations). A test proves both directions keep the data:
+
+1. **Seed realistic data** under the previous schema with a seeder in the repository (synthetic, never a production copy): several tenants at the project's load profile scaled down, every enum value, nulls in every nullable column, maximum lengths, Unicode, soft-deleted and archived rows, append-only history, rows created by every earlier expand step.
+2. **Snapshot** per table: row counts and a checksum of each column the migration must not change.
+3. **Migrate**, timing it and recording the locks it takes on the largest table.
+4. **Assert no loss**: counts and checksums match; backfilled columns hold the expected values for every seeded case; constraints validate.
+5. **Run the previous code** (the last released tag) against the upgraded schema: its API smoke and repository suite pass, its writes land and read back in the new code.
+
+Run it on every PR with a migration that touches existing tables; the result (time, locks, previous-code run) goes into the PR's Load section.
+
+## Old clients against the new server
+
+Released apps stay installed for months, so the server keeps every client version it still supports working.
+
+- The project names the oldest supported client version (raised only through a forced-update path the client honors).
+- The contract of every supported release stays reachable (the tagged contract file); a breaking-change diff (`oasdiff breaking <oldest supported> <new>`) runs on every contract PR and fails it.
+- API tests replay each supported release's recorded client requests (the client repository's captured fixtures, or a small request list per release) against the new server and validate the answers against that release's contract: no field the old client requires is missing, no enum value outside what it maps to `unknown` breaks it, no new required header or field.
+- The client side of this check (the old build itself against the new backend): `testing-flutter-apps` → Old app versions.
 
 ## Retries and races
 

@@ -21,7 +21,7 @@ Defaults for a self-hosted relational store; an adopted platform keeps the store
 
 ## Migrations
 
-- Numbered SQL files, forward-only, run before the new code. Expand / contract: the previous code works on the new schema. Destructive changes in two releases with the user's go-ahead. `lock_timeout` set; no blocking rewrite of a large table.
+- Numbered SQL files, forward-only, run before the new code. Expand / contract: the previous code works on the new schema, proved on realistic data (`testing-backends` → Migrations on realistic data). Destructive changes in two releases with the user's go-ahead. `lock_timeout` set; no blocking rewrite of a large table.
 
 ## Retention
 

@@ -1,6 +1,6 @@
 ---
 name: testing-flutter-apps
-description: "Write, run, and debug Flutter tests: pick the owning suite, test scripts, coverage gate, live smoke. Use when adding tests, running suites, or changing test infrastructure."
+description: "Write, run, and debug Flutter tests: owning suite, scripts, coverage gate, offline chaos, old app versions, live smoke. Use when adding tests, running suites, or changing test infrastructure."
 ---
 
 # Testing
@@ -47,12 +47,30 @@ A short manual suite proving the real providers are configured and wired togethe
 - The recommended gate: 100% line coverage of handwritten code per package, from `flutter test --coverage` over unit, widget, and golden tests; coverage never drops in a change. The project states its gate in Verification.
 - **Closed exclusion list** in one `coverage-exclusions.txt`, changed only with a reason in the PR: generated code (`*.g.dart`, generated API client and models, localization, routes), `lib/main*.dart` wiring, and thin SDK adapters whose fakes are tested instead (their mapping and error handling stay covered). No `// coverage:ignore` elsewhere.
 - Each test file walks the edge checklist that applies: empty / one / many; zero, negative, maximum, maximum + 1; null, missing, unknown enum values; Unicode and very long text in every locale; time boundaries (−1 s / exactly / +1 s, midnight, DST days, another time zone); network lost mid-upload; repeated taps and retries.
-- Table-driven tests over the cross product of inputs that matter; property-based tests for invariants (ordering is total and stable, the queue sends each item once and in order).
+- Table-driven tests over the cross product of inputs that matter; property-based tests for invariants (ordering is total and stable, the queue sends each item once and in order; time shown or grouped in a named zone stays right across DST days and a device zone change: a location's day boundaries and wall times come from its zone, never the device's). A property test without a package is a loop over `Random(seed)` that prints the seed; a failing seed becomes an example test.
 - A test that fails without a code change is a defect, fixed or deleted within days; never skip or quarantine a test to get green.
 
 ## Offline-first cases
 
 Where the app queues actions (`architecture` rule → Offline and sync): a retry with the same idempotency key creates one item; a restart and an app update keep the queue; a full session offline then network sends every item once and in order; another user never sends the queue; a refusal rolls back, a network error retries; online-only actions are never queued; an expired cursor reloads the bundle; nothing optimistic shows a server verdict.
+
+## Offline chaos
+
+Where the app queues actions (`queueing-offline-actions`), a chaos suite in `data/test/` proves the queue under a hostile network and clock. It complements the requirement tests there; it never replaces them.
+
+- **Harness:** the real queue, repositories, and a real database in a temp folder; the API client over a chaos HTTP adapter (a wrapper of the stub HTTP session) in front of an in-memory server double that applies writes by idempotency key and keeps what it applied; a steppable clock with separate wall and monotonic time; fake connectivity.
+- **Faults**, scheduled from a seeded `Random`: the request dropped before the server; the response lost after the server applied it (the case that creates duplicates); a timeout; `5xx` and `429` with `Retry-After`; the same request delivered twice; an upload cut mid-file; connectivity flapping during a flush; the app killed mid-flush (close and reopen the database and the queue between steps).
+- **Clock skew:** the device clock hours or days off, jumping back and forward during an offline session, a time zone change, and a DST change while offline; the monotonic clock and the server-time anchor keep running.
+- **After the network heals and the queue drains, assert:** every user action applied on the server exactly once; per-entity order kept; nothing stuck (the queue is empty or holds only refused items, shown to the user); local rows equal the server's copies; no optimistic state shown as a verdict; the recorded monotonic and anchor values ignore device clock jumps; retries stayed within the backoff cap.
+- **Run:** a few hundred seeds per run in the unit suite (bounded time, no sleeps); the seed of a failure is printed and becomes an example test before the fix. Real airplane mode and process death on devices stay in the device Patrol round.
+
+## Old app versions
+
+Released builds stay installed, so each backend change is checked against the oldest client version the project still supports (the project names it, and a forced-update gate raises it). The server side (contract diff, replay of old requests): `testing-backends` → Old clients against the new server. The client side:
+
+- **Fixture replay:** in a worktree of each supported release tag (`git worktree add ../app-<version> <tag>`, tags from `releasing-flutter-apps`), the tag's data-layer mapping tests run over the new contract's response fixtures: every response parses, unknown enum values map to `unknown`, additive fields are ignored. On every contract PR the client follows.
+- **Old build against the new backend:** the tag's main Patrol flows, built for web with its dev configuration pointed at the new backend's local environment, at the backend feature's integration pass and before a backend release. A failure blocks the backend change, not the old app.
+- A failure is fixed on the server (additive contract) or by raising the oldest supported version through the forced-update gate, a decision for the user; never by editing the released app.
 
 ## Checklist
 

@@ -65,7 +65,45 @@ Backfills of large tables run as a job or a maintenance step in batches by id (`
 1. `make migrate` locally (or let `testdb` apply it), then `make generate` (sqlc reads `migrations/`).
 2. Tests:
    - the migration test applies every migration to an empty database and runs maintenance;
-   - a seeded test: data inserted under the previous schema survives and reads correctly after the new migration (write it when the migration touches existing rows);
+   - a realistic-data test when the migration touches existing rows (below);
    - constraints exist and bite: a row violating the new `CHECK`, the composite key, or the policy is refused; append-only `UPDATE` fails;
    - the tenant census (every tenant table has forced RLS) still passes.
 3. PR: the expand / contract step this is, what the previous code version does with the new schema, the lock taken and its duration on the largest table (Load section), and for destructive steps the user's go-ahead.
+
+## Realistic-data test
+
+Policy and the steps: `testing-backends` → Migrations on realistic data. In Go:
+
+```go
+func TestMigration00NN_KeepsFoos(t *testing.T) {
+	db := testdb.NewAtVersion(t, 41)       // goose provider UpTo(ctx, 41): the previous schema
+	seed.Realistic(t, db.Admin, seed.Small) // the repository's synthetic seeder, written against version 41
+	before := tableDigest(t, db.Admin, "foos.foos", "id", "name", "status")
+
+	start := time.Now()
+	testdb.MigrateTo(t, db, 42)
+	t.Logf("migration 42: %s", time.Since(start)) // goes into the PR's Load section
+
+	if diff := cmp.Diff(before, tableDigest(t, db.Admin, "foos.foos", "id", "name", "status")); diff != "" {
+		t.Fatalf("untouched columns changed (-before +after):\n%s", diff)
+	}
+	// then: backfilled values for every seeded case, constraints validate, RLS census passes
+}
+
+// tableDigest returns the row count and an md5 of the listed columns in id order.
+// Column names come from the test, never from input.
+func tableDigest(t *testing.T, pool *pgxpool.Pool, table string, cols ...string) [2]string {
+	t.Helper()
+	q := fmt.Sprintf(`SELECT count(*)::text, coalesce(md5(string_agg(row(%s)::text, ',' ORDER BY id)), '')
+	                  FROM %s`, strings.Join(cols, ", "), table)
+	var d [2]string
+	if err := pool.QueryRow(t.Context(), q).Scan(&d[0], &d[1]); err != nil {
+		t.Fatal(err)
+	}
+	return d
+}
+```
+
+- `testdb.NewAtVersion` and `testdb.MigrateTo` are thin helpers over the goose provider's `UpTo`; add them to the harness once. The seeder is synthetic (reserved identifiers, `testing-go-backends` → Patterns) and grows with each expand step that adds data.
+- **Previous code on the new schema** (the rollback path): in a worktree of the last release tag (`git worktree add ../prev <tag>`), build its binary and start only its `api` against a database the new code migrated (never its `migrate`), then run that tag's local smoke and its API scenario for the touched tables; finally read the rows it wrote with the new code. Script it once (`make migration-compat TAG=<tag>`) so every migration PR runs the same steps.
+
