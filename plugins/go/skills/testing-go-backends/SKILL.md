@@ -30,7 +30,7 @@ Policy: the `backend-testing` and `go-testing` rules. Commands, the database var
 ## Patterns
 
 - **Table-driven** with `t.Run(tt.name, …)`, `errors.Is(err, tt.wantErr)`, `cmp.Diff(want, got)` for structs; `t.Parallel()` only when cases share no state.
-- **Time**: `clock.NewStepping(start)`; `clk.Advance(d)` or `clk.Set(t)` to cross deadlines; DST cases built with `time.Date(…, loc)` for a named zone (fall back: the ambiguous hour means its first occurrence; spring forward: the gap moves forward). Never `time.Sleep`.
+- **Time**: `clock.NewStepping(start)`; `clk.Advance(d)` or `clk.Set(t)` to cross deadlines; DST cases in a named zone go through the function that resolves gaps and overlaps by the project's policy, never a bare `time.Date(…, loc)` (Property tests (rapid) → time invariants). Never `time.Sleep`.
 - **Builders**, not fixture files: `newFoo(t, func(f *domain.Foo){ f.Status = domain.FooDraft })` returns a valid entity with overrides; API helpers (`e.newTenant`, `a.createFoo`) create state through the API.
 - **Test identifiers** from reserved ranges (`+1 555 0100`–`0199`, `example.com`); names with Cyrillic, diacritics (`ñ ø`), and emoji in at least one case per text field.
 - **Concurrency**: start goroutines behind a `sync.WaitGroup` and a start barrier (`close(ready)`), each running a real request or transaction; collect results; assert one success and the typed conflict for the rest; run with `-race`.
@@ -61,34 +61,48 @@ func TestBalanceIsSumOfEntries(t *testing.T) {
 
 Use them for invariants (ordering total and stable, every status reaches a terminal one, encode ∘ decode = identity), not for single examples.
 
-Time invariants (`testing-backends` → Techniques, property-based for time) draw the zone, the date, and the wall time:
+Time invariants (`testing-backends` → Techniques, property-based for time) draw the zone, the date (DST change days weighted in), and the wall time, and assert the policy itself. `time.Date` is no oracle: for a wall time in a gap or an overlap Go does not say which offset it picks (New York's spring gap moves backward, Berlin's fall overlap gives the second occurrence), so the function under test resolves both explicitly. The default policy below: a gap moves forward by its length, an overlap takes its first occurrence.
 
 ```go
 var zones = []string{"Europe/Berlin", "America/New_York", "Asia/Kolkata", "Australia/Sydney", "UTC"}
 
-func TestDailyDeadlineKeepsWallTime(t *testing.T) {
+func TestDailyDeadlineFollowsDSTPolicy(t *testing.T) {
 	rapid.Check(t, func(t *rapid.T) {
 		loc, err := time.LoadLocation(rapid.SampledFrom(zones).Draw(t, "zone"))
 		if err != nil {
 			t.Fatal(err)
 		}
-		day := time.Date(2026, 1, 1, 0, 0, 0, 0, loc).AddDate(0, 0, rapid.IntRange(0, 730).Draw(t, "day"))
+		days := allDays(loc, 2026, 2027)
+		if changes := offsetChangeDays(loc, 2026, 2027); len(changes) > 0 && rapid.Bool().Draw(t, "onChangeDay") {
+			days = changes
+		}
+		day := rapid.SampledFrom(days).Draw(t, "day")
 		wall := domain.WallTime{Hour: rapid.IntRange(0, 23).Draw(t, "h"), Minute: rapid.IntRange(0, 59).Draw(t, "m")}
 
 		got := domain.DeadlineOn(day, wall, loc) // the function under test
-		want := time.Date(day.Year(), day.Month(), day.Day(), wall.Hour, wall.Minute, 0, 0, loc)
-		if !got.Equal(want) { // time.Date already applies the policy: gap forward, overlap first
-			t.Fatalf("%s %v in %s: got %s, want %s", day.Format(time.DateOnly), wall, loc, got, want)
+		local := got.In(loc)
+		asWritten := time.Date(day.Year(), day.Month(), day.Day(), wall.Hour, wall.Minute, 0, 0, time.UTC)
+		shown := time.Date(local.Year(), local.Month(), local.Day(), local.Hour(), local.Minute(), 0, 0, time.UTC)
+		shift := shown.Sub(asWritten)
+		_, offBefore := got.Add(-shift).In(loc).Zone()
+		_, offAt := local.Zone()
+		switch {
+		case shift == 0: // the wall time exists; in an overlap it must be the first occurrence
+			if earlier := got.Add(-time.Hour).In(loc); earlier.Hour() == local.Hour() && earlier.Minute() == local.Minute() {
+				t.Fatalf("%v on %s in %s: %s is the second occurrence", wall, day.Format(time.DateOnly), loc, got)
+			}
+		case shift > 0 && time.Duration(offAt-offBefore)*time.Second == shift: // in a gap: moved forward by its length
+		default:
+			t.Fatalf("%v on %s in %s: shown as %s", wall, day.Format(time.DateOnly), loc, local)
 		}
-		next := domain.DeadlineOn(day.AddDate(0, 0, 1), wall, loc)
-		if !next.After(got) {
+		if next := domain.DeadlineOn(day.AddDate(0, 0, 1), wall, loc); !next.After(got) {
 			t.Fatalf("next day's deadline %s is not after %s", next, got)
 		}
 	})
 }
 ```
 
-`time.Date` moves a spring-forward gap forward and picks the first occurrence of a fall-back hour, the policy most projects adopt; a project with another policy asserts its own. Import `time/tzdata` in the test binary so zones load on any machine. Weight DST change days in with `rapid.SampledFrom` over the zone's transition dates when the range is wide.
+`allDays` and `offsetChangeDays` are small test helpers: midnight of every day in the years, and the days whose UTC offset at their end differs from the one at their start (Go has no API listing transitions). Import `time/tzdata` in the test binary so zones load on any machine. A project with another policy asserts its own the same way.
 
 ## Fuzz tests
 
@@ -114,7 +128,7 @@ Run `go test -fuzz=FuzzParseCursor -fuzztime=60s ./internal/changelog/domain` wh
 
 Policy: `testing-backends` → Schema-driven API fuzzing. In Go, against `make dev` (fakes for every provider):
 
-- One target, `make fuzz-api` (optionally `OPS=<operationIds>` and `SEED=<n>`): it signs in two members of two tenants through the local fake sign-in, then runs the schema fuzzer three times over `api/openapi.yaml` (A's token, A's token with B's ids from a seeded fixture, no token) with a pinned tool version (`uvx schemathesis@<version> run …`), and exits non-zero on any failed check.
+- One target, `make fuzz-api` (optionally `OPS=<operationIds>` and `SEED=<n>`): it signs in two members of two tenants through the local fake sign-in, then runs the schema fuzzer three times over `api/openapi.yaml` (A's token, A's token with B's ids from a seeded fixture, no token) with the tool's pinned Docker image (`docker run … schemathesis/schemathesis:<version> run …`; Docker is already needed for `make dev`, so no Python toolchain), loads the custom checks from a committed hooks file (`SCHEMATHESIS_HOOKS`), and exits non-zero on any failed check.
 - A server-side assertion the fuzzer cannot make: the API run's logs hold no panic recovery and no `500 internal`; the target greps them after the run.
 - Each finding: reproduce with the printed seed or the curl line, add the case to the owning API test in `internal/server/`, see it fail, then fix.
 

@@ -76,26 +76,29 @@ Policy and the steps: `testing-backends` → Migrations on realistic data. In Go
 
 ```go
 func TestMigration00NN_KeepsFoos(t *testing.T) {
-	db := testdb.NewAtVersion(t, 41)       // goose provider UpTo(ctx, 41): the previous schema
-	seed.Realistic(t, db.Admin, seed.Small) // the repository's synthetic seeder, written against version 41
-	before := tableDigest(t, db.Admin, "foos.foos", "id", "name", "status")
+	db := testdb.NewAtVersion(t, 41)                  // goose provider UpTo(ctx, 41): the previous schema
+	testdb.ExecFile(t, db.Admin, "testdata/00042_seed.sql") // synthetic rows written for version 41
+	cols := []string{"id", "name", "status"}
+	before := tableDigest(t, db.Admin, pgx.Identifier{"foos", "foos"}, cols...)
 
-	start := time.Now()
 	testdb.MigrateTo(t, db, 42)
-	t.Logf("migration 42: %s", time.Since(start)) // goes into the PR's Load section
 
-	if diff := cmp.Diff(before, tableDigest(t, db.Admin, "foos.foos", "id", "name", "status")); diff != "" {
+	if diff := cmp.Diff(before, tableDigest(t, db.Admin, pgx.Identifier{"foos", "foos"}, cols...)); diff != "" {
 		t.Fatalf("untouched columns changed (-before +after):\n%s", diff)
 	}
 	// then: backfilled values for every seeded case, constraints validate, RLS census passes
 }
 
 // tableDigest returns the row count and an md5 of the listed columns in id order.
-// Column names come from the test, never from input.
-func tableDigest(t *testing.T, pool *pgxpool.Pool, table string, cols ...string) [2]string {
+func tableDigest(t *testing.T, pool *pgxpool.Pool, table pgx.Identifier, cols ...string) [2]string {
 	t.Helper()
+	quoted := make([]string, len(cols))
+	for i, c := range cols {
+		quoted[i] = pgx.Identifier{c}.Sanitize()
+	}
+	//nolint:gosec // G201: identifiers are test constants, quoted by Sanitize
 	q := fmt.Sprintf(`SELECT count(*)::text, coalesce(md5(string_agg(row(%s)::text, ',' ORDER BY id)), '')
-	                  FROM %s`, strings.Join(cols, ", "), table)
+	                  FROM %s`, strings.Join(quoted, ", "), table.Sanitize())
 	var d [2]string
 	if err := pool.QueryRow(t.Context(), q).Scan(&d[0], &d[1]); err != nil {
 		t.Fatal(err)
@@ -104,6 +107,8 @@ func tableDigest(t *testing.T, pool *pgxpool.Pool, table string, cols ...string)
 }
 ```
 
-- `testdb.NewAtVersion` and `testdb.MigrateTo` are thin helpers over the goose provider's `UpTo`; add them to the harness once. The seeder is synthetic (reserved identifiers, `testing-go-backends` → Patterns) and grows with each expand step that adds data.
-- **Previous code on the new schema** (the rollback path): in a worktree of the last release tag (`git worktree add ../prev <tag>`), build its binary and start only its `api` against a database the new code migrated (never its `migrate`), then run that tag's local smoke and its API scenario for the touched tables; finally read the rows it wrote with the new code. Script it once (`make migration-compat TAG=<tag>`) so every migration PR runs the same steps.
+- `testdb.NewAtVersion`, `testdb.MigrateTo` (thin helpers over the goose provider's `UpTo`), and `testdb.ExecFile` are added to the harness once.
+- **One seed file per migration**, `migrations/testdata/<version>_seed.sql`, written against the schema just before it, so it never changes when later migrations land and every older test keeps working. Synthetic only (reserved identifiers, `testing-go-backends` → Patterns); volume from `generate_series` scaled down from the load profile; every case `testing-backends` → Migrations on realistic data lists. Rows the migration does not touch are still seeded, so the digest proves they stayed.
+- **Timing and locks** come from the script below (it times `migrate` on a seeded database), not from the test: tests never read the wall clock.
+- **Previous code on the new schema** (the rollback path): in a worktree of the last release tag (`git worktree add ../prev <tag>`), build its binary and start only its `api` against a database the new code migrated (never its `migrate`), then run that tag's local smoke and its API scenario for the touched tables; finally read the rows it wrote with the new code. Script it once as a `make migration-compat TAG=<tag>` target (seed, time the new `migrate`, start the old `api`, run its checks, read back) so every migration PR runs the same steps and its PR gets the timing.
 
