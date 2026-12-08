@@ -85,7 +85,7 @@ A project turns these on in `CLAUDE.md` → Project facts → Required PR sectio
 2. **Demo**: screenshots or a recording of the user path (the stack's QA subagent or the project's E2E run can produce them), or the API scenario with requests and responses for backend-only work, run on the merged result locally or on staging (`delivery` rule → Environments).
 3. Open the feature → `develop` PR: the summary of all tasks (one line each with its PR link), the demo, the checks, and an empty «Review» section.
 4. **Final audit** with `running-review-loop` (feature audit mode). Fixes land as task PRs into the feature branch or as new commits on it; the audit reads the whole diff again each round.
-5. **Merge** with a merge commit, never squash, per the Merge policy; for two repositories the integration pass (Backend and client) has run and the backend feature lands first. Default policy: hand off and wait.
+5. **Merge** by squash (one commit on `develop` per feature), per the Merge policy; for two repositories the integration pass (Backend and client) has run and the backend feature lands first. Default policy: hand off and wait.
 6. **Handoff**: the PRs (one line each), what was verified and how, the review record, tech debt added, risks, anything not verified.
 
 ## 6. Release and hotfix

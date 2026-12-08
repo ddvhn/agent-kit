@@ -101,7 +101,7 @@ While it waits, keep working on other tasks; do not merge this PR.
 
 - Never merge while any thread is unresolved, blocking or not: each one is resolved by a reviewer's verification or, from round 4 on for a non-blocking one, with a link to its tech-debt row.
 - The loop ended and the checks pass: under the default policy, report and wait for the user; under a project Merge policy, merge yourself unless the PR is one of the project's critical changes. Release and hotfix merges into `main` need the Merge policy to name them explicitly; otherwise the user merges them.
-- Task, standalone, and hotfix PRs: squash. Feature → `develop`, `develop` → `main` (a release), and `main` → `develop` after a hotfix: merge commit, never squash.
+- Task, standalone, hotfix, and feature → `develop` PRs: squash (one commit per feature on `develop`). `develop` → `main` (a release) and `main` → `develop` after a hotfix: merge commit, never squash.
 - Never skip hooks or bypass branch protection to merge.
 
 ## 6. Feature audit
