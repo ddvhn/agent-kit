@@ -12,7 +12,7 @@ Default: `develop` is the integration branch everything is cut from and lands in
 
 | Branch | Cut from | Lands in | Merge |
 | --- | --- | --- | --- |
-| `feature/<verb>-<what>` — a large feature | `develop` | `develop`, after the final audit and a demo | merge commit, never squash |
+| `feature/<verb>-<what>` — a large feature | `develop` | `develop`, after the final audit and a demo | squash |
 | `task/<verb>-<what>` — one task of a feature, or a small standalone one | the feature branch, or `develop` | where it was cut from | squash |
 | `fix/<verb>-<what>`, `docs/<verb>-<what>` — a standalone change | `develop` | `develop` | squash |
 | `develop` (a release) | — | `main`, tagged `vX.Y.Z` | merge commit, never squash |
