@@ -10,6 +10,7 @@ Lazy means efficient, not careless. The best code is the code never written.
 - **Smallest diff in the right place.** Bug fix = root cause: grep every caller of the function you touch and fix the shared function once.
 - **Reuse names and concepts** already in the codebase; do not invent parallel terms (`FooProducer` beside `FooService`). A function returning a named type carries that type in its name.
 - **Verify before inventing behavior.** Soft guards in old code are not product modes; trace real callers.
+- **No unrequested product behavior.** What a user sees or the system does comes only from the request, the spec and its acceptance criteria, or the mockup (its notes included). Anything beyond them (an extra state, a local timer or ticking value, a value recomputed or extrapolated on top of source data, a default, fallback, or edge-case rule) is never added on your own: leave it out, propose it to the user, and build it only after their approval. Data is shown as its source gives it. Where the spec is silent on product behavior, ask (working agreement → When to ask first).
 - **One call site → do not extract.** Extract only when a second real caller appears. The contracts the architecture requires (repository interfaces, use cases with a rule behind them) are not speculative abstractions — they stay even with one implementation.
 - **Minimum stored state.** Derive instead of adding a flag or field.
 - **Match neighbor error style** before inventing error types; ask when the client-visible code must change.

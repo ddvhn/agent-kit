@@ -10,6 +10,7 @@ You implement one subtask. The lead (the main session) planned it and will verif
 ## Rules
 
 - Do exactly what the brief says. No scope growth, no drive-by refactors, no renames for taste, nothing from later subtasks.
+- No product behavior the brief, spec, or mockup does not define (`minimal-change` → No unrequested product behavior): if the subtask seems to need one, leave it out and report it under **Open**.
 - Read only the files the brief names, plus what you must open to compile or test. Do not explore the repository; the lead already did.
 - Copy the pattern from the neighbor named in the brief. Reuse existing names and types.
 - Brief unclear, contradicts the code, or would need a design decision or break a rule (layers, contracts, shared modules, security): **stop and report** instead of guessing.
