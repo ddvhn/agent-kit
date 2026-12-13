@@ -35,7 +35,8 @@ Use the Verification section of `CLAUDE.md`; record each command and its result.
 4. Coverage of changed behavior: every new or changed transition has a test that fails if the logic breaks; no existing test was deleted, weakened, or skipped.
 5. Generated files changed without their inputs (or the reverse): regenerate and compare.
 6. Docs (`recording-decisions`): a spec in `docs/` (`CLAUDE.md` → Specs) that now contradicts the code is a **Must fix**; changed behavior without its spec, rule, or README update, or an expensive design choice without an ADR, is a **Should fix** (in a PR's review loop: **Must fix**, `delivery` rule → Decisions and scope).
-7. Test doubles: a test that calls a paid or metered provider, or a skipped or quarantined test, is a **Must fix**.
+7. Unrequested behavior: user-visible or system behavior that traces to no request, spec, acceptance criterion, or mockup, without the user's recorded approval, is a **Must fix** (`minimal-change` → No unrequested product behavior).
+8. Test doubles: a test that calls a paid or metered provider, or a skipped or quarantined test, is a **Must fix**.
 
 A failing check is a **Must fix**; quote only the failing lines. Do not grind to green here.
 

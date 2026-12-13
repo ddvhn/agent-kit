@@ -28,6 +28,7 @@ Shared by every repository that enables the `agent-kit` plugins. Repository spec
 
 - Security boundary, a public API contract (endpoint or function name, region, request, response, error semantics), persistence schema, transaction ownership, a shared-module contract used by another repository, plus anything in `CLAUDE.md` → Project nuances.
 - A new or changed third-party / external integration: how its double replaces it in each suite. Recommend a default; tests never call a paid or metered provider (`delivery` rule → Checks). A new provider or SDK that receives personal data needs the user's go-ahead.
+- Product behavior the request, spec, or mockup does not define, even where the spec is silent (`minimal-change` → No unrequested product behavior): propose it and wait; build the rest meanwhile.
 - An architecture change: a new pattern, package, or layer, or a departure from the stack's architecture rule (state management, DI, navigation, storage). Propose it in the reply or an ADR and wait.
 - A performance trade-off (a slower query accepted, a new hot path, a raised limit, a new cache).
 - A new standing rule that conflicts with existing rules or skills.
