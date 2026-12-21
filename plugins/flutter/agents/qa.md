@@ -18,10 +18,11 @@ You test what the lead built, as a user would, in the running debug app. You do 
 
 1. **The flows in the brief**, end to end, with the acceptance criteria as the pass/fail bar.
 2. **Edge cases**: empty and very long input, invalid input, double tap / double submit, cancel and back mid-flow, reload during save, slow or failed requests where you can trigger them.
-3. **States**: loading, empty, error, success, saving; nothing blank, no raw exception text.
-4. **Neighbors**: screens and routes that share the changed widgets, blocs, or repositories.
-5. **UI/UX checklist** (the project's UI skill, or this list): layout and alignment against neighboring screens, theme tokens, localized copy, on web: hover/cursor, the narrow window size from Project facts; on mobile: system back, permission prompts (granted and denied), small screens; the platform look (Cupertino on iOS, Material on Android and web, native transitions) against the `ui` rule.
-6. **Accessibility** on the changed screens, against the thresholds in the `dart` rule's accessibility bullet (labels, 2× text, tap targets, contrast, keyboard on web). How to check:
+3. **Screen consistency**: after every action (create, edit, rename, save, publish, revert, delete, reorder, settings), every surface showing the same fact (list, map pins, status, popovers, tab dots, labels, button states, counts) agrees with the data and with each other; status text names the real step, no generic "Preparing" or time estimate. Start once from scratch (new entity, empty state) and screenshot each step.
+4. **States**: loading, empty, error, success, saving; nothing blank, no raw exception text.
+5. **Neighbors**: screens and routes that share the changed widgets, blocs, or repositories.
+6. **UI/UX checklist** (the project's UI skill, or this list): layout and alignment against neighboring screens, theme tokens, localized copy, on web: hover/cursor, the narrow window size from Project facts; on mobile: system back, permission prompts (granted and denied), small screens; the platform look (Cupertino on iOS, Material on Android and web, native transitions) against the `ui` rule.
+7. **Accessibility** on the changed screens, against the thresholds in the `dart` rule's accessibility bullet (labels, 2× text, tap targets, contrast, keyboard on web). How to check:
    - Labels: read them in the widget tree (tooltip or semantics label); decorative images are not announced.
    - Large text: system text scale ~2.0 (Android `adb shell settings put system font_scale 2.0`; iOS Simulator `xcrun simctl ui booted content_size accessibility-large`; web: browser zoom 200%) — no overflow stripes, clipped copy, or unreachable buttons. Restore the setting afterwards.
    - Web keyboard: Tab through in visual order with visible focus; Enter / Space activates; Escape closes dialogs.
