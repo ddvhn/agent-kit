@@ -128,7 +128,7 @@ for agent in core/agents/developer core/agents/reviewer; do
   tools "$agent" tools | grep -qx Skill && ok "$(basename $agent) can load skills" || bad "$(basename $agent) has no Skill tool"
 done
 tools core/agents/reviewer tools | grep -qxE 'Edit|Write' && bad "reviewer can edit" || ok "reviewer has no Edit/Write"
-[ "$(tools flutter/agents/qa disallowedTools | grep -cxE 'Edit|Write')" = 2 ] && ok "qa cannot edit" || bad "qa must disallow Edit and Write"
+[ "$(tools core/agents/manual-qa disallowedTools | grep -cxE 'Edit|Write')" = 2 ] && ok "manual-qa cannot edit" || bad "manual-qa must disallow Edit and Write"
 
 echo "References"
 text=$(find "$kit/plugins" "$kit/README.md" -name '*.md' -not -path '*/evals/*')

@@ -12,7 +12,7 @@ Default: `develop` is the integration branch everything is cut from and lands in
 
 | Branch | Cut from | Lands in | Merge |
 | --- | --- | --- | --- |
-| `feature/<verb>-<what>` — a large feature | `develop` | `develop`, after the final audit and a demo | squash |
+| `feature/<verb>-<what>` — a large feature | `develop` | `develop`, after the final audit and the manual QA gate | squash |
 | `task/<verb>-<what>` — one task of a feature, or a small standalone one | the feature branch, or `develop` | where it was cut from | squash |
 | `fix/<verb>-<what>`, `docs/<verb>-<what>` — a standalone change | `develop` | `develop` | squash |
 | `develop` (a release) | — | `main`, tagged `vX.Y.Z` | merge commit, never squash |
@@ -53,7 +53,7 @@ Default: `develop` is the integration branch everything is cut from and lands in
 ## Pull requests
 
 - The description has: requirement IDs (when the project uses them), what changed for the user, tests added with the red run and then the green run, checks run with their commands, decisions taken, docs to sync outside the repository, «Review» (one summary line per round), and every section `CLAUDE.md` → Project facts → Required PR sections names (for example Load and Compliance: `shipping-feature-branch` → PR description); a required section that does not apply is one line ("Load: no change").
-- The final audit PR (feature → `develop`) adds a demo: screenshots or a recording of the user path, or the API scenario.
+- The final audit PR (feature → `develop`) adds the demo: the manual QA gate's screenshots from its head commit, or the API scenario.
 
 ## Merge policy
 
@@ -67,7 +67,7 @@ Declared in `CLAUDE.md` → Project facts → Environments. Default:
 
 - **local**: any branch on the developer's or agent's machine, providers faked, demo seed; **preview** (optional): a task or feature branch before merge; **staging**: auto-deployed from `develop` after every merge, synthetic data only (never a copy of production), where the demo and staging tests run; **production**: `main` after a manual approval.
 - Backend and web images are promoted staging → production without rebuilding; app builds are built per environment from the tagged release commit, each pointing to its backend (the stack plugin says how).
-- A feature reaches staging only through `develop`; branches are verified locally or in preview; the audit demo runs on the merged result.
+- A feature reaches staging only through `develop`; branches are verified locally or in preview, the manual QA gate included.
 - Any production deploy or production access always waits for the user.
 
 ## Decisions and scope

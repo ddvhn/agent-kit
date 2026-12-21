@@ -84,7 +84,7 @@
         ]
       },
       {
-        "matcher": "flutter:qa",
+        "matcher": "core:manual-qa",
         "hooks": [
           {
             "type": "command",
@@ -94,6 +94,11 @@
           {
             "type": "command",
             "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/print-rule.sh\" ui --subagent",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/print-rule.sh\" testing --subagent",
             "timeout": 10
           }
         ]

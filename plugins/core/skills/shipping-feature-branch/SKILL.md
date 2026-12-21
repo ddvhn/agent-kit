@@ -12,7 +12,8 @@ The `delivery` rule sets the policy (branches, slices, tests first, merge styles
 - Plan as `delivering-changes` → Plan, with these additions:
   - the feature branch name `feature/<verb>-<what>`, and for two repositories the same name in both, with the contract task first and then backend and client tasks in parallel (Backend and client below);
   - **tasks**, one PR each, within the slice size (`delivery` rule → Slices); each task lists its subtasks (commits), acceptance criteria, test cases, review zones, and its branch `task/<verb>-<what>`;
-  - flags for behavior that stays unfinished between tasks.
+  - flags for behavior that stays unfinished between tasks;
+  - **user journeys**: the from-scratch paths a real user takes through the finished feature (start state, steps in the user's order, what the screen must show after each step, the real-life detours: reload, Back, two tabs, offline, double tap). They are written before coding from the spec and acceptance criteria, approved with the plan, and become the script of the manual QA gate (Finish the feature).
 - A plan longer than 1–2 weeks of tasks is split into several features.
 - Under a project Merge policy: with the plan, send the user the **feature note** — which tasks or PRs wait for them (the project's critical changes) and what the agent merges itself. Under the default policy the note is the plan itself: every push, PR, and merge waits.
 
@@ -66,6 +67,9 @@ A feature that spans a backend and a client does not wait for the backend: the c
 
 <Every section the project's CLAUDE.md or rules require, for example Load or Compliance.>
 
+## Manual QA
+<Feature PRs only: one line per round: commit, verdict, findings with their fix PRs; then the demo (closing-round screenshots per journey, the commit they ran on) and the «Later» list.>
+
 ## Review
 <One summary line per round (`running-review-loop` → Threads and the round summary); the findings live in the PR's review threads.>
 ```
@@ -81,12 +85,19 @@ A project turns these on in `CLAUDE.md` → Project facts → Required PR sectio
 
 ## 5. Finish the feature
 
+The order is fixed: tasks merged and green → audit → manual QA gate → demo on the head → merge. The feature is verified on its own branch, locally (or on preview or staging only when `CLAUDE.md` → Project facts → Environments allows a branch there); `develop` gets it only after the gate.
+
 1. All tasks merged; merge `origin/develop` into the feature branch; full checks, the coverage gate, and area-level mutation runs of every touched area on the merged result (`running-mutation-tests` → Levels; scores into its README).
-2. **Demo**: screenshots or a recording of the user path (the stack's QA subagent or the project's E2E run can produce them), or the API scenario with requests and responses for backend-only work, run on the merged result locally or on staging (`delivery` rule → Environments).
-3. Open the feature → `develop` PR: the summary of all tasks (one line each with its PR link), the demo, the checks, and an empty «Review» section.
-4. **Final audit** with `running-review-loop` (feature audit mode). Fixes land as task PRs into the feature branch or as new commits on it; the audit reads the whole diff again each round.
-5. **Merge** by squash (one commit on `develop` per feature), per the Merge policy; for two repositories the integration pass (Backend and client) has run and the backend feature lands first. Default policy: hand off and wait.
-6. **Handoff**: the PRs (one line each), what was verified and how, the review record, tech debt added, risks, anything not verified.
+2. Open the feature → `develop` PR: the summary of all tasks (one line each with its PR link), the journeys, the checks, and empty «Manual QA» and «Review» sections.
+3. **Final audit** with `running-review-loop` (feature audit mode) until it ends on checklist items 1–5; its demo item waits for the gate. Fixes land as task PRs into the feature branch or as new commits on it; the audit reads the whole diff again each round.
+4. **Manual QA gate** (user-visible features; backend-only work runs the API scenario instead): brief `core:manual-qa` with the journeys, the acceptance criteria, the PR head commit, the environment, what it may do, and scratch and screenshot folders. It brings the app up itself and walks every journey from scratch, frame by frame.
+   - **FAIL** → every blocker and major becomes a fix task PR into the feature branch: a failing screen-consistency test of what the screen showed first, then the fix, its own review loop. Fix tasks run in parallel by `core:developer` while `core:manual-qa` goes on with journeys the fixes do not touch (independence as in Per task, step 9). Minors go to a «Later» list in the PR, not into fixes now. After the fixes merge, the audit runs one verifying round over the commits since its last round, then a `core:manual-qa` recheck round on the new head.
+   - Repeat until a round has no open blocker or major, then the **closing round**: every journey again from scratch on the final head (a first round that walked every journey on the head and found none counts as closing).
+   - Record each round in «Manual QA»: round, commit, verdict, findings with their fix PRs. Escalate to the user when a finding returns after its fix or round 3 still fails.
+5. **Demo** = the closing round's screenshots per journey, stamped with the commit they ran on, attached to the PR (or the API scenario with requests and responses for backend-only work). The demo commit must equal the PR head at merge: any later commit, a merge of `develop` included, makes it stale and needs a new closing round. One more audit round after the gate checks this and the fixes (`running-review-loop` → Feature audit).
+6. **Merge** by squash (one commit on `develop` per feature), per the Merge policy (a project may require the user's OK on the demo first); for two repositories the integration pass (Backend and client) has run and the backend feature lands first. Default policy: hand off and wait.
+7. **Handoff**: the PRs (one line each), what was verified and how, the review and QA record, tech debt and the «Later» list, risks, anything not verified.
+8. **After the merge**: a bug found in the feature on `develop` is a `fix/…` PR as usual, and also a hole in the gate: add the journey or detour that would have caught it to the feature's spec, and a line to `CLAUDE.md` → Project facts → Manual QA or the stack skill's Gotchas. More than three such fixes for one feature → tell the user the gate leaked and why.
 
 ## 6. Release and hotfix
 

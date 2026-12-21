@@ -9,13 +9,15 @@ The main session is the **lead**: it plans, talks to the user, delegates, verifi
 
 ## 0. Size the task
 
-State the size in the first line of the plan; the user may change it.
+State the size and the estimate in the first line of the plan; the user may change the size. Take the largest row any criterion reaches.
 
-| Size | What | Who takes part |
+| Size | Criteria | Who takes part |
 | --- | --- | --- |
-| **S** | One file, copy change, small fix, a question | Lead alone. A bug fix still starts with a test that reproduces it where a suite exists (TDD). Verify with the edit hook and the one relevant test. No plan, no commit unless asked; if the change becomes a PR, the review loop applies (`running-review-loop`). |
-| **M** (default) | Several files, clear design, one PR within the slice size (`delivery` rule → Slices) | Lead + `core:developer`. Per-subtask `core:reviewer` only in a review zone; the PR always gets the review loop. One `qa` pass at the end if UI changed. One branch (`task/…` into a feature branch or `develop`, or `fix/…` / `docs/…` into `develop`), one PR. |
-| **L** | New feature or area, several layers, a contract, more than one PR | As M, plus a planning exploration with the built-in `Plan` / `Explore` agents. A feature branch with one task PR per task and a final audit: `shipping-feature-branch`. |
+| **S** | One file, up to ~50 changed lines; a copy change, a small fix, or a question; no new state or screen | Lead alone. A bug fix still starts with a test that reproduces it where a suite exists (TDD). Verify with the edit hook and the one relevant test. No plan, no commit unless asked; if the change becomes a PR, the review loop applies (`running-review-loop`). |
+| **M** (default) | One PR within the slice size (`delivery` rule → Slices); one user-visible behavior on at most one screen or one operation; clear design; no contract or persisted-schema change used by another repository | Lead + `core:developer`. Per-subtask `core:reviewer` only in a review zone; the PR always gets the review loop. One `core:manual-qa` pass at the end if UI changed. One branch (`task/…` into a feature branch or `develop`, or `fix/…` / `docs/…` into `develop`), one PR. |
+| **L** | Any of: more than one PR of work; more than one user flow or screen; a contract, persisted schema, or stored-data change; a rewrite of behavior users already rely on in several places; more than one repository | As M, plus a planning exploration with the built-in `Plan` / `Explore` agents. A feature branch with one task PR per task, user journeys in the plan, a final audit, and the manual QA gate: `shipping-feature-branch`. |
+
+**Estimate**: the number of tasks (PRs), which of them run in parallel, and the wall-clock time from the durations of similar past work in this project, review rounds, the audit, and the QA gate included (working agreement → Communication). Work longer than 1–2 weeks is split into several features.
 
 ## 1. Plan (M, L)
 
@@ -39,7 +41,7 @@ State the size in the first line of the plan; the user may change it.
 
 ## 3. Finish
 
-1. **UI changed** → one live QA pass with the stack's QA subagent when it has one (Flutter: `flutter:qa`) over the changed flows and their neighbors. Fixes go through the subtask cycle as new commits; `qa` re-checks only the fixed scenarios. Scenarios that broke or easily could → E2E tests via `core:developer`.
+1. **UI changed** → one `core:manual-qa` pass over the changed flows and their neighbors on the branch head, local by default (brief: the journeys, the commit, the environment, what it may do, scratch and screenshot folders). Its blockers and majors go through the subtask cycle as new commits, each starting with a failing test of what the screen showed; minors go to the PR's later list; `core:manual-qa` re-checks only the fixed findings. Scenarios that broke or easily could → E2E tests via `core:developer`. For L, the full gate is `shipping-feature-branch` → Finish the feature.
 2. **Own check**: the full checks from `CLAUDE.md` → Verification on the branch against the PR's base (`develop` or the feature branch), then the diff-level mutation run on the changed lines once their coverage is full (`running-mutation-tests` → Levels; tests for real survivors go through the subtask cycle), and a read of the whole diff. This is the lead's check, not a review; the independent review is the loop in step 3 (round 1 replaces a separate `reviewing-branch` pass). Fix findings as new commits; do not rewrite reviewed history unless asked.
 3. **PR and review loop**: under a project Merge policy, push and open the PR; under the default policy, do that only when asked. The description follows `shipping-feature-branch` → PR description. The review loop with `running-review-loop` runs either way — on the PR, or on the finished branch with the record in the handoff when there is no PR. Merge per the Merge policy (task and standalone PRs squash). While the PR is in review, further tasks may run in parallel when independent of every task in flight; a dependent one waits until the PR it depends on is merged (`shipping-feature-branch` → Per task, step 9).
 4. **Handoff**: commits (one line each), the PR and its review summary, specs and ADRs touched, what was verified and how, risks, anything not verified.

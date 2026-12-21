@@ -113,7 +113,7 @@ The same rounds, threads, summary, and escalation, with a stricter brief: mode `
 3. **Performance**: requests, queries, payloads, background work against the project's load expectations.
 4. **Architecture**: the kit and repository rules across the whole feature, not per task.
 5. **Legal and compliance**, when the project defines it in its rules.
-6. **Demo**: screenshots or a recording of the user path, or the API scenario, attached to the PR, or in the reply when there is no PR; missing → blocking.
+6. **Demo and manual QA**: the manual QA gate's closing-round screenshots of every journey, stamped with the commit they ran on, or the API scenario for backend-only work, attached to the PR (in the reply when there is no PR); every QA blocker and major fixed or answered (`shipping-feature-branch` → Finish the feature). Checked in the audit's last round, after the gate: a missing demo, a demo commit other than the PR head, or an open QA blocker or major → blocking.
 
 Task PRs already reviewed are not a reason to skip a file: the audit reads the whole diff.
 

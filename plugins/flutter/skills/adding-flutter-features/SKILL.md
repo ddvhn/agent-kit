@@ -94,7 +94,7 @@ Lead verifies: every new API-client method stubbed in each test that reaches it;
 
 ### Subtask 6 — Live check
 
-`driving-flutter-app` for a small feature; `flutter:qa` for M/L, against a non-production backend (local emulators serving the backend branch while Subtask 0 is not deployed). Bugs go back through the subtask cycle as new commits; scenarios `qa` lists as candidates become Patrol tests.
+`driving-flutter-app` for a small feature; `core:manual-qa` for M/L, against a non-production backend (local emulators serving the backend branch while Subtask 0 is not deployed). Bugs go back through the subtask cycle as new commits; scenarios `core:manual-qa` lists as candidates become Patrol tests.
 
 ### Subtask 7 — Docs and branch
 

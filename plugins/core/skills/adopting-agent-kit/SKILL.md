@@ -114,7 +114,7 @@ How we work — the working agreement, workflow, subagents, skills, and stack ru
 - **Required PR sections:** extra sections every PR carries, or "none"; for Load, the load profile and performance targets it is measured against; for Compliance, the markets it is checked for (`shipping-feature-branch` → PR description)
 - **Flavors and defines:** … (names, define files, which config is production)
 - **Test suites:** … (unit per package, integration / E2E folder, device)
-- **Live app:** launch configs (the agent config with the fixed VM-service port), Marionette URI, backend it talks to (stage or local emulators — never production), test account to use
+- **Live app / Manual QA:** how `core:manual-qa` brings the app up from a clean checkout: the backend (emulators or containers with the demo seed, or staging when allowed), launch configs or commands per target (the agent config with the fixed VM-service port), Marionette URI, simulators or browsers to use, test accounts, data it may create, and what it must never press (paid, outward, production)
 - **UI skill:** … (the repository's design skill in `.claude/skills/`, or "none: follow neighbors and the theme")
 - **Stack levels:** the levels the stack rules read, with their defaults (for Flutter: "Web", "Offline writes", "Sync", "Device signatures", "Analytics" — `scaffolding-flutter-app` step 4; a backend names multi-tenancy and its platform)
 - **Markets:** where the product runs, for the Compliance section and the security rules
