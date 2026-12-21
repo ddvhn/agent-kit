@@ -121,7 +121,7 @@ This is the kit repository's own process, not the branch model projects follow (
    - plugin validation, JSON and script syntax, shellcheck;
    - skill / agent / rule front matter, unique skill names, one-line descriptions of at most 200 characters and the skill listing budget, every rule under 9,000 characters;
    - the `careful` hook blocking and allowing sample commands; every rule printed by a SessionStart and a SubagentStart hook, identical `print-rule.sh` copies, subagent matchers naming real agents;
-   - agent tools: `developer` and `reviewer` can load skills, `reviewer`, `manual-qa`, `ux-designer`, `cost-analyst`, and `devops` cannot edit (the designer and the analyst write only their own outputs);
+   - agent tools: `developer` and `reviewer` can load skills, `reviewer`, `manual-qa`, `ux-designer`, and `cost-analyst` cannot edit (the designer and the analyst write only their own outputs);
    - references: no removed paths or names (extend the list in the test when renaming), every referenced skill and `plugin:agent` exists; no project names from `tests/forbidden.local`;
    - the sync script and the hook outputs against sample repositories, including repository rules and plugin dependencies (a repository enabling only `go` gets `backend` and `core`).
 2. Try changes before pushing, from a repository that uses the kit: `claude --plugin-dir ../agent-kit/plugins/core --plugin-dir ../agent-kit/plugins/flutter` (a Go backend: `core`, `backend`, `go`) (the sync then uses this local kit; or set `AGENT_KIT_DIR`).
