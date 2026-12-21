@@ -38,6 +38,18 @@ The `delivery` rule sets the policy (branches, slices, tests first, merge styles
 10. **Merge** (squash into the feature branch) per the Merge policy once the review loop has ended. A task merging after another one first merges the fresh feature branch into its task branch and reruns the checks (a conflict or a red check means it was not independent: fix it on the task branch; the fix reopens the review loop, so one more verifying round runs before the merge); delete the task branch when the Merge policy allows it or the user asked. Default policy: report the PR and wait.
 11. When `develop` moves: merge `origin/develop` into the feature branch (a merge commit), rerun the checks, fix conflicts as a task of their own.
 
+## Size XL (several repositories)
+
+- **One plan across every repository**: a `Plan` agent writes it with the pre-mortem and the design checklist; an independent critic reviews it before any task starts (`delivering-changes` → Design right the first time).
+- **Split** it into L features, one per repository or vertical slice, each with its own feature branch, audit, and QA gate; the XL plan holds their order and milestones.
+- **Contract first** in the owner (the shared library or the backend): additive and versioned; every consumer builds against the merged contract.
+- **The same feature branch name** in every repository; a **repository order** (shared library → backend → clients) with the shared-library pin bumped in each consumer per wave, never pointing at an unmerged commit.
+- **Compatibility and rollout** for old clients, migrations, backfill, and flags (`delivering-changes` → Compatibility and rollout).
+- **A cross-repository journey test** on the local stack (emulators or local services, every client against the real backend) before any audit.
+- **Audit per repository, then one cross-repository review** of the seams: contract use, versions and pins, error codes, deploy order, flags.
+- **Deploy order** (by `core:devops`): indexes and schema → backend → backfill → clients, each version upward.
+- **A milestone and a demo per wave** (screenshots or the API scenario) so the work never runs blind for long; the process metrics get one row per L feature plus one for the XL.
+
 ## Backend and client
 
 A feature that spans a backend and a client does not wait for the backend: the contract is the line between them.
