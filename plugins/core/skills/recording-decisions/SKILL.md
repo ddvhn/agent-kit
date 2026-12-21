@@ -1,6 +1,6 @@
 ---
 name: recording-decisions
-description: Write an ADR for a hard-to-reverse choice or update a feature spec in docs/. Use when a plan picks between real alternatives, behavior or contracts change, or asked to document.
+description: Write an ADR for a hard-to-reverse choice or update a feature spec in docs/. Use when a plan picks between alternatives, behavior changes, or asked to document.
 ---
 
 # Recording decisions and specs

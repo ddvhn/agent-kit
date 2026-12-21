@@ -1,6 +1,6 @@
 ---
 name: delivering-changes
-description: "Lead workflow from request to reviewed branch: size, plan, tests first, delegate, verify, review, commit. Use before writing code for any change touching several files or a review zone."
+description: "Lead workflow from request to reviewed branch: size, plan, tests first, delegate, verify, review. Use before coding any change touching several files or a review zone."
 ---
 
 # Delivering changes

@@ -1,6 +1,6 @@
 ---
 name: running-review-loop
-description: Independent review rounds for a PR or feature audit (fresh reviewer each round, PR threads, verifying rounds, escalation). Use after a PR's checks pass and before merge, or for review round N.
+description: "Independent review rounds for a PR or feature audit: fresh reviewer each round, PR threads, verifying rounds. Use after a PR's checks pass, before merge."
 ---
 
 # Running the review loop
