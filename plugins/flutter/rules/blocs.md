@@ -8,6 +8,7 @@ paths:
 
 - `flutter_bloc` **Cubits**: `final class FooBloc extends Cubit<FooBlocState>` in `foo_bloc.dart`; an event `Bloc` only where transformers are needed.
 - **One bloc per action, not per screen**, named after its use case: `LoadFooBloc`, `ObserveFooBloc`, `SaveFooBloc` / `SubmitFooBloc` / `DeleteFooBloc`. A page composes them (`MultiBlocProvider`, `MultiBlocListener`); a bloc never knows the screen or another bloc.
+- **Derived UI state has one source below the blocs** (a repository stream or a controller observed through use cases, `observing-data`): every bloc showing a fact maps it from that source. Blocs never know about each other, never copy derived state, and never sync through events.
 - Dependencies through the constructor; ids through `configure` (`writing-load-blocs`). Registered as factories; app-wide blocs are created once by `Application`.
 - States are a `sealed class` with `Equatable`; widgets `switch` exhaustively (one exception: a timer owner that renders nothing, like the sync poller, may be a `Cubit<void>` — `syncing-server-changes`). A bloc emits UI models (`FooUiModel.fromFoo`), never domain types.
 - Every emit is guarded after `close` (`if (!isClosed) emit(…)` or the project's helper). Catch with `catch (e)`, not `on Exception`.

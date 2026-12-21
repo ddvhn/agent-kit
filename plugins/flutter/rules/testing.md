@@ -1,5 +1,5 @@
 ---
-description: Flutter test policy — test first, which suite owns which behavior (domain unit, data unit with a real temp database, widget and golden tests with real blocs, Patrol flows), every control in every state, goldens per state, no network or paid services in tests, the coverage gate, local checks
+description: Flutter test policy — test first, which suite owns which behavior (domain unit, data unit with a real temp database, widget and golden tests with real blocs, Patrol flows), every control in every state, screen consistency after every action, goldens per state, no network or paid services in tests, the coverage gate, local checks
 ---
 
 # Testing (Flutter)
@@ -21,6 +21,9 @@ One behavior, one owning suite; a higher suite does not repeat a lower one's edg
 ## Rules
 
 - **Every control in every state**: enabled, disabled, loading, success, each error, offline, empty, maximum; a double tap makes one action; no overflow at text scale 1.3 and 2.0 on a 360-wide screen.
+- **Test what the screen shows, not only the data**: after every user action (create, edit, rename, save, publish, revert, delete, reorder, a settings change), the test asserts that every visible surface showing the same fact (list row, map pin, status line, popover, tab dot, player label, button enabled or disabled, progress count) agrees with the data and with each other (`writing-widget-tests` → Screen consistency).
+- Every UI bug a person finds becomes a failing screen-consistency test first, then the fix.
+- "Ready" for a user-visible feature means a from-scratch user journey on the real non-production environment with screenshots of each step, after the tests pass; green tests over saved data are not enough.
 - One base golden per screen state and one stress golden per screen; `Adaptive*` widgets per platform. An updated golden is looked at before it is committed.
 - Tests in the Flutter packages (`data`, `ui`) run with the network blocked (`HttpOverrides` in `flutter_test_config.dart`); pure-Dart packages have no HTTP client to block. No test at any level calls a real backend or a paid provider; real providers only in the manual live smoke (`testing-flutter-apps` → Live smoke).
 - Time is injected; no test sleeps or reads the wall clock. Reset the service locator, database, and mocks per test.

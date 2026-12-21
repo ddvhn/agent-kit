@@ -22,6 +22,7 @@ The app's design language: the project UI skill or `.claude/rules/` (`CLAUDE.md`
 - Shared UI lives in `ui/lib/src/common/`; a widget used by one feature stays in it until a second feature needs it.
 - One primary action per screen. Color never carries meaning alone; unknown server values render a neutral fallback.
 - Static content (app bar, titles, labels, frames) renders at once; only bloc data gets a skeleton (`skeletonizer`), and only while there is no payload. Cached data stays on screen while it refreshes; a failed refresh is a notice, never a wipe. A spinner only inside a pressed button or pull-to-refresh, never full screen.
+- Status text names the real step running now (Checking, Translating, Publishing), from the source's state; never a generic "Preparing" or a made-up time estimate.
 - An action that needs the network stays visible offline, disabled, with a "needs network" hint.
 
 ## Navigation

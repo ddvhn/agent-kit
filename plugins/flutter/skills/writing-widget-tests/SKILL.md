@@ -1,6 +1,6 @@
 ---
 name: writing-widget-tests
-description: "Widget and golden tests for a screen: every control in every state, taps, large text, goldens. Use when adding or changing a screen, a screen state, a shared widget, or a bloc."
+description: "Widget and golden tests for a screen: every control in every state, surfaces agree after actions, goldens. Use when adding or changing a screen, a screen state, a shared widget, or a bloc."
 ---
 
 # Writing widget tests
@@ -96,6 +96,27 @@ testWidgets('a double tap on save saves once', (tester) async {
 
 These races run once on the shared action control and again on the main-loop screens the project lists; other screens cover states, errors, and double taps.
 
+## Screen consistency
+
+Background: QA that checks only saved data passes while the screen shows a stale name, a wrong count, or two statuses that contradict each other. The data is right; the user sees something else.
+
+- **List the surfaces per fact** before writing tests: for each fact the screen shows (name, status, count, order, selection, published or not), every widget that shows it — list row, header, map pin, popover, tab dot, player label, button enabled state, progress count — on this screen and on the screens that stay mounted (tabs, side panels, the list behind a detail).
+- **After every action**, in the same test: perform the action through the UI (tap, type, drag), let the fakes answer, then assert each surface of every fact the action touched — and the facts it must not touch. Actions: create, edit, rename, save, publish, revert, delete, reorder, settings changes, and their failure answers (the surfaces keep the last confirmed value, none shows the attempted one).
+- Assert surfaces against each other as well as against the data: read the value from one finder and expect the same value in the others, so a surface that kept an old copy fails.
+- **One source**: drive the fakes at the source the blocs observe (the fake repository stream or use case), never by pushing state into one bloc; a test that seeds two blocs separately cannot catch them disagreeing.
+- **Status copy**: assert the status text for each real step the source reports, and that no generic placeholder or time estimate appears.
+- Cross-screen paths (edit in a detail, back to the list; two tabs open) go into a Patrol flow with the same assertions.
+
+```dart
+await tester.enterText(find.byKey(FooKeys.nameField), 'New name');
+await tester.tap(find.byKey(FooKeys.save));
+await tester.pumpAndSettle();
+for (final surface in [FooKeys.header, FooKeys.listRow('foo-1'), FooKeys.mapPinLabel('foo-1')]) {
+  expect(find.descendant(of: find.byKey(surface), matching: find.text('New name')), findsOneWidget);
+}
+expect(find.text('Old name'), findsNothing);
+```
+
 ## Accessibility
 
 ```dart
@@ -125,3 +146,9 @@ Every enum from the API has a widget test with the `unknown` value: the screen r
 ## Verify
 
 `scripts/test.sh unit` (or `flutter test modules/ui` with `--coverage`): every new state has a test and a golden, coverage of the screen and its blocs is complete.
+
+## Gotchas
+
+- Tests that assert only the repository or the fake's received calls after an action pass while the screen is stale; assert the widgets.
+- A bloc test seeded with the expected state proves nothing about consistency; drive the shared source and read the screen.
+- Checking one surface per fact misses the others; the stale copy is usually in the surface nobody looked at (a tab dot, a popover, a disabled button, a count).
