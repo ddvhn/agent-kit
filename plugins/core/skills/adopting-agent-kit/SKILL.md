@@ -113,6 +113,7 @@ How we work — the working agreement, workflow, subagents, skills, and stack ru
 - **Tech-debt list:** the known-issues list where P1 and P2 review findings of task PRs go (a file or an issue label), triaged weekly; a thread moved there is resolved with a link to its row — `running-review-loop` → Known issues
 - **Load profile** and **Paid services:** traffic figures (users, actions per day, peak share) and each paid third-party service with its plan, billing unit, budget, and where usage data is read (export, read-only key) — `core:cost-analyst`
 - **Estimate log:** where past tasks' estimates and actuals are kept (default `docs/estimates.md`) — `delivering-changes` → Estimate
+- **Process metrics:** one row per merged feature (default `docs/process-metrics.md`), compared in the process retro — `shipping-feature-branch` → Process retro.
 - **Architecture lessons log:** one line per re-plan or design flag (default `docs/architecture-lessons.md`), read before every plan — `delivering-changes` → Design right the first time.
 - **Developer model:** optional pin for `core:developer` (otherwise chosen per subtask) — `delivering-changes` → Choose the model
 - **Required PR sections:** extra sections every PR carries, or "none"; for Load, the load profile and performance targets it is measured against; for Compliance, the markets it is checked for (`shipping-feature-branch` → PR description)
