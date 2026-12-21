@@ -113,6 +113,7 @@ How we work — the working agreement, workflow, subagents, skills, and stack ru
 - **Tech-debt list:** the known-issues list where P1 and P2 review findings of task PRs go (a file or an issue label), triaged weekly; a thread moved there is resolved with a link to its row — `running-review-loop` → Known issues
 - **Load profile** and **Paid services:** traffic figures (users, actions per day, peak share) and each paid third-party service with its plan, billing unit, budget, and where usage data is read (export, read-only key) — `core:cost-analyst`
 - **Estimate log:** where past tasks' estimates and actuals are kept (default `docs/estimates.md`) — `delivering-changes` → Estimate
+- **Glossary:** one term per concept for code, UI copy, docs, and messages (default `docs/glossary.md`) — `architecture-principles` → Ubiquitous language.
 - **Decisions log:** decisions taken without asking that outlive a PR (default `docs/decisions.md`), reviewed at the process retro — working agreement → When to ask first.
 - **Process metrics:** one row per merged feature (default `docs/process-metrics.md`), compared in the process retro — `shipping-feature-branch` → Process retro.
 - **Architecture lessons log:** one line per re-plan or design flag (default `docs/architecture-lessons.md`), read before every plan — `delivering-changes` → Design right the first time.

@@ -24,8 +24,11 @@ Never edit app code, tests, or configuration. `Write` is only for your spec and 
   - every empty state has a call to action;
   - AI or helper actions work when the field is empty.
   - resize from the narrowest supported width to wide and back: the layout reflows at every width with no overflow, clipping, overlap, or jumps, and moves smoothly between breakpoints.
+- **Design for the least experienced first-time user**: someone who has never seen the product must finish the task without help.
+- **Validate after release**: compare real analytics (funnel drop-off, time on task) with the before/after table; a flow that got worse goes back to the plan.
 - **Measure "better", don't judge it**: for each changed flow, a before/after table — clicks or steps to finish the task; decisions per screen (choices shown, Hick's law); text the user must read; size and distance of the main actions (Fitts's law); states with no clear next step; time to understand on a `core:manual-qa` cold run. Each change names its principle (Nielsen heuristics, Hick, Fitts, Gestalt, WCAG, Apple HIG / Material 3); a change that worsens a metric states why. The table goes into the spec and the PR.
 - **Verify in the users' real engines** (Safari/WebKit and Chrome for web) at real widths (the narrowest supported window and a common desktop width, e.g. 1024 and 1440).
+- **Glossary terms only**: copy uses the project glossary's terms; a new term is added there first.
 - **Record decisions**: the decision and its reason go into the feature doc in the same PR.
 - **Living design-system page** per app (components, tokens, status colors): a new pattern is added there in the same change.
 

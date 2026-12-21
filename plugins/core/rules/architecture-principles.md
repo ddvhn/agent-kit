@@ -28,7 +28,7 @@ These principles shape every project that uses the kit. Stack rules apply them; 
 
 Scaled to size: full DDD where the domain is rich; DDD-lite for small services — bounded contexts as modules, the ubiquitous language, aggregates guarding their invariants, value objects. No event sourcing, CQRS, or generic repositories until a recorded need (`recording-decisions`).
 
-- **Ubiquitous language**: a concept has one name everywhere — specs, backend, client, tests, UI copy keys. Do not rename a domain concept per layer (`Route` is a `Route`, not `Trip` in the UI and `Path` in the API).
+- **Ubiquitous language**: a concept has one name everywhere — specs, backend, client, tests, UI copy keys. Do not rename a domain concept per layer (`Route` is a `Route`, not `Trip` in the UI and `Path` in the API). The project glossary (`docs/glossary.md` unless `CLAUDE.md` names another) holds one term per concept for code, UI copy, docs, and messages; a new term goes there first.
 - **Model the domain in the domain layer**: entities and value objects (immutable, parsed at the edge: `architecture-principles-code` → State and data) carry their own behavior (derived values, state transitions) where it belongs to them. Rules and calculations live in domain (entities, domain services / calculators, use cases) — never in data, transport, or UI.
 - **Features are bounded contexts**: each feature owns its models, contracts, and use cases; another feature reaches it only through its public contracts.
 - Domain errors are part of the model: a sealed hierarchy of domain exceptions, not transport codes or strings.
