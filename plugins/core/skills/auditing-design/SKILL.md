@@ -1,0 +1,70 @@
+---
+name: auditing-design
+description: "Audit the UX/UI of an existing screen, flow, or feature: P0–P2 findings with evidence, a fix spec, and a clickable HTML mockup for developers. Use for a design audit or a UX review."
+---
+
+# Auditing a design
+
+Run by `core:ux-designer` (or the lead when asked for a quick verdict). The result is something a developer can build from without asking: findings ranked by severity, a fix spec per finding, and a clickable HTML mockup of the fixed design. Project values: `CLAUDE.md` → Project facts (UI skill, platforms, narrowest window, how the app runs for manual QA).
+
+## 1. Scope
+
+- Name what is audited (a screen, a flow, a whole feature), for which user, on which platforms and window sizes, and the jobs the user comes for. Write the journeys you will walk: from scratch, in the user's order, with the real-life detours (reload, Back, a failed request, an empty state, long content).
+- Read the spec and the feature docs: an audit judges against what the product promised, not against taste.
+
+## 2. Evidence from the running app
+
+- Judge the screen, not the code: screenshots of every step and state from a running build against a non-production backend, frame bursts around actions (a frame every ~100 ms) to catch flicker, jumps, and stale values. Take them yourself through the stack skill (Flutter: `driving-flutter-app`) or ask the lead for a `core:manual-qa` pass with your journeys.
+- Read the code only to name where a finding lives (screen, widget, key) and to tell a bug from a design choice.
+- Every finding cites its evidence: the screenshot or frame, the step, what the screen shows.
+
+## 3. Evaluate
+
+Go through each lens and note what fails:
+
+1. **Task success**: can a first-time user finish each job without help? Where do they hesitate or go wrong?
+2. **Truth on screen**: every surface showing the same fact agrees, after every action and after a reload; status names the real step; nothing flickers, jumps, or shows a stale value first.
+3. **Action hierarchy**: one primary action per screen, visually first; destructive actions guarded; disabled actions say why; no dead ends.
+4. **States**: empty, loading (a skeleton in the shape of the content, static chrome drawn at once), partial, error, offline, saving, success; a failure never wipes the screen.
+5. **Copy**: plain, specific, says the consequence and who sees a change, one name per concept.
+6. **Consistency**: the product's tokens, components, and patterns; platform conventions (Apple HIG, Material 3, web).
+7. **Motion and polish**: content fades in instead of popping, no layout shift, transitions short and purposeful, reduced motion respected; spacing, alignment, and type scale clean.
+8. **Accessibility**: WCAG 2.2 AA and the stack's thresholds: contrast, targets, labels, focus and reading order, 2× text.
+9. **Heuristics pass**: Nielsen's ten heuristics and the Laws of UX as a final sweep.
+
+Benchmark against 2–3 strong products doing the same job (links): the bar is the market today.
+
+## 4. Rank
+
+| Severity | Means | Fix |
+| --- | --- | --- |
+| **P0** | Blocks a job, loses or corrupts data, misleads about what is saved, published, paid, or visible to others, an accessibility blocker, or a production call from a test setup | Now; blocks the merge or the release |
+| **P1** | The screen misleads or confuses: a wrong or stale status, flicker or a jump that hides state, a broken action hierarchy, a missing state, copy that says the wrong thing | In the current feature or the next task |
+| **P2** | Polish: spacing, alignment, wording that is correct but weak, an inconsistent pattern, motion | The «Later» list, batched |
+
+- Doubtful findings (is it a bug or intended?) get a check against the spec and the docs; still unclear → a `core:reviewer` second opinion before it ranks as P0 or P1.
+- A fix that changes product behavior (a new state, rule, default, or flow) is marked "needs the user's OK" (`minimal-change` → No unrequested product behavior); everything else is a fix of the existing design.
+
+## 5. Fix spec and clickable mockup
+
+For each P0 and P1, in the audit file:
+
+- **Problem**: what the user sees, with the evidence.
+- **Why**: the principle or guideline it breaks, and the user cost.
+- **Fix**: the target design in words: layout, states, copy (keys and texts), motion (what moves, duration, easing).
+- **Acceptance criteria**: observable, each one a test the developer writes first (a screen-consistency or widget test).
+- **Where**: the screen, widget, or file it most likely lives in, and the size (S or M).
+
+The mockup is one self-contained HTML file in the output folder: the fixed screens in the product's tokens, real copy, real sizes (phone width, the narrowest web window), **clickable**: links and buttons move between screens and states, a state switcher shows every state, CSS transitions show the motion. Mark each fixed spot with its finding id; a before/after toggle where it helps.
+
+## 6. Hand-off
+
+- The audit file (scope, findings ranked P0 → P2, fix specs, benchmark links) and the mockup path go to the lead.
+- The lead turns P0 and P1 into tasks for `core:developer` (one finding or one screen per task, the fix spec as the brief, tests first) and puts P2 on the «Later» list; "needs the user's OK" items go to the user first.
+- After the fixes, re-audit only the fixed findings and their neighbors on the new build (`core:ux-designer` review mode).
+
+## Gotchas
+
+- An audit from code or saved data misses what the user sees: no finding without a screenshot or frame from a running build.
+- A long list of P2 polish buries the one P0: rank first, and keep P2 to a short batched list.
+- "Make it like product X" is not a fix: say which pattern to take and why it fits these users.

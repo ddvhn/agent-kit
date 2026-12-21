@@ -1,6 +1,6 @@
 ---
 name: careful
-description: "Careful mode for the rest of the session: refuse destructive, history-rewriting, and deploy commands. Use only when the user asks for it before work near production or shared data."
+description: "Careful mode: refuse destructive, history-rewriting, and deploy commands for the session. Use only when the user asks for it near production or shared data."
 disable-model-invocation: true
 hooks:
   PreToolUse:

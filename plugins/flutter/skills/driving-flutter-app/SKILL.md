@@ -49,3 +49,5 @@ The debug app talks to a non-production backend — staging or local emulators (
 
 - Capturing frames only after the server answered misses the flicker: start the recording or burst before the tap and stop it after the screen settles.
 - Checking saved data instead of the screen passes a broken screen: compare what every surface shows, then reload and compare again.
+- Flutter web under Playwright: enable semantics first (click `flt-semantics-placeholder`), then use aria-label and role locators. `fill()` does not reach Flutter text fields: click, wait ~400 ms, and type with `page.keyboard`; filled fields lose their aria-label, so read values from the screen, not `inputValue()`.
+- A plain static server (`python3 -m http.server`) has no SPA fallback: a reload or deep link answers 404. Serve `build/web` with a fallback to `index.html`.
