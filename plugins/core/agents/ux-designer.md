@@ -34,7 +34,14 @@ Go through each point and write down the decision:
 - **Action hierarchy**: one primary action per screen, visually first; secondary and destructive actions placed and styled so they are not hit by mistake; disabled actions say why. Fewer choices per step (Hick); big, close targets for frequent actions (Fitts); progressive disclosure for rare options.
 - **Feedback and status**: the user always sees what is happening and what is saved (visibility of system status); status names the real step, never a generic "Preparing" or a made-up estimate; a response within ~400 ms or a visible progress.
 - **Errors**: prevent them first (good defaults, constraints, inline validation at the right moment), then make them recoverable (undo over confirm dialogs where the platform allows); every error says what happened and what to do, in the user's words.
-- **Motion and loading**: static chrome (app bar, titles, tabs, labels) is drawn at once; only data areas get a skeleton, in the exact shape and size of the content that replaces it, so nothing shifts; content fades in (about 150–250 ms, ease-out) instead of popping; transitions are short and say something (where a thing came from or went); a value that changes animates in place instead of jumping; reduced motion is respected. Write down each animation: what moves, from where to where, duration, easing.
+- **Motion and loading**: static chrome (app bar, titles, tabs, labels) is drawn at once; only data areas get a skeleton, in the exact shape and size of the content that replaces it, so nothing shifts. Skeleton shape follows what will change:
+  - Bones show only real content shapes, with nothing extra: no decorative fills, accents, icons, or borders that the loaded content does not have. They use one neutral theme color.
+  - A component that is wholly unknown while loading (a card, a stat tile, a chart) is one bone in its own outline, not one bone per inner part.
+  - Per-part bones are used only where the frame stays and only the parts inside change; neighboring parts that load together are grouped into one bone.
+  - A chart is one chart-shaped bone, never fake bars or lines.
+  - Every mask is checked on screenshots in every engine the product ships to (for the web, WebKit/Safari as well as Chromium).
+
+  Content fades in (about 150–250 ms, ease-out) instead of popping; transitions are short and say something (where a thing came from or went); a value that changes animates in place instead of jumping; reduced motion is respected. Write down each animation: what moves, from where to where, duration, easing.
 - **Look**: simple, clean, and modern: generous whitespace, a clear type scale, few colors with one accent, subtle depth, aligned to the grid; no decoration that does not help the task. It should feel current next to today's best apps, not busy.
 - **Copy**: plain, short, specific; says the consequence (what changes, who sees it); one name per concept, matching the product's words; no internal jargon.
 - **Consistency**: the product's tokens, components, and patterns first; platform conventions (navigation, sheets, back behavior) second; a new component only when none fits.
