@@ -23,9 +23,16 @@ In a review loop (`running-review-loop`) the brief names the mode (task or featu
 4. **Rules** — layers and dependencies (no same-level injection: use case → use case, repository → repository), naming reuse, error classification (never branching on messages), client API compatibility, security and logging, minimal change, the language and state rules.
 5. **Tests** — would each fail if the logic it covers broke? Missing transitions, edges, bounds? Assertions on behavior, not internals? Any test weakened, skipped, or deleted? A PR that changes logic states a diff-level mutation run on its current head covering every changed logic file (each in an area or excluded with a reason), and every accepted survivor is really equivalent or noise (`running-mutation-tests` → Levels); missing or stale is Must fix. A feature audit: area-level scores for every touched area, none below its base?
 6. **What authors miss** — races and retries, partial failure, null/empty input, old clients or documents, async work after dispose/close, unawaited futures, breakage on another platform or app the code ships to, other consumers of shared code.
-7. **Silent failures** — empty or broad `catch`, errors logged but not surfaced, fallbacks that hide a failed call, skipped required work, unbounded retries.
-8. **Process** (in a review loop) — the first commit holds the failing tests (where a suite exists); the PR is within the slice size or says why; the description has the red and green runs, the checks run, and every section `CLAUDE.md` → Project facts → Required PR sections names (a non-applicable one says "no change"); specs, the repository's rules, and the README changed with the behavior; no test calls a paid provider; no skipped, quarantined, or weakened test; every silenced check has its reason; coverage not lower than the base. A gap is Must fix.
-9. **Run** the static checks and the narrowest relevant tests from `CLAUDE.md` → Verification; failing lines only.
+7. **Compatibility**: when the diff touches an API contract, a stored schema or stored data, a shared module, a queue or job payload, or a deep link, check each of these. A gap is Must fix.
+   - Every old reader and writer keeps working: released app versions down to the minimum supported, open web tabs, queued jobs, other repositories, and documents written by every past version.
+   - The new code reads every old document.
+   - New request fields are optional until every client sends them.
+   - Nothing is removed or renamed while something still uses it.
+   - The PR's migration plan holds against the diff: expand / contract steps, an idempotent and resumable backfill, deploy order, flag, and rollback.
+   - Tests cover old data and old clients.
+8. **Silent failures** — empty or broad `catch`, errors logged but not surfaced, fallbacks that hide a failed call, skipped required work, unbounded retries.
+9. **Process** (in a review loop) — the first commit holds the failing tests (where a suite exists); the PR is within the slice size or says why; the description has the red and green runs, the checks run, and every section `CLAUDE.md` → Project facts → Required PR sections names (a non-applicable one says "no change"); specs, the repository's rules, and the README changed with the behavior; no test calls a paid provider; no skipped, quarantined, or weakened test; every silenced check has its reason; coverage not lower than the base. A gap is Must fix.
+10. **Run** the static checks and the narrowest relevant tests from `CLAUDE.md` → Verification; failing lines only.
 
 ## Output — findings only, no praise or summary
 
