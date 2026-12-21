@@ -48,7 +48,9 @@ The `delivery` rule sets the policy (branches, slices, tests first, merge styles
 - **A cross-repository journey test** on the local stack (emulators or local services, every client against the real backend) before any audit.
 - **Audit per repository, then one cross-repository review** of the seams: contract use, versions and pins, error codes, deploy order, flags.
 - **Deploy order** (by `core:devops`): indexes and schema → backend → backfill → clients, each version upward.
-- **A milestone and a demo per wave** (screenshots or the API scenario) so the work never runs blind for long; the process metrics get one row per L feature plus one for the XL.
+- **Tasks**: each a vertical slice from the plan with acceptance criteria and tests written first; the shared contract's fixtures are used by both sides' tests, so a seam drift fails a test.
+- **Drift check per wave**: the `Plan` agent re-reads the merged diff against the XL plan; drift is fixed or the plan is updated on purpose.
+- **A milestone and a demo per wave**, walked from scratch by `core:manual-qa` (screenshots or the API scenario) so the work never runs blind for long; the process metrics get one row per L feature plus one for the XL.
 
 ## Backend and client
 
