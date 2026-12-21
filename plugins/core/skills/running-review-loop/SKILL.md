@@ -23,7 +23,7 @@ The policy is in the `delivery` rule → Review loop; this is the procedure. The
 
    The reviewer first reviews the whole diff from scratch (new findings), then verifies each open thread against the current code: fixed, answer accepted, not fixed, or partly.
 
-   **Light rounds** (task mode only; a feature audit stays full every round). A round is full while P0 or P1 remains: round 1, and every round after a round that had a P0 or P1 finding or left one open (counted after the lead's classification in step 3). Once a round ends with no P0 or P1 finding and none open, the next rounds are light unless the diff touches a **full-review zone**: a critical zone, money (billing, payments, ledger amounts, paid-provider spend), or security code (the section 6 Security list: authentication, authorization and tenancy, input validation at trust boundaries, secrets, personal data in logs, abuse and spend), even where the project's critical zones are narrower. Decide it in round 1 from the whole diff, and again whenever a fix enters a full-review zone; a diff in a full-review zone stays full in every round.
+   **Light rounds** (task mode only; a feature audit stays full every round). A round is full while P0 remains: round 1, and every round after a round that had a P0 finding or left one open (counted after the lead's classification in step 3). Once a round ends with no P0 finding and none open, the next rounds are light unless the diff touches a **full-review zone**: a critical zone, money (billing, payments, ledger amounts, paid-provider spend), or security code (the section 6 Security list: authentication, authorization and tenancy, input validation at trust boundaries, secrets, personal data in logs, abuse and spend), even where the project's critical zones are narrower. Decide it in round 1 from the whole diff, and again whenever a fix enters a full-review zone; a diff in a full-review zone stays full in every round.
 
    In a light round the brief adds `light` and the last reviewed commit. The reviewer reviews only the PR's own changes since then (each commit of `git log --first-parent --no-merges <last reviewed>..HEAD`; a merge of the base branch is left out, except its conflict resolutions) and the code around each open thread, reruns the checks of the packages or modules those changes touch (the whole check when the project has only one), and verifies every open thread as usual. If those changes enter a full-review zone, that is a P1 finding and the next round is full (its thread is resolved as fixed by that full round); any P0 or P1 finding in a light round makes the next round full again. The lead's own checks before the push (step 7) are unchanged.
 2. **Read the report.** Verify each new finding against the code; a finding that is wrong gets an answer in its thread, not silence.
@@ -38,9 +38,9 @@ The policy is in the `delivery` rule → Review loop; this is the procedure. The
    The reviewer's Must fix is P0 or P1 (it says which); its Should fix and Nit are P2; its questions become threads too. The lead may raise a severity, never lower one without a reply in its thread (`lowered: <reason>`) the next reviewer can check.
 4. **Post** one review with an inline thread per new finding and question (section 3), with personal data, secrets, and tokens removed.
 5. **Resolve exactly the threads the reviewer verified as fixed, or whose answer it accepted.** A thread verified "not fixed" or "partly" stays open with a reply quoting the verdict. A finding that comes back after its thread was resolved is reopened (or re-posted with the old id) and escalated.
-6. **Fix or answer every open thread.** Fixes go through the subtask cycle (`delivering-changes` → Per subtask): a failing test first where the finding is a bug, then the fix, as new commits — never rewrite reviewed history. Reply in the thread with the fixing commit or the answer; **never resolve a thread on your own judgment**. The one exception: in task mode outside a critical zone a P2 is not fixed in the PR: it gets a known-issues row at once (section 7); reply with its link and resolve it.
+6. **Fix or answer every open thread.** Fixes go through the subtask cycle (`delivering-changes` → Per subtask): a failing test first where the finding is a bug, then the fix, as new commits — never rewrite reviewed history. Reply in the thread with the fixing commit or the answer; **never resolve a thread on your own judgment**. The one exception: in task mode outside a critical zone a P1 or P2 is not fixed in the PR: it gets a known-issues row at once (section 7); reply with its link and resolve it.
 7. **Rerun the local checks**, push (only when the Merge policy allows it or the user asked), and add the round's summary line to the «Review» section before the next round starts.
-8. **Decide.** Task mode: the loop ends at the first round with no new P0 or P1 that verifies every P0 and P1 thread fixed or its answer accepted; after the last fix there is always one verifying round. Feature audit, and task mode in a critical zone: the loop ends at the first round with no new finding at all that verifies every thread; every fix, P2 included, gets a verifying round. There is no round cap and no question to the user (section 4). Loop ended → merge per the Merge policy (section 5); otherwise start round `N + 1`.
+8. **Decide.** Task mode: the loop ends at the first round with no new P0 that verifies every P0 thread fixed or its answer accepted; no extra verifying round for P1 or P2 (they are in known issues). Feature audit, and task mode in a critical zone: the loop ends at the first round with no new finding at all that verifies every thread; every fix, P2 included, gets a verifying round. There is no round cap and no question to the user (section 4). Loop ended → merge per the Merge policy (section 5); otherwise start round `N + 1`.
 
 ## 3. Threads and the round summary
 
@@ -70,7 +70,7 @@ The «Review» section of the PR description holds one line per round, nothing m
 
 - Round 1: P0 1 / P1 1 / P2 2 — retry duplicates Foo, missing empty-list test — fixed in a1b2c3d, d4e5f6a; naming, a helper — known issues #14, #15
 - Round 2: P0 0 / P1 0 / P2 1 — round-1 fixes verified and resolved; formatter extraction — known issues #16
-- Loop ended after round 2 (task mode): no new P0 or P1, every fix verified, no open thread.
+- Loop ended after round 2 (task mode): no new P0, every fix verified, no open thread.
 ```
 
 Finding ids are `R<round>-<n>`; a returned finding names the original (`R3-1, returns R1-1`).
@@ -114,9 +114,9 @@ Task PRs already reviewed are not a reason to skip a file: the audit reads the w
 
 ## 7. Known issues
 
-P2 findings that task mode leaves, and problems found anywhere that are not fixed now, go to the repository's known-issues list (`CLAUDE.md` → Project facts → Tech-debt list; none named → `docs/known-issues.md`).
+P1 and P2 findings that task mode leaves (each row tagged with the feature), and problems found anywhere that are not fixed now, go to the repository's known-issues list (`CLAUDE.md` → Project facts → Tech-debt list; none named → `docs/known-issues.md`).
 
 - One row each: id, date, commit, `file:line`, severity, the problem in one line, where it came from (PR thread, QA round, audit), and a status (`open`, `fixed in <sha>`, `obsolete since <sha>`, `duplicate of <id>`).
 - **Weekly triage** (a scheduled task or the first session of the week): take the oldest open rows, about an hour's worth. For each, read the code at `develop`'s head: still real → a task with a failing test first, the row `fixed in <sha>` when it merges; the code moved on or the problem is gone → `obsolete since <sha>` with one line why; same as another row → `duplicate of <id>`. Never fix a row from its description alone.
-- A feature audit reads the rows its feature added and fixes what affects its users before the merge.
+- A feature audit's round 1 re-checks every row its feature's tasks added, beside the full review: each still-real row becomes a finding of its severity and is fixed before the merge (P0, P1, and P2 alike); the rest are closed `obsolete since <sha>`.
 
