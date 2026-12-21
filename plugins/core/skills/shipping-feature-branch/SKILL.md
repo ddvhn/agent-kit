@@ -111,10 +111,11 @@ The order is fixed: tasks merged and green → audit → manual QA gate → demo
 
 Every 5 merged features or monthly, whichever comes first (a scheduled task or the first session after it):
 
-1. Read the process metrics rows since the last retro and the architecture lessons log; group the rows by agent-kit version.
+1. Read the process metrics rows since the last retro, the architecture lessons log, and the decisions log's `for review` rows; group the rows by agent-kit version.
 2. Compare: estimate error, tokens per changed line, rounds, P0/P1 that escaped review, post-merge fixes, re-plans. Name what improved, what got worse, and the kit change each trend points to; one feature is not a trend.
 3. Where "plan missed it" dominates the root stages, the proposals are concrete edits to the planning skill (`delivering-changes`): design checklist lines and pre-mortem prompts that would have caught those findings; likewise development → developer briefs and rules, review missed it → reviewer checklist.
-4. Propose at most three kit changes to the user, each with the numbers behind it; apply only what they approve, and note the retro date and the decisions under the last row.
+4. Put the `for review` decisions to the user in one list: confirmed → status `confirmed` and, when it is a standing rule, a line in the repository's rules or the kit; rejected → undo task.
+5. Propose at most three kit changes to the user, each with the numbers behind it; apply only what they approve, and note the retro date and the decisions under the last row.
 
 ## 6. Release and hotfix
 
