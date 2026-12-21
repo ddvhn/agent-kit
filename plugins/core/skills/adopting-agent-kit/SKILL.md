@@ -162,6 +162,21 @@ On first contact with any repository, new or existing, audit and create what is 
 - `docs/glossary.md`, `docs/decisions.md`, the known-issues list, `docs/process-metrics.md`, `docs/architecture-lessons.md` (an empty file with its header is fine);
 - for UI apps, a design-system page (components, tokens, status colors).
 
+**One folder layout in every project** (the defaults above live here):
+
+```
+docs/
+  features/        one spec per feature
+  adr/             decisions with alternatives (recording-decisions)
+  infrastructure.md  glossary.md  decisions.md  known-issues.md
+  process-metrics.md  architecture-lessons.md  estimates.md
+  design-system.md   (UI apps)
+scripts/           setup, test, deploy, mutation entry points
+.claude/           settings.json, rules/, skills/
+```
+
+The readiness check moves misplaced files into this layout (with `git mv`) and updates every reference in the same PR; a project that must differ names its paths in `CLAUDE.md`.
+
 Report what was created and what still needs the user (credentials, console access) as Owner inputs. On every feature plan, check these for drift against the code (`delivering-changes` → Plan) and fix it in the same PR.
 
 ## 7. Verify
