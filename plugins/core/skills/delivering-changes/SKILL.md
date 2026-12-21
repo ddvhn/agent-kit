@@ -5,7 +5,7 @@ description: "Lead workflow from request to reviewed branch: size, plan, tests f
 
 # Delivering changes
 
-**North star: right the first time.** The ideal run is one input, every question settled up front, then design, build, verify, and release once, with zero rework. Quality is built in upstream: the architect applies the checklists while planning (design checklist, compatibility, `minimal-change` → No slop), the developer while coding, and the reviewer and QA only verify. Every stage aims to leave the next one nothing to find; a finding at review or after the merge is a miss upstream, tagged with its root stage in the process metrics (`shipping-feature-branch` → Process metrics).
+**North star: right the first time.** The ideal run is one input, every question settled up front, then design, build, verify, and release once, with zero rework. Quality is built in upstream: the lead and the `Plan` agent apply the checklists while planning (design checklist, compatibility, `minimal-change` → No slop), the developer while coding, and the reviewer and QA only verify. Every stage aims to leave the next one nothing to find; a finding at review or after the merge is a miss upstream, tagged with its root stage in the process metrics (`shipping-feature-branch` → Process metrics).
 
 The main session is the **lead**: it plans, talks to the user, delegates, verifies, and commits. Project specifics — verification commands, review zones, integration branch, apps, test accounts, Merge policy — come from `CLAUDE.md`. Branches, slices, review rounds, and merging follow the `delivery` rule.
 

@@ -119,7 +119,7 @@ The order is fixed: tasks merged and green → audit → manual QA gate → demo
 7. **Handoff**: the PRs (one line each), what was verified and how, the review and QA record, tech debt and the «Later» list, risks, anything not verified.
 8. **After the merge**: a bug found in the feature on `develop` is a `fix/…` PR as usual, and also a hole in the gate: add the journey or detour that would have caught it to the feature's spec, and a line to `CLAUDE.md` → Project facts → Manual QA or the stack skill's Gotchas. More than three such fixes for one feature → tell the user the gate leaked and why.
 
-9. **Process metrics**: right after the merge, append one row to the repository's process metrics log (`CLAUDE.md` → Project facts → Process metrics; default `docs/process-metrics.md`): feature, merge date, agent-kit version and commit, estimate vs actual wall time, tokens and cost (`plugins/core/scripts/token-usage-report.sh` over the feature's days), review rounds per task and audit rounds, P0/P1 found in review vs found after the merge (QA, the user, production), post-merge fixes, re-plans, questions to the user after the plan (planning misses), known issues opened and closed, and the root stage of every P0/P1 from review or after the merge (counts for plan missed it / development / review missed it). Each later bug found in the feature updates its row.
+9. **Process metrics**: right after the merge, append one row to the repository's process metrics log (`CLAUDE.md` → Project facts → Process metrics; default `docs/process-metrics.md`): feature, merge date, agent-kit version and commit, estimate vs actual wall time, wall time per stage (plan, build, review, QA, deploy, waiting on the user) and rework loops per stage, tokens and cost (`plugins/core/scripts/token-usage-report.sh` over the feature's days), review rounds per task and audit rounds, P0/P1 found in review vs found after the merge (QA, the user, production), post-merge fixes, re-plans, questions to the user after the plan (planning misses), known issues opened and closed, and the root stage of every P0/P1 from review or after the merge (counts for plan missed it / development / review missed it). Each later bug found in the feature updates its row.
 
 ## Process retro
 
@@ -128,8 +128,9 @@ Every 5 merged features or monthly, whichever comes first (a scheduled task or t
 1. Read the process metrics rows since the last retro, the architecture lessons log, and the decisions log's `for review` rows; group the rows by agent-kit version.
 2. Compare: estimate error, tokens per changed line, rounds, P0/P1 that escaped review, post-merge fixes, re-plans. Name what improved, what got worse, and the kit change each trend points to; one feature is not a trend.
 3. Where "plan missed it" dominates the root stages, the proposals are concrete edits to the planning skill (`delivering-changes`): design checklist lines and pre-mortem prompts that would have caught those findings; likewise development → developer briefs and rules, review missed it → reviewer checklist.
-4. Put the `for review` decisions to the user in one list: confirmed → status `confirmed` and, when it is a standing rule, a line in the repository's rules or the kit; rejected → undo task.
-5. Propose at most three kit changes to the user, each with the numbers behind it; apply only what they approve, and note the retro date and the decisions under the last row.
+4. Name the top bottleneck (the stage with the most wall time or rework) and propose one fix for it; check whether the previous retro's bottleneck fix moved its number.
+5. Put the `for review` decisions to the user in one list: confirmed → status `confirmed` and, when it is a standing rule, a line in the repository's rules or the kit; rejected → undo task.
+6. Propose at most three kit changes to the user, each with the numbers behind it; apply only what they approve, and note the retro date and the decisions under the last row.
 
 ## 6. Release and hotfix
 
