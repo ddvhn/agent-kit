@@ -68,6 +68,9 @@ A feature that spans a backend and a client does not wait for the backend: the c
 ## Docs to sync
 - <spec, mockup, or document outside the repository> — <what changes> (or "none")
 
+## Migration and rollout
+- Old readers and writers (app versions, tabs, jobs, repositories, stored documents) and how each keeps working; expand / contract steps; backfill (dry-run count, resumable); deploy order; flag; rollback per step (or "no contract, schema, or stored-data change")
+
 <Every section the project's CLAUDE.md or rules require, for example Load or Compliance.>
 
 ## Manual QA
