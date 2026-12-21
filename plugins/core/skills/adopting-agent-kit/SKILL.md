@@ -153,7 +153,18 @@ No CI is assumed, so the hooks are the gate: a setup script or make target sets 
 - `README.md` is the newcomer's guide and changes in the same PR as what it describes: prerequisites and tool versions, configuration, running locally, tests and checks, code generation, builds, and deploy once environments exist.
 - `README.md` → "AI agents": where the setup comes from, one-time setup per machine (install Claude Code, `jq`, read access to the kit repository (none needed when it is public), stack tools such as the Patrol CLI, run `claude` and accept the trust prompt), how updates arrive, personal overrides.
 
-## 6. Verify
+## 6. Project readiness
+
+On first contact with any repository, new or existing, audit and create what is missing (each from its default path unless `CLAUDE.md` names another):
+
+- `.claude/settings.json` enabling the kit plugins; `CLAUDE.md` with Project facts, the **code map**, Verification (test, lint, build commands that run), and local startup and manual QA instructions;
+- `docs/infrastructure.md`: environments, hosting, services, secrets locations, consoles, how to read each system's state; a deploy runbook or repository skill `core:devops` follows;
+- `docs/glossary.md`, `docs/decisions.md`, the known-issues list, `docs/process-metrics.md`, `docs/architecture-lessons.md` (an empty file with its header is fine);
+- for UI apps, a design-system page (components, tokens, status colors).
+
+Report what was created and what still needs the user (credentials, console access) as Owner inputs. On every feature plan, check these for drift against the code (`delivering-changes` → Plan) and fix it in the same PR.
+
+## 7. Verify
 
 1. Every `.claude/rules/*.md` has front matter (`description:`, optional `paths:`) and stays under 9,000 characters; what a typical session loads stays around 25–30 KB, and each `paths:` glob matches the code and tests it describes (`scoping-project-rules` → Budget, Check).
 2. Grep the repository for references to deleted files, old skill names, and old marketplaces; fix them.
