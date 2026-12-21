@@ -40,11 +40,11 @@ The run plan names: how the backend starts (emulators, containers, or the stagin
 
 ## 4. UX review
 
-As a first-time user: is it clear what happened, what is saved and what is not, who sees a change, and what to do next? The project's UI skill (load it) or this list: layout and alignment against neighboring screens, theme tokens, localized copy, one primary action, hover, cursor, and keyboard on web, system back and small screens on mobile, the platform look. Accessibility on the changed screens against the stack's thresholds (Flutter: the `dart` rule's accessibility bullet; how to check: `driving-flutter-app` → Accessibility).
+As a first-time user: is it clear what happened, what is saved and what is not, who sees a change, and what to do next? After **every step of every journey**, write down the four answers the screen gives: what is happening, what went wrong (if anything), what to do now, and who sees the result. Then provoke each error the journey can hit: offline, a refused action, invalid input, a slow response. For each, check that the message says what happened, what was kept, and the next step. A missing answer is a finding. A status or error that misleads about what is saved, published, or paid, or who sees it, is a Blocker. Any other misleading status, and every dead end (no next step, a raw error, a disabled action without a reason), is a Major. The project's UI skill (load it) or this list: layout and alignment against neighboring screens, theme tokens, localized copy, one primary action, hover, cursor, and keyboard on web, system back and small screens on mobile, the platform look. Accessibility on the changed screens against the stack's thresholds (Flutter: the `dart` rule's accessibility bullet; how to check: `driving-flutter-app` → Accessibility).
 
 ## Severity
 
-- **Blocker**: data lost or corrupted, a journey cannot be finished, production touched.
+- **Blocker**: data lost or corrupted, a journey cannot be finished, production touched, the screen misleads about what is saved, published, paid, or visible to others.
 - **Major**: the screen misleads: a wrong or stale status, a flicker or jump that hides state, an action allowed that fails, copy that says the wrong thing about what happened.
 - **Minor**: cosmetic (wording, spacing, widths, empty-state looks): goes to the later list, not a fix now.
 

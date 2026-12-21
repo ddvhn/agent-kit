@@ -26,11 +26,18 @@ Go through each lens and note what fails:
 2. **Truth on screen**: every surface showing the same fact agrees, after every action and after a reload; status names the real step; nothing flickers, jumps, or shows a stale value first.
 3. **Action hierarchy**: one primary action per screen, visually first; destructive actions guarded; disabled actions say why; no dead ends.
 4. **States**: empty, loading (a skeleton in the shape of the content, static chrome drawn at once; bones only for real content shapes, with no extra fills or accents and in one theme color; a wholly unknown component, such as a card, a tile, or a chart, is one bone, not a bone per part; neighboring parts that load together are grouped; checked in every shipped engine, WebKit included), partial, error, offline, saving, success; a failure never wipes the screen.
-5. **Copy**: plain, specific, says the consequence and who sees a change, one name per concept.
-6. **Consistency**: the product's tokens, components, and patterns; platform conventions (Apple HIG, Material 3, web).
-7. **Motion and polish**: content fades in instead of popping, no layout shift, transitions short and purposeful, reduced motion respected; spacing, alignment, and type scale clean.
-8. **Accessibility**: WCAG 2.2 AA and the stack's thresholds: contrast, targets, labels, focus and reading order, 2× text.
-9. **Heuristics pass**: Nielsen's ten heuristics and the Laws of UX as a final sweep.
+5. **Clarity check**: on every screen and in every state, a first-time user can answer four questions without help:
+  - **What is happening?** Every status names the real action in progress or done (Saving, Translating, Publishing, Saved 2 min ago). There is no generic "Processing", no made-up estimate, and no silent wait.
+  - **What went wrong?** Every error says what happened, in the user's words, without raw codes or exception text. It also says what was kept: unsaved edits, the last good data.
+  - **What do I do now?** Every error, empty, disabled, partial, and finished state shows the next step as a visible call to action. Retry, fix the field, add the first item, wait with progress, or go to the result. A disabled action says why, and what unlocks it.
+  - **Did it work, and who sees it?** After an action the screen confirms the result and its reach, for example "Saved, travelers see it after Publish".
+
+  Severity: a status or error that misleads about what happened, what is saved, published, or paid, or who sees it, is **P0**. A state that leaves the user asking "what now?" (no next step, a dead end, a raw error, a disabled action without a reason) is **P1**. Weak but correct wording is P2.
+6. **Copy**: plain, specific, says the consequence and who sees a change, one name per concept.
+7. **Consistency**: the product's tokens, components, and patterns; platform conventions (Apple HIG, Material 3, web).
+8. **Motion and polish**: content fades in instead of popping, no layout shift, transitions short and purposeful, reduced motion respected; spacing, alignment, and type scale clean.
+9. **Accessibility**: WCAG 2.2 AA and the stack's thresholds: contrast, targets, labels, focus and reading order, 2× text.
+10. **Heuristics pass**: Nielsen's ten heuristics and the Laws of UX as a final sweep.
 
 Benchmark against 2–3 strong products doing the same job (links): the bar is the market today.
 
