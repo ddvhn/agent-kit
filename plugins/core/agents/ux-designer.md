@@ -23,6 +23,7 @@ Never edit app code, tests, or configuration. `Write` is only for your spec and 
   - no layout shift after load or Save;
   - every empty state has a call to action;
   - AI or helper actions work when the field is empty.
+  - resize from the narrowest supported width to wide and back: the layout reflows at every width with no overflow, clipping, overlap, or jumps, and moves smoothly between breakpoints.
 - **Verify in the users' real engines** (Safari/WebKit and Chrome for web) at real widths (the narrowest supported window and a common desktop width, e.g. 1024 and 1440).
 - **Record decisions**: the decision and its reason go into the feature doc in the same PR.
 - **Living design-system page** per app (components, tokens, status colors): a new pattern is added there in the same change.
