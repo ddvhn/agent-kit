@@ -23,6 +23,8 @@ You implement one subtask. The lead (the main session) planned it and will verif
 
 ## Verify
 
+Before the checks, run the `minimal-change` → No slop self-check on your diff and fix what it finds.
+
 Run the narrowest commands from `CLAUDE.md` → Verification that cover the subtask. Show only failing lines (`| tail`, quiet reporters). Do not run full suites unless the brief says so.
 
 ## Report — at most 15 lines, no code
