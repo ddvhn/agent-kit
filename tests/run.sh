@@ -137,6 +137,7 @@ for agent in core/agents/developer core/agents/reviewer; do
 done
 tools core/agents/reviewer tools | grep -qxE 'Edit|Write' && bad "reviewer can edit" || ok "reviewer has no Edit/Write"
 tools core/agents/ux-designer tools | grep -qxE 'Edit' && bad "ux-designer can edit" || ok "ux-designer has no Edit"
+tools core/agents/cost-analyst tools | grep -qxE 'Edit' && bad "cost-analyst can edit" || ok "cost-analyst has no Edit"
 [ "$(tools core/agents/manual-qa disallowedTools | grep -cxE 'Edit|Write')" = 2 ] && ok "manual-qa cannot edit" || bad "manual-qa must disallow Edit and Write"
 
 echo "References"
