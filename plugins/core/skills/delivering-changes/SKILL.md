@@ -35,6 +35,13 @@ State the size and the estimate in the first line of the plan; the user may chan
   - **Rollback** at each step, and when the contract step is safe.
   - **Tests**: old documents read by the new code, old requests and old clients against the new server (the stack's testing skill: old app versions, migrations on realistic data).
   - Anything that cannot stay compatible is an "ask first" item: give options and recommend one.
+- **Design right the first time** (M, L):
+  - Read the repository's architecture lessons log first (`docs/architecture-lessons.md` unless `CLAUDE.md` names another).
+  - The plan answers the **design checklist**: one source of truth for each piece of state; who owns it and who derives from it; failure modes and retries; concurrency (two tabs, two users, a retried request); screen truth (every place a value is shown agrees); migration and old clients (above); cost and load (above).
+  - **Pre-mortem**: "this failed in review round 3 — why?" Write the likely reasons and build the answers into the plan.
+  - **Riskiest unknown first**: prove it with a tiny spike or test before the task waves start; a failed spike changes the plan, not the code.
+  - **Independent critic**: a fresh `core:reviewer` (or `Plan` agent) reviews the plan against the checklist before any task starts; its blocking points are answered in the plan.
+  - Every re-plan or design flag from an audit adds one line to the lessons log: the mistake and the rule that would have caught it.
 - Docs: a subtask that changes documented behavior includes the spec update; a choice between real alternatives that is expensive to reverse includes an ADR (`recording-decisions`).
 - Ask first about anything under "When to ask" in the working agreement or `CLAUDE.md`.
 - Exit plan mode with the plan: size, branch name, subtasks, criteria, review zones, questions. **Approval authorizes creating the branch and committing each finished subtask to it.** Push, PR, and merge stay with the user unless `CLAUDE.md` → Project facts → Merge policy hands them to the agent (`delivery` rule → Merge policy).
