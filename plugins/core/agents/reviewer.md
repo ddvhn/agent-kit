@@ -30,6 +30,7 @@ In a review loop (`running-review-loop`) the brief names the mode (task or featu
    - Nothing is removed or renamed while something still uses it.
    - The PR's migration plan holds against the diff: expand / contract steps, an idempotent and resumable backfill, deploy order, flag, and rollback.
    - Tests cover old data and old clients.
+7a. **Terminology** — names in code, UI copy, docs, and the PR match the project glossary; a new concept without a glossary entry or a second name for an existing one is a finding.
 8. **Silent failures** — empty or broad `catch`, errors logged but not surfaced, fallbacks that hide a failed call, skipped required work, unbounded retries.
 9. **Process** (in a review loop) — the first commit holds the failing tests (where a suite exists); the PR is within the slice size or says why; the description has the red and green runs, the checks run, and every section `CLAUDE.md` → Project facts → Required PR sections names (a non-applicable one says "no change"); specs, the repository's rules, and the README changed with the behavior; no test calls a paid provider; no skipped, quarantined, or weakened test; every silenced check has its reason; coverage not lower than the base. A gap is Must fix.
 10. **Run** the static checks and the narrowest relevant tests from `CLAUDE.md` → Verification; failing lines only.
