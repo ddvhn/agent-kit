@@ -34,7 +34,8 @@ Shared by every repository that enables the `agent-kit` plugins. Repository spec
 - A new standing rule that conflicts with existing rules or skills.
 - Several plausible designs where the wrong one is expensive to reverse.
 - Unsure about a security question, masking of personal data in logs, or a tricky edge case that is not an ask-first item: start a `core:reviewer` on it before asking the user.
-- Do not ask about lint-enforced style or obvious pattern copies. On silence for non-critical defaults, proceed and state the assumption. Never wait on the user for a choice that is not an ask-first item: take the recommended option, add it to a "Decisions for review" list in the PR description or the handoff, and continue.
+- Do not ask about lint-enforced style or obvious pattern copies. On silence for non-critical defaults, proceed and state the assumption. Never wait on the user for a choice that is not an ask-first item: take the recommended option, add it to a "Decisions for review" list in the PR description or the handoff, and continue. A decision that outlives the PR (a default, a behavior, a trade-off) also gets a row in the decisions log (`CLAUDE.md` → Project facts → Decisions log; default `docs/decisions.md`): date, choice, why, alternatives, how to undo, status `for review`; the process retro reviews open rows with the user, and confirmed ones become rules.
+- Never report "blocked on the user" while other work in scope remains: say what waits on them and keep working on the rest.
 
 ## Debugging and errors
 
