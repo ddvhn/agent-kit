@@ -82,3 +82,17 @@ For tester builds outside the stores: add `fastlane-plugin-firebase_app_distribu
 - `ruby -c fastlane/Fastfile`; `bundle exec fastlane lanes` lists every lane.
 - A local `build_dev allow_dirty:true tests:none` produces the artifact and `build-info.json`; the matching upload lane refuses it.
 - After a real upload: the build in TestFlight / Play internal, the tag on the remote, no temporary key files left.
+
+## Gotchas
+
+From real CI release pipelines (Codemagic, fastlane):
+
+- **iOS signing on CI**: let the CI's signing setup install the distribution certificate and profile, then run `xcode-project use-profiles` after the clean-tree check, archive, and restore `ios/Runner.xcodeproj` right after; cloud-managed signing via `-allowProvisioningUpdates` is for Macs with an App Store Connect key.
+- **Pin Xcode** (`.xcode-version`, the CI workflow's `xcode:`): a newer image Xcode rewrites tracked project files during the archive, and the upload lane then refuses the build as dirty. The build lane lists every tracked file it changed.
+- **Archive strictly from `Package.resolved`** (`-disableAutomaticPackageResolution`): otherwise each new patch of a Swift package changes the resolved file mid-build and builds differ.
+- **Fetch over SSH on CI**: the CI's HTTPS git token can expire mid-build (a `git fetch --tags` failed 15 minutes after a good clone); point `origin` at SSH with a write-enabled deploy key, add the host's published keys to `known_hosts` (not `ssh-keyscan`), and make `origin` fetch every branch the lanes compare against.
+- **Tags**: check the tag push with `git push --dry-run` before building, so missing write access stops the run before any upload (the dry run does not see protected-tag rules). Push tags to every release remote.
+- **Canceled is not failed**: with "cancel previous builds", a newer push can cancel a build between the store upload and its tag; the store then holds an untagged build. Tag it by hand on the commit shown on the CI build page (not the branch tip); the next build still takes store latest + 1.
+- **Dart and Ruby versions**: Flutter in the CI config equals `.flutter-version`; keep the image's Bundler with `BUNDLE_FROZEN`; cache gems, the pub cache, and Gradle.
+- **Secrets in odd shapes**: a CI integration may hand a `.p8` key as PEM, `\n`-escaped, or base64; rebuild it into a temp file and check it with `openssl` before fastlane uses it, and list the variable names seen when the expected ones are missing.
+

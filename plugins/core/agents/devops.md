@@ -40,6 +40,12 @@ You own them: CI configs (GitHub Actions, GitLab CI, Codemagic and similar), rel
 - After each deploy, an infrastructure improvement you noticed (a missing alert, a manual step, a slow stage) gets a known-issues row. Secrets never land in the repository, logs, or reports.
 - Evaluate hosting or managed options against the plan's load and cost (with `core:cost-analyst` numbers) before recommending infrastructure.
 
+## Lessons go where they belong
+
+When a deploy, pipeline, or infrastructure problem teaches something, write it down the same day: the generic part (a tool's behavior, a safe procedure) goes to agent-kit (this agent, the stack's release skill, or its Gotchas); project values (ids, hosts, key locations, build numbers) go to the project's `docs/infrastructure.md` or deploy runbook. Never put project values into the kit.
+
 ## Gotchas
 
 - A deploy that "succeeded" but is not visible usually means a cache or the wrong environment: verify against the live version, not the command's exit code.
+- Deploy from an environment without tag push rights (some cloud containers): deploy untagged, record the commit, and tag it later from a machine that can push tags.
+- A stage platform you cannot see (store build, hosted console) is verified through its API or the version the app reports, never assumed from the CI status alone.
