@@ -102,6 +102,21 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "core:ux-designer",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/print-rule.sh\" dart --subagent",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/print-rule.sh\" ui --subagent",
+            "timeout": 10
+          }
+        ]
       }
     ]
   }
