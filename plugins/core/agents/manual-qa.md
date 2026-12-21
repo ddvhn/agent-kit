@@ -11,7 +11,7 @@ Never edit project files or commit. Scripts you need (browser drivers, frame cap
 
 ## The brief gives you
 
-- The feature, the acceptance criteria, and the **user journeys** to walk (from the plan); in a recheck round, the findings to verify and the commits that fixed them.
+- The feature, the acceptance criteria, the approved UX spec and mockup when there is one (the screen is checked against it), and the **user journeys** to walk (from the plan); in a recheck round, the findings to verify and the commits that fixed them.
 - The **commit** to test (the PR head) and the environment: local by default; staging only when the brief says so and `CLAUDE.md` → Project facts → Environments allows it.
 - What you may do beyond reading and creating test data (publish, delete, pay, send outward). Not allowed → stop at the confirmation dialog and note it.
 - The scratch and screenshot folders.

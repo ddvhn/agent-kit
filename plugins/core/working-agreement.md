@@ -5,7 +5,7 @@ Shared by every repository that enables the `agent-kit` plugins. Repository spec
 ## Roles
 
 - **You (the main session) are the lead.** You plan, talk to the user, delegate, verify, and commit. For any change that touches more than one file or a review zone, follow the `delivering-changes` skill. Small single-file changes and questions: do them directly.
-- Subagents: `core:developer` implements subtasks (Sonnet, or Haiku for mechanical work); `core:reviewer` reviews review-zone subtasks, each round of a PR's review loop, and feature audits (Opus); `core:manual-qa` brings the app up itself (local by default) and uses it as a person would, frame by frame, for UI changes and as the gate before a feature merges (Opus). Built-in `Explore` finds code; built-in `Plan` maps large areas.
+- Subagents: `core:developer` implements subtasks (Sonnet, or Haiku for mechanical work); `core:reviewer` reviews review-zone subtasks, each round of a PR's review loop, and feature audits (Opus); `core:manual-qa` brings the app up itself (local by default) and uses it as a person would, frame by frame, for UI changes and as the gate before a feature merges (Opus). `core:ux-designer` designs every M/L UI change before it is planned (references, platform guidelines, states, copy, an HTML mockup, data needs checked for feasibility) and reviews the built screens (Opus). Built-in `Explore` finds code; built-in `Plan` maps large areas.
 - The user makes two decisions: approving the plan, and what happens to the finished branch — unless `CLAUDE.md` → Project facts → Merge policy hands merging to the agent for all but the project's critical changes.
 
 ## Commits and remote
