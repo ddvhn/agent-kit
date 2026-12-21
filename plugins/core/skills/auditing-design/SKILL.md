@@ -25,7 +25,7 @@ Go through each lens and note what fails:
 1. **Task success**: can a first-time user finish each job without help? Where do they hesitate or go wrong?
 2. **Truth on screen**: every surface showing the same fact agrees, after every action and after a reload; status names the real step; nothing flickers, jumps, or shows a stale value first.
 3. **Action hierarchy**: one primary action per screen, visually first; destructive actions guarded; disabled actions say why; no dead ends.
-4. **States**: empty, loading (a skeleton in the shape of the content, static chrome drawn at once), partial, error, offline, saving, success; a failure never wipes the screen.
+4. **States**: empty, loading (a skeleton in the shape of the content, static chrome drawn at once; bones only for real content shapes, with no extra fills or accents and in one theme color; a wholly unknown component, such as a card, a tile, or a chart, is one bone, not a bone per part; neighboring parts that load together are grouped; checked in every shipped engine, WebKit included), partial, error, offline, saving, success; a failure never wipes the screen.
 5. **Copy**: plain, specific, says the consequence and who sees a change, one name per concept.
 6. **Consistency**: the product's tokens, components, and patterns; platform conventions (Apple HIG, Material 3, web).
 7. **Motion and polish**: content fades in instead of popping, no layout shift, transitions short and purposeful, reduced motion respected; spacing, alignment, and type scale clean.
