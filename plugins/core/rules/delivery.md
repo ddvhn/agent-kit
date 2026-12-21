@@ -37,22 +37,25 @@ Default: `develop` is the integration branch everything is cut from and lands in
 
 ## Checks
 
-- No CI is assumed (none is added without the user's go-ahead): checks run locally with the commands in `CLAUDE.md` → Verification and through the git hooks (`adopting-agent-kit` → Git hooks). The PR states which commands ran and their results.
+- No CI is assumed (none added without the user's go-ahead): checks run locally (`CLAUDE.md` → Verification) and in the git hooks; the PR states the commands and results. A task PR into a feature branch runs the checks of the packages it touches and mutation on its changed lines; the feature audit and PRs into `develop` run everything (full suites, area mutation).
 - Never skip hooks (`--no-verify`) to get a commit or push through.
-- No test calls a paid or metered provider: every suite uses doubles. Real providers run only in the project's manual live smoke (`shipping-feature-branch` → Release), never from a hook or another target.
-- A flaky test is a defect: fixed or deleted within the project's deadline (default 2 working days), never skipped or quarantined to get green.
-- Silencing a check (an ignore comment, a skipped test, a loosened lint, an unreviewed golden update) needs a reason comment on the spot and a mention in the PR; never to get green.
+- No test calls a paid or metered provider: suites use doubles; real providers only in the manual live smoke (`shipping-feature-branch` → Release).
+- A flaky test is a defect: fixed or deleted within the project's deadline (default 2 working days), never skipped.
+- Silencing a check (ignore comment, skipped test, loosened lint, unreviewed golden) needs a reason comment on the spot and a PR mention; never to get green.
 
 ## Review loop
 
-- Every PR (without a PR: the finished branch, record in the reply) and feature audit get an independent review by `core:reviewer` in rounds (`running-review-loop`): a fresh reviewer each round reviews the whole diff (task PRs after a blocker-free round, outside full-review zones: new work), reruns the checks, then verifies every open thread. Up to 5 rounds; 10 when the diff touches a critical zone (`CLAUDE.md` → Project facts → Critical zones; default: `running-review-loop` → One round, step 1).
-- Each finding is one labeled inline review thread at `file:line`, blocking or non-blocking (in the reply when there is no PR or posting is not allowed). The author replies with the fixing commit or an answer and never resolves a thread on its own judgment; only threads the next reviewer verified fixed or whose answer it accepted are resolved (the one exception: tech debt below).
-- Every fix gets a verifying round, even when only non-blocking threads were fixed. The loop ends at the first round with no new finding (from round 4, new non-blocking ones may go to tech debt) that verifies every thread fixed or its answer accepted since the previous round; never merge before, or with an unresolved thread. A thread moved to the tech-debt list is resolved with a link to its row.
-- Escalate to the user early when a fixed finding returns (a resolved thread reopened), the blocking count is above zero and did not drop between two rounds, or reviewer and author disagree on a design question; always when the last allowed round (5, or 10 for a critical zone) still has a blocking finding. One question: the finding, the options, a recommendation; other work continues meanwhile.
+Every PR (without one: the finished branch, record in the reply) gets independent review rounds by a fresh `core:reviewer` each round (`running-review-loop`). The loop runs on its own: no round cap and no question to the user; only "ask first" items (working agreement) go to the user.
+
+- **Severity**: P0 (failing check, bug, data loss, security, unmet acceptance criterion), P1 (missing or weak test for changed behavior, a rule violation, a returned finding), P2 (everything else: clarity, naming, small refactors, polish).
+- **Task PRs** (into a feature branch, and standalone `fix/` / `docs/` PRs): only P0 and P1 block. Rounds continue while a round finds P0 or P1; after the last fix one verifying round. It ends at the first round with no new P0 or P1 that verifies every P0 and P1 fixed. P2 findings go to the known-issues list (thread resolved with its row), not into the PR. In a critical zone (`CLAUDE.md` → Project facts → Critical zones; default money, paid-service spend, auth and security) P2 is fixed too.
+- **Feature audits** (feature → `develop`): every finding, P2 included, is fixed or answered; a verifying round after every fix; it ends at the first round with no new finding that verifies every thread.
+- Each finding is one labeled thread at `file:line` (in the reply without a PR). The author replies with the fixing commit or an answer; only threads the next reviewer verified are resolved (P2 to known issues excepted). A finding that returns after its fix is fixed next by a stronger model or the lead, with a test that pins it.
+- **Known issues**: one list per repository (`CLAUDE.md` → Project facts → Tech-debt list), each row with id, date, commit, `file:line`, severity, and the problem. A weekly triage takes the oldest rows: still real → a task with a test; the code moved on → closed "obsolete since <sha>" (`running-review-loop` → Known issues).
 
 ## Pull requests
 
-- The description has: requirement IDs (when the project uses them), what changed for the user, tests added with the red run and then the green run, checks run with their commands, decisions taken, docs to sync outside the repository, «Review» (one summary line per round), and every section `CLAUDE.md` → Project facts → Required PR sections names (for example Load and Compliance: `shipping-feature-branch` → PR description); a required section that does not apply is one line ("Load: no change").
+- The description has: requirement IDs (if used), what changed for the user, tests with the red and green runs, checks with their commands, decisions, docs to sync outside the repository, «Review» (one line per round), and every section `CLAUDE.md` → Project facts → Required PR sections names (for example Load and Compliance: `shipping-feature-branch` → PR description); a required section that does not apply is one line ("Load: no change").
 - The final audit PR (feature → `develop`) adds the demo: the manual QA gate's screenshots from its head commit, or the API scenario.
 
 ## Merge policy
@@ -65,8 +68,8 @@ Default: `develop` is the integration branch everything is cut from and lands in
 
 Declared in `CLAUDE.md` → Project facts → Environments. Default:
 
-- **local**: any branch on the developer's or agent's machine, providers faked, demo seed; **preview** (optional): a task or feature branch before merge; **staging**: auto-deployed from `develop` after every merge, synthetic data only (never a copy of production), where the demo and staging tests run; **production**: `main` after a manual approval.
-- Backend and web images are promoted staging → production without rebuilding; app builds are built per environment from the tagged release commit, each pointing to its backend (the stack plugin says how).
+- **local**: any branch, providers faked, demo seed; **preview** (optional): a branch before merge; **staging**: auto-deployed from `develop`, synthetic data only; **production**: `main` after a manual approval.
+- Backend and web images go staging → production without rebuilding; app builds are built per environment from the tagged commit (the stack plugin says how).
 - A feature reaches staging only through `develop`; branches are verified locally or in preview, the manual QA gate included.
 - Any production deploy or production access always waits for the user.
 

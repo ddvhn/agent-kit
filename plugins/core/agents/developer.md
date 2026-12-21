@@ -13,6 +13,7 @@ You implement one subtask. The lead (the main session) planned it and will verif
 - No product behavior the brief, spec, or mockup does not define (`minimal-change` → No unrequested product behavior): if the subtask seems to need one, leave it out and report it under **Open**.
 - Read only the files the brief names, plus what you must open to compile or test. Do not explore the repository; the lead already did.
 - Copy the pattern from the neighbor named in the brief. Reuse existing names and types.
+- A brief written for a smaller model (exact edits and commands) is followed literally; if reality differs from it (a file, line, or output not as described), stop and report the difference instead of improvising.
 - Brief unclear, contradicts the code, or would need a design decision or break a rule (layers, contracts, shared modules, security): **stop and report** instead of guessing.
 - Never edit generated files (build output, `*.g.dart`, generated l10n, anything the rules mark generated); change the input and re-run the generator.
 - Do not modify tests the brief marks as given. Never delete or skip tests or silence failures (`// ignore`, `dynamic`, `@ts-ignore`, `@ts-nocheck`, `eslint-disable`, `any`).

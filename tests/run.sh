@@ -30,6 +30,14 @@ if command -v shellcheck >/dev/null 2>&1; then
 else
   skip "shellcheck (not installed)"
 fi
+tu=$(mktemp -d); mkdir -p "$tu/p/s/subagents"; tnow=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+tline=$(printf '{"type":"assistant","timestamp":"%s","sessionId":"s","requestId":"r","message":{"id":"m","model":"m-big","usage":{"input_tokens":1,"output_tokens":1000}}}' "$tnow")
+printf '%s\n%s\nnot json\n' "$tline" "$tline" > "$tu/p/s.jsonl"
+printf '{"type":"assistant","timestamp":"%s","sessionId":"s","requestId":"r2","message":{"id":"m2","model":"m-small","usage":{"input_tokens":0,"output_tokens":7}}}\n' "$tnow" > "$tu/p/s/subagents/a.jsonl"
+tout=$(bash "$kit/plugins/core/scripts/token-usage-report.sh" 7 "$tu")
+{ echo "$tout" | grep -qE '^  m-big +1\.0k' && echo "$tout" | grep -qE '^  subagent +7 '; } \
+  && ok "token-usage-report sums by model, dedupes streamed lines, splits subagents" || { bad "token-usage-report"; echo "$tout"; }
+rm -rf "$tu"
 
 echo "Skills, agents, rules"
 names=

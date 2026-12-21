@@ -57,7 +57,7 @@ The same conventions hold for kit skills and a repository's own `.claude/skills`
 - **Don't state the obvious.** A skill carries what Claude would not do by default: the house conventions, decisions, traps, and commands; not general programming advice.
 - **A skill is a folder.** Material needed only in some situations (a large template set, a reference table, a rarely used procedure) goes in a separate file the SKILL.md points to, with when to read it; repeated mechanical steps become a script in the folder instead of prose.
 - **User-invoked skills** (`careful`) set `disable-model-invocation: true`: they cost nothing in the listing, and their `hooks:` apply only for the rest of the session in which the user called them.
-- **Measure.** `core` logs every skill load to `skill-usage.jsonl` in the plugin's data folder (local only: date, skill, folder name, agent type). `bash ~/.claude/plugins/marketplaces/agent-kit/plugins/core/scripts/skill-usage-report.sh 30` shows loads per skill and the kit skills never loaded in 30 days: a skill that should have run there needs a better description or a trigger eval.
+- **Measure.** `core` logs every skill load to `skill-usage.jsonl` in the plugin's data folder (local only: date, skill, folder name, agent type). `bash ~/.claude/plugins/marketplaces/agent-kit/plugins/core/scripts/skill-usage-report.sh 30` shows loads per skill and the kit skills never loaded in 30 days: a skill that should have run there needs a better description or a trigger eval. `token-usage-report.sh 7` (same folder) reads the local session logs, spending no tokens, and shows tokens per model, project, main session vs subagents, the top sessions, and the tools whose results fill the context most.
 
 ## Enabling it in a repository
 
