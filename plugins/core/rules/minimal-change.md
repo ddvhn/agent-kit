@@ -21,3 +21,17 @@ Lazy means efficient, not careless. The best code is the code never written.
 - **Not lazy about**: understanding the problem, validation at trust boundaries, error handling that prevents data loss, security, accessibility, anything explicitly requested. Non-trivial logic leaves the smallest test that fails if the logic breaks.
 - Scope = what was asked. No drive-by refactors, no mass-fixing legacy. Never hand-edit generated files — change the input and re-run the generator.
 - Classify failures with named error types or codes; never branch on error message text. Throw the typed error at the source; catchers map the type.
+
+## No slop (self-check before handing off)
+
+The author runs this on their own diff before handing it off; the reviewer verifies the same list. None of these may remain:
+
+- dead code, unused parameters, imports, or exports;
+- duplicated logic, or code copied between modules or repositories instead of shared;
+- speculative abstractions, options, or extension points (see above);
+- leftover TODOs, debug output, commented-out code, comments that restate the code;
+- names outside the project glossary;
+- more diff than the acceptance criteria need.
+
+Last pass over every added unit: would a senior engineer delete this? Then delete it.
+
