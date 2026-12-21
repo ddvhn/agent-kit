@@ -17,7 +17,7 @@ State the size and the estimate in the first line of the plan; the user may chan
 | **M** (default) | One PR within the slice size (`delivery` rule → Slices); one user-visible behavior on at most one screen or one operation; clear design; no contract or persisted-schema change used by another repository | Lead + `core:developer`. Per-subtask `core:reviewer` only in a review zone; the PR always gets the review loop. One `core:manual-qa` pass at the end if UI changed. One branch (`task/…` into a feature branch or `develop`, or `fix/…` / `docs/…` into `develop`), one PR. |
 | **L** | Any of: more than one PR of work; more than one user flow or screen; a contract, persisted schema, or stored-data change; a rewrite of behavior users already rely on in several places; more than one repository | As M, plus a planning exploration with the built-in `Plan` / `Explore` agents. A feature branch with one task PR per task, user journeys in the plan, a final audit, and the manual QA gate: `shipping-feature-branch`. |
 
-**Estimate**: the number of tasks (PRs), which of them run in parallel, and the wall-clock time from the durations of similar past work in this project, review rounds, the audit, and the QA gate included (working agreement → Communication). Work longer than 1–2 weeks is split into several features.
+**Estimate**: per task (PR) a wall-clock range for the model that will do it (Choose the model below), review rounds included; which tasks run in parallel (for L, the waves and critical path of the task graph: `shipping-feature-branch` → Plan the feature); the total from the critical path with the parallel cap, the audit and the QA gate, never the sum of tasks (working agreement → Communication). Base every number on the **estimate log**: the project's record of past tasks (`CLAUDE.md` → Project facts → Estimate log; default `docs/estimates.md`), one row per merged task: date, task, size, model, estimate, actual wall-clock, review rounds, why it differed. Take the actuals of similar rows for the same size and model, not a guess; after each merge append the row, and when actuals keep missing the estimate for a kind of work, correct the next estimates by that factor. No similar rows yet: say so and give a wider range. Work longer than 1–2 weeks is split into several features.
 
 ## 1. Plan (M, L)
 
@@ -33,11 +33,26 @@ State the size and the estimate in the first line of the plan; the user may chan
 ## 2. Per subtask
 
 1. **Tests first** where a suite exists: write or delegate them (adversarial cases before the happy path), run them, confirm they fail for the right reason. In the PR's first subtask the first commit holds only the failing tests; later subtasks still write tests first but commit them together with the code; in a typed stack add compiling stubs (bodies that throw not-implemented) so the analyzer and pre-commit hook pass and the tests fail at runtime. Keep the red run summary for the PR description.
-2. **Delegate** to `core:developer` (Sonnet; pass `model: haiku` for purely mechanical subtasks). The brief: goal (one sentence); files with the neighbor to copy; **what you already read** — paths, line ranges, the key facts — so it does not re-explore; acceptance criteria; tests (given ones must not change) and the command that proves them; out of scope, including later subtasks. The developer already gets the kit rules at its start — do not paste them into the brief. Subtasks on disjoint files may run in parallel; verify and commit them one at a time.
+2. **Delegate** to `core:developer` on the model the plan chose (Choose the model below), with the brief for that model. Every brief: goal (one sentence); files with the neighbor to copy; **what you already read** — paths, line ranges, the key facts — so it does not re-explore; acceptance criteria; tests (given ones must not change) and the command that proves them; out of scope, including later subtasks. The developer already gets the kit rules at its start — do not paste them into the brief. Subtasks on disjoint files may run in parallel; verify and commit them one at a time.
 3. **Verify yourself**: `git diff` of the subtask (not whole files), against criteria, plan, and rules; the narrowest commands from `CLAUDE.md` → Verification, failing lines only. A developer's "tests pass" is not evidence. Two failed rounds with the developer → fix it yourself.
 4. **Review zone** → `core:reviewer` with the brief, criteria, and changed files — not your conclusions. Address every Must-fix.
 5. **Commit**: only the subtask's files (check `git status`, leave the user's unrelated work alone); imperative subject saying what changed, body with why; follow the repository's message style and any required attribution. A failing subtask is never committed; the red-tests commit in step 1 is the only exception.
 6. Continue with the next subtask. Stop only for a "When to ask" question, an unresolvable failure, or a plan that no longer matches reality — then show the updated plan.
+
+## Choose the model
+
+The plan names a model per subtask (and per task for L). The cheapest model that can finish on the first try wins: a retry or an extra review round costs more than the price difference. Every model gets everything it needs to succeed; what changes is how much the brief decides for it.
+
+| Model | When | The brief adds |
+| --- | --- | --- |
+| **Haiku** | Mechanical work with no decision left: renames, imports, localization keys, boilerplate from a named neighbor, a fixture or mock from a given shape, a known one-line fix | Every file and the exact edit in each (before → after, or the template with the values to fill); the exact commands to run and their expected output; known pitfalls of this area (the generator to re-run, the formatter scope, the test that is flaky); "stop and report if anything differs from this brief". |
+| **Sonnet** (default) | Design decided: one behavior on a known layer, a bug with a known root cause, tests to a given list | The full spec: the UX spec and mockup for UI (`core:ux-designer`), the contract or data shape, the neighbor to copy for each new file, the given tests (or the exact test cases) and their red run, the edge cases to handle, the review zone and what reviewers will check there. |
+| **Opus** | The design is not settled, or a critical zone (`CLAUDE.md` → Project facts → Critical zones; money, auth, migrations, concurrency), or a bug without a known cause, or a subtask that failed twice on a lower model | The goal, the constraints, what was tried and why it failed; it may propose the design, which the lead checks before code. |
+
+- A project may pin the developer model in `CLAUDE.md` → Project facts; without a pin, choose per subtask. Name the reason for a model above the default in the plan.
+- Two failed rounds on a model → move the subtask up one model (or fix it yourself), and add the missing piece to the brief template of that kind of work so the next one succeeds lower.
+- Reviewers (`core:reviewer`), `core:manual-qa`, `core:ux-designer`, and planning stay on their defined models: the quality gates are not where tokens are saved.
+- Token use per model and per session: `plugins/core/scripts/token-usage-report.sh [days]` (reads local session logs, spends no tokens).
 
 ## 3. Finish
 
