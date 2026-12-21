@@ -68,4 +68,4 @@ Contract-first: with an OpenAPI contract the client and models are generated (`g
 
 ## Live UI verification
 
-User-visible changes are checked in the running debug app: M/L tasks through `flutter:qa`, small ones by the lead (`driving-flutter-app`).
+User-visible changes are checked in the running debug app: M/L tasks through `core:manual-qa`, small ones by the lead (`driving-flutter-app`).

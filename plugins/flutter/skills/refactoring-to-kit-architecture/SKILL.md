@@ -121,7 +121,7 @@ Per step:
 
 - [ ] Builds; analyzer clean at the agreed severities; layer check shows no new violations and the step's baseline entries are gone
 - [ ] Characterization and unit suites green, unchanged except for moves; Patrol flows for the touched features green
-- [ ] UI touched → live check (`driving-flutter-app`, or `flutter:qa` for large steps) shows no visible change
+- [ ] UI touched → live check (`driving-flutter-app`, or `core:manual-qa` for large steps) shows no visible change
 - [ ] The legacy unit is deleted, not kept beside its replacement
 - [ ] `migration.md`, kept exceptions, `CLAUDE.md` (Neighbors to copy, Verification), and the ADR status updated
 - [ ] Risky step: its ADR accepted and its safeguards from section 6 verified, the upgrade test included
