@@ -124,9 +124,9 @@ A project turns these on in `CLAUDE.md` → Project facts → Required PR sectio
 
 ## 5. Finish the feature
 
-The order is fixed: tasks merged → audit → manual QA gate → full test run → closing QA round and demo on the head → merge. The feature is verified on its own branch, locally (or on preview or staging only when `CLAUDE.md` → Project facts → Environments allows a branch there); `develop` gets it only after the gate.
+The order is fixed: big tasks merged → one pass of small fixes → audit → manual QA gate → full test run → closing QA round and demo on the head → merge. The feature is verified on its own branch, locally (or on preview or staging only when `CLAUDE.md` → Project facts → Environments allows a branch there); `develop` gets it only after the gate.
 
-1. All tasks merged; merge `origin/develop` into the feature branch; static checks, the tests of the parts that merge touched, and area-level mutation runs of every touched area on the merged result (`running-mutation-tests` → Levels; scores into its README).
+1. All tasks merged, then the small findings collected on the way fixed in one pass (`running-review-loop` → Known issues); merge `origin/develop` into the feature branch; static checks, the tests of the parts that merge touched, and area-level mutation runs of every touched area on the merged result (`running-mutation-tests` → Levels; scores into its README).
 2. Open the feature → `develop` PR: the summary of all tasks (one line each with its PR link), the journeys, the checks, and empty «Manual QA» and «Review» sections.
 3. **Final audit** with `running-review-loop` (feature audit mode) until it ends on checklist items 1–5; its demo item waits for the gate. Fixes land as task PRs into the feature branch or as new commits on it; round 1 reads the whole diff, later rounds the fix commits and the open threads (`running-review-loop` → Light rounds).
 4. **Manual QA gate** (user-visible features; backend-only work runs the API scenario instead): brief `core:manual-qa` with the journeys, the acceptance criteria, the approved UX spec, the PR head commit, the environment, what it may do, and scratch and screenshot folders. It brings the app up itself and walks every journey from scratch, frame by frame.
