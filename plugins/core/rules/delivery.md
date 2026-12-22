@@ -28,7 +28,7 @@ Default: `develop` is the integration branch everything is cut from and lands in
 - One task = one PR: about 200–400 changed lines, not counting generated code, translations, fixtures, and golden files. It delivers one user-visible behavior end to end (contract to screen, or the backend equivalent; a contract task is the exception).
 - A larger task is split before coding (one layer, use case, or screen state per PR); a PR over the size states why.
 - Unfinished behavior stays behind a feature flag (or a draft contract operation); `develop` and the feature branch always build and pass.
-- New tasks may run in parallel only when independent of every task in flight; a dependent one waits until the PR it depends on is merged (`shipping-feature-branch` → Per task, step 9).
+- At most 3 PRs in progress per feature (2 when their checks share one machine), each independent of the others; a dependent one waits until the PR it depends on is merged (`shipping-feature-branch` → Per task, step 9).
 
 ## Tests first
 
@@ -45,12 +45,12 @@ Default: `develop` is the integration branch everything is cut from and lands in
 
 ## Review loop
 
-Every PR (without one: the finished branch, record in the reply) gets independent review rounds by a fresh `core:reviewer` each round (`running-review-loop`). The loop runs on its own: no round cap and no question to the user; only "ask first" items (working agreement) go to the user.
+A PR (without one: the finished branch, record in the reply) is reviewed by a fresh `core:reviewer` each round (`running-review-loop`), as deep as its risk. It runs on its own; only "ask first" items (working agreement) go to the user.
 
 - **Severity**: P0 (failing check, bug, data loss, security, unmet acceptance criterion), P1 (missing or weak test for changed behavior, a rule violation, a returned finding), P2 (everything else: clarity, naming, small refactors, polish).
-- **Task PRs** (into a feature branch, and standalone `fix/` / `docs/` PRs): only P0 blocks: rounds run while a round finds P0, and end at the first round with no new P0 that verifies every P0 fixed (no extra verifying round). P1 and P2 go to the known-issues list tagged with the feature. In a critical zone (`CLAUDE.md` → Project facts → Critical zones; default money, paid spend, auth, security) they are fixed in the PR.
+- **Task and standalone PRs**: *cosmetic* (looks only) → tests, no review. *Normal* → one round: P0 fixed with a test, then merged without a second round; P1 and P2 go to known issues. *Critical zone* (`CLAUDE.md` → Project facts → Critical zones; default money, paid spend, auth, access, security, data loss) → rounds until one finds nothing new, all fixed in the PR.
 - **Feature audits**: its tasks' open known-issues rows are fixed first, in parallel by area; then round 1 full, later rounds only the fixes, no cap: P0/P1 fixed, P2 if cheap (else known issues); until a round has no new P0/P1 and verifies every thread. No drop after round 3 → design problem: rework.
-- Each finding is one labeled thread at `file:line` (in the reply without a PR). The author replies with the fixing commit or an answer; only threads the next reviewer verified are resolved (P2 to known issues excepted). A finding that returns after its fix is fixed next by a stronger model or the lead, with a test that pins it.
+- Each finding is one labeled thread at `file:line` (in the reply without a PR). The author replies with the fixing commit or an answer; where rounds repeat, only threads the next reviewer verified are resolved. A finding that returns after its fix is fixed next by a stronger model or the lead, with a test that pins it.
 - **Known issues**: one list per repository (`CLAUDE.md` → Project facts → Tech-debt list), each row with id, date, commit, `file:line`, severity, and the problem. A weekly triage takes the oldest rows: still real → a task with a test; the code moved on → closed "obsolete since <sha>" (`running-review-loop` → Known issues).
 
 ## Pull requests
