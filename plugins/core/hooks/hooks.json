@@ -49,7 +49,7 @@
     ],
     "SubagentStart": [
       {
-        "matcher": "core:developer|core:reviewer|Plan",
+        "matcher": "core:architect|core:developer|core:reviewer|Plan",
         "hooks": [
           {
             "type": "command",
@@ -74,7 +74,7 @@
         ]
       },
       {
-        "matcher": "core:reviewer|Plan",
+        "matcher": "core:architect|core:reviewer|Plan",
         "hooks": [
           {
             "type": "command",

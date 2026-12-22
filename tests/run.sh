@@ -132,10 +132,11 @@ for f in "$kit"/plugins/*/hooks/hooks.json; do
   done
 done
 tools() { sed -n "s/^$2: //p" "$kit/plugins/$1.md" | tr -d ' ' | tr ',' '\n'; }
-for agent in core/agents/developer core/agents/reviewer; do
+for agent in core/agents/developer core/agents/reviewer core/agents/architect; do
   tools "$agent" tools | grep -qx Skill && ok "$(basename $agent) can load skills" || bad "$(basename $agent) has no Skill tool"
 done
 tools core/agents/reviewer tools | grep -qxE 'Edit|Write' && bad "reviewer can edit" || ok "reviewer has no Edit/Write"
+tools core/agents/architect tools | grep -qxE 'Agent|Task' && bad "architect can start agents" || ok "architect cannot start agents"
 tools core/agents/ux-designer tools | grep -qxE 'Edit' && bad "ux-designer can edit" || ok "ux-designer has no Edit"
 tools core/agents/cost-analyst tools | grep -qxE 'Edit' && bad "cost-analyst can edit" || ok "cost-analyst has no Edit"
 [ "$(tools core/agents/manual-qa disallowedTools | grep -cxE 'Edit|Write')" = 2 ] && ok "manual-qa cannot edit" || bad "manual-qa must disallow Edit and Write"
@@ -144,7 +145,7 @@ echo "References"
 text=$(find "$kit/plugins" "$kit/README.md" -name '*.md' -not -path '*/evals/*')
 # Paths and names that no longer exist; grow this list when something is renamed.
 end='([^a-z-]|$)'
-removed="setup-cursor-skills|(^|[^a-z-])(creating-repositories|running-localization-pipeline|patrol-testing|localization-flutter|localization-functions|testing-flutter|testing-functions|auditing-security|auditing-performance|firestore-operations|architect|junior)$end"
+removed="setup-cursor-skills|(^|[^a-z-])(creating-repositories|running-localization-pipeline|patrol-testing|localization-flutter|localization-functions|testing-flutter|testing-functions|auditing-security|auditing-performance|firestore-operations|junior)$end"
 stale=$(echo "$text" | xargs grep -nE "$removed")
 [ -z "$stale" ] && ok "no references to removed paths or names" || { bad "references to removed paths or names:"; echo "$stale" | sed 's/^/        /'; }
 skills=$(find "$kit"/plugins/*/skills -mindepth 1 -maxdepth 1 -type d -exec basename {} \;)

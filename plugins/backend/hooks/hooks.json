@@ -39,7 +39,7 @@
     ],
     "SubagentStart": [
       {
-        "matcher": "core:developer|core:reviewer|core:cost-analyst|Plan",
+        "matcher": "core:architect|core:developer|core:reviewer|core:cost-analyst|Plan",
         "hooks": [
           {
             "type": "command",
