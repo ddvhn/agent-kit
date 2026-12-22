@@ -18,7 +18,7 @@ In the user's language, plain words, readable on a phone: short lines, no tables
 
 ```
 **Status 14:00 (Lisbon)**
-🤖 3
+🤖 3 · 🏁 ~3 h
 
 **From you:** nothing.
 
@@ -36,10 +36,11 @@ In the user's language, plain words, readable on a phone: short lines, no tables
 ⏳ Import endpoint · developer (Opus) · ⏱ 1 h · ~1–1.5 h left · 🔄 1 · 🔴 2
 ➡ Import screen · developer (Sonnet) · ~1–1.5 h
 
-🤖 agents now · ⏱ time spent · 💡 PRs · 🔄 review rounds · 🔴 blockers: open now (found in all), one number = all open · 🟡 other findings · ⚖ decided without you · ✋ waits for you
+🤖 agents now · 🏁 hours until all is done · ⏱ time spent · 💡 PRs · 🔄 review rounds · 🔴 blockers: open now (found in all), one number = all open · 🟡 other findings · ⚖ decided without you · ✋ waits for you
 ```
 
-- **Header**: the title; under it 🤖 and the sum over all epics, only the icon and the number; after an empty line **From you**, always there: "nothing", or one concrete question that can be answered from the message alone.
+- **Header**: the title; under it 🤖 with the sum over all epics and 🏁 with the hours until everything is finished, only the icons and the numbers; after an empty line **From you**, always there: "nothing", or one concrete question that can be answered from the message alone.
+- **🏁 hours until everything is finished**: by the clock, until all work in progress and planned in every epic is done, the last pass over small findings, the audit, the full test run, and the merge included. One number, the upper bound, never a range. Work that runs in parallel counts once, so the longest chain of dependent tasks sets it, across epics too (one that waits for another adds up); it is never the sum of the agents' hours and never less than the largest upper bound of an epic. Time spent waiting for the user is left out. A part without an estimate → `🏁 –`. Recompute it for every status.
 - **Epic title**: its name (a feature, or a standalone change), ✋ when it waits on the user, ⏱ how long it has been worked on, and the remaining range, both by the wall clock (`delivering-changes` → Estimate). Time worked counts parallel tasks once and leaves out the idle time when nothing ran on the epic. Never assume the current review round is the last.
 - **Counter line**: one per epic, all six counters, always in this order:
   - 🤖 agents working in this epic now: every running subagent, plus the main session (`project`) while it does a task itself, not while it only waits for subagents. It equals the number of ⏳ lines, unless several agents share one task; otherwise one of the two is wrong, fix it before posting;
@@ -53,7 +54,7 @@ In the user's language, plain words, readable on a phone: short lines, no tables
   - Agent (model), on **every** line, done, running, and next alike, both parts always. Model not reported → look it up before posting: the model set at the launch, else the one in the agent's definition, else the session's own model. The subagent's name without the plugin prefix (`developer`, `ux-designer`, `manual-qa`, `devops`), or `project` for the main session (the lead); `developer (Haiku → Sonnet)` when the model changed, `developer (Sonnet) → project (Opus)` when the agent did.
   - Time, right after the agent (model): ✅ `⏱` how long the task took; ⏳ `⏱` how long it has been running, then the range left (`⏱ 2 h · ~20–60 min left`); ➡ only the estimate range. A task's time runs from its start to its end, its review rounds included, without pauses when nobody worked on it; tasks sharing a line count from the first start to the last end. Running longer than its estimate → give a new range, never "0 left". Round to 5 minutes under an hour, to half an hour above.
   - The task's own 💡 PRs, 🔄 review rounds, and 🔴 blockers, written as on the epic's line, after the time; 💡 only when the line has more than one PR (without it: one PR, or none yet); a counter that is 0 is left out (`🔴 0 (2)` stays: blockers were found). An unknown one is a dash. The task counters and the audit's add up to the epic's line. 🟡 and ⚖ are only on the epic's line.
-- **Unknown counter or time** → a dash (`⚖ –`, `⏱ –`), never a guess and never a 0.
+- **Unknown counter or time** → a dash (`⚖ –`, `⏱ –`, `🏁 –`), never a guess and never a 0.
 - **Legend**: one line at the end of every status.
 
 ## Where the numbers come from
@@ -66,5 +67,7 @@ Never from memory or a guess. The poster reads the epics' status files; it does 
 - Update it at once when an agent ends, a review round finishes, a finding is closed, a decision is made, the plan changes, or the epic starts or stops waiting on the user; not only when asked.
 - **Never block on agents**: start them in the background and end the step, so a message or the hour can get through. When the environment has only blocking agents, the file written before the launch is the answer.
 - A file older than an hour while its epic runs → check what is really running before posting; if that is not possible, dash the counters and say when they were last known.
+
+🏁 comes from the poster: the longest chain over the remaining ranges in all status files.
 
 Sources for the file: times from the clock when a task starts and ends (a start missed then: the agent's launch or the branch's first commit, else a dash); agents from what the lead started and has not seen end, plus the lead itself when it does a task; PRs from the repositories' PR lists; rounds and findings from the «Review» sections of the PRs (`running-review-loop` → Threads and the round summary), a returned finding counted once; order, agents, models, and estimates from the plan's task graph (`shipping-feature-branch` → Plan the feature) or the plan's subtasks; decisions from the decisions log.
