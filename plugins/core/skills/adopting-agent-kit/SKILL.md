@@ -161,7 +161,7 @@ On first contact with any repository, new or existing, `core:architect` (Archite
 - `.claude/settings.json` enabling the kit plugins; `CLAUDE.md` with Project facts, the **code map**, Verification (test, lint, build commands that run), and local startup and manual QA instructions;
 - `docs/architecture.md`, when the system spans several repositories or its code map outgrows `CLAUDE.md`: modules and their boundaries, which repository owns each contract, where each kind of data lives, key data flows;
 - `docs/infrastructure.md`: environments, hosting, services, secrets locations, consoles, how to read each system's state; a deploy runbook or repository skill `core:devops` follows;
-- `docs/glossary.md`, `docs/decisions.md`, the known-issues list, `docs/process-metrics.md`, `docs/architecture-lessons.md` (an empty file with its header is fine);
+- `docs/glossary.md`, `docs/decisions.md`, the known-issues list, `docs/process-metrics.md`, `docs/architecture-lessons.md`, `docs/estimates.md` (an empty file with its header is fine);
 - for UI apps, a design-system page (components, tokens, status colors).
 
 **One folder layout in every project** (the defaults above live here):
@@ -177,9 +177,9 @@ scripts/           setup, test, deploy, mutation entry points
 .claude/           settings.json, rules/, skills/
 ```
 
-The readiness check moves misplaced files into this layout (with `git mv`) and updates every reference in the same PR; a project that must differ names its paths in `CLAUDE.md`.
+The readiness check moves misplaced files into this layout (with `git mv`) and updates every reference in the same PR; a project that must differ, or already keeps specs and decisions elsewhere, names its paths in `CLAUDE.md` and nothing moves.
 
-Report what was created and what still needs the user (credentials, console access) as Owner inputs. On every feature plan, check these for drift against the code (`delivering-changes` → Plan) and fix it in the same PR.
+Report what was created and what still needs the user (credentials, console access) as Owner inputs. On every feature plan, check these for drift against the code (`delivering-changes`, `planning.md` → Read first) and fix it in the same PR.
 
 ## 7. Verify
 

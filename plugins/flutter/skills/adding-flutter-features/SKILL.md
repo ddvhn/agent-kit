@@ -126,7 +126,7 @@ Feature `foo`, remote source `{source}`; the project's own layout wins (reposito
 | | ARB keys in every locale (`modules/localization`) | new copy |
 | | `modules/ui/lib/src/di.dart`, `modules/ui/test/foo/…` | blocs; where blocs are unit-tested |
 | app | `patrol_test/foo_…_test.dart`, `patrol_test/modules/foo_module.dart`, stubs in the mock dependencies | every flow |
-| docs | `docs/foo.md`, `docs/decisions/NNN-….md`, `CLAUDE.md` → Specs | per section 1 |
+| docs | `docs/features/foo.md`, `docs/adr/NNN-….md`, `CLAUDE.md` → Specs | per section 1 |
 
 ## Checks
 

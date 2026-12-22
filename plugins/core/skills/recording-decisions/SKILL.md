@@ -10,7 +10,7 @@ Two kinds of documents, both in the repository and both listed in `CLAUDE.md` â†
 | | Feature spec | ADR |
 | --- | --- | --- |
 | Answers | What the feature does now and how | Why we chose X over Y |
-| Where | `docs/<feature>.md` (the project's existing layout wins) | `docs/decisions/NNN-short-title.md` |
+| Where | `docs/features/<feature>.md` | `docs/adr/NNN-short-title.md` (in both, the project's existing layout wins) |
 | Changes | Edited in place whenever behavior changes | Immutable once accepted; a later ADR supersedes it |
 
 ## Feature specs
@@ -33,7 +33,7 @@ Write one when a decision:
 
 Do not write one for choices a rule already dictates, or for local implementation details.
 
-Template (`docs/decisions/NNN-short-title.md`, next free number, three digits):
+Template (`docs/adr/NNN-short-title.md`, next free number, three digits):
 
 ```markdown
 # ADR-NNN: <Decision in a few words>

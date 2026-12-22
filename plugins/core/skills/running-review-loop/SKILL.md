@@ -22,7 +22,7 @@ A fix that enters a critical zone moves the PR to the critical row. In the pass 
 
 ## 1. Before round 1
 
-- The PR is open (or, with no PR under the default merge policy, the branch is finished and about to be handed off), the local checks (the touched parts' tests, `shipping-feature-branch` → When tests run) passed once on the head and their commands, commit, and results are in the description, which (on the PR, or prepared for the handoff when there is no PR) has the sections from the `delivery` rule → Pull requests, with an empty «Review» section.
+- The PR is open (or, with no PR under the default merge policy, the branch is finished and about to be handed off), the local checks (the touched parts' tests, `shipping-feature-branch` → When tests run) passed once on the head and their commands, commit, and results are in the description, which (on the PR, or prepared for the handoff when there is no PR) has the sections from the `delivery` rule → Pull requests, with an empty «Review» section. Every suite the diff reaches has a result there: "browser tests: before the merge" is not a result, and the review does not start.
 - Pick the mode: **task** (a task or standalone PR) or **feature audit** (the feature → `develop` PR; see section 6). For the audit, merge `develop` into the feature branch first.
 - **Where the record lives:** with a PR and posting allowed (the Merge policy allows it or the user asked), findings are inline review threads on the PR. Otherwise the same threads, replies, and verdicts are kept as a list in the reply.
 
@@ -49,7 +49,7 @@ A fix that enters a critical zone moves the PR to the critical row. In the pass 
 
    | Severity | Means |
    | --- | --- |
-   | P0 | A failing check, a bug, data loss or corruption, a security risk, an unmet acceptance criterion |
+   | P0 | A failing check, a touched suite that was not run, a bug, data loss or corruption, a security risk, an unmet acceptance criterion |
    | P1 | A missing or weak test for changed behavior, coverage below the gate, a rule violation, a returned finding |
    | P2 | Everything else: clarity, naming, small refactors, extra tests beyond the gate, polish |
 
@@ -105,7 +105,7 @@ The loop is autonomous: the lead unsticks it and does not ask the user, except f
 | When | Do |
 | --- | --- |
 | A finding returns after its fix (a resolved thread reopened) | The next fix goes to a stronger model (Haiku → Sonnet → Opus) or the lead, with a test that pins the finding |
-| The P0 + P1 count did not drop between two rounds | The lead reads the code, re-plans the fix (`core:architect` when the design is the cause), and writes it or briefs it again with what failed |
+| The P0 + P1 count did not drop between two rounds | The lead reads the code and writes the fix or briefs it again with what failed; still no drop after round 3 → `core:architect` re-plans (section 2, step 8) |
 | Reviewer and author disagree on a design question | The lead decides by the spec and the rules, records it under Decisions in the PR, and the next reviewer checks the reasoning |
 | The finding is an "ask first" item | One question to the user (the finding, options, a recommendation); other work continues, this PR waits |
 
@@ -140,7 +140,7 @@ Task PRs already reviewed are not a reason to skip a file: the audit reads the w
 P1 and P2 findings that task mode leaves (each row tagged with the feature), and problems found anywhere that are not fixed now, go to the repository's known-issues list (`CLAUDE.md` → Project facts → Tech-debt list; none named → `docs/known-issues.md`).
 
 - One row each: id, date, commit, `file:line`, severity, the problem in one line, where it came from (PR thread, QA round, audit), and a status (`open`, `fixed in <sha>`, `obsolete since <sha>`, `duplicate of <id>`).
-- **Weekly triage** (a scheduled task or the first session of the week): take the oldest open rows, about an hour's worth. For each, read the code at `develop`'s head: still real → it stays for the next pass (below; a P0 or a critical zone: a PR now), the row `fixed in <sha>` when it merges; the code moved on or the problem is gone → `obsolete since <sha>` with one line why; same as another row → `duplicate of <id>`. Never fix a row from its description alone.
+- **Weekly triage** (scheduled by the orchestrator): take the oldest open rows, about an hour's worth. For each, read the code at `develop`'s head: still real → it stays for the next pass (below; a P0 or a critical zone: a PR now), the row `fixed in <sha>` when it merges; the code moved on or the problem is gone → `obsolete since <sha>` with one line why; same as another row → `duplicate of <id>`. Never fix a row from its description alone.
 - **Small findings are the last stage, fixed in one pass.** While the big work of a feature is going on, small findings only collect as rows; nobody opens a PR for them (one in code that is being changed anyway may be fixed right there). When everything big is finished and merged into the feature branch, all of them are fixed in one `fix/…` PR across all areas. Then comes finalizing: one review, one full test run, merge, staging. Rows outside any feature wait the same way, for the end of the current big work in the repository. There is no fixed size: such a PR may exceed the slice size, and is split only when it became too big to review well. What keeps the quality:
   - **Only small, clear fixes**: up to about 50 changed lines, one possible right result, independent of the other fixes. What users see or what harms data goes first, polish after it.
   - **Never in the pass**: a critical zone (section 0), a P0, a contract, schema, or dependency change, or a fix that needs a design decision. Each gets its own PR, before the pass.

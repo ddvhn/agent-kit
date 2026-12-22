@@ -15,6 +15,8 @@ In a review loop (`running-review-loop`) the brief names the mode (task or featu
 
 **Feature audit mode**: the whole feature diff against `develop` (the integration branch), stricter, in this order — security (authentication, authorization and tenancy, input validation, secrets, personal data in logs, abuse and spend), correctness and tests on the merged result, performance, architecture rules across the feature, legal and compliance when the project defines it, and the demo (attached to the PR, or given in the brief when there is no PR).
 
+**Plan critique mode** (the brief gives a plan file, no diff): load `delivering-changes`, read `planning.md` in its base directory, and review the plan against it. Check its claims about today's code in the code, look for what it missed (callers, other places showing the same fact, tests that will break, old clients, overlap with open PRs), and for more work than the task needs. Report blocking points per plan section with the fix, then the rest; the Check list and rounds below do not apply.
+
 ## Check
 
 1. **Diff and callers.** Every changed call site; callers of any changed signature; for a public API contract or a shared module, the related repositories listed in `CLAUDE.md`.

@@ -1,6 +1,6 @@
 # Grooming a task
 
-How `core:architect` turns a request into a plan that can start. `delivering-changes` → Plan says who calls it and what happens with the result; size, estimate, and models are in that skill. Everything here scales with the size: an M plan is one page, and a row that does not apply is one short line.
+How `core:architect` turns a request into a plan that can start. `delivering-changes` → Plan says who calls it and what happens with the result; size, estimate, and models are in that skill. Everything here scales with the size. For M: only the coverage rows that apply, then one line "Not touched: …" naming the others; empty sections left out; about 1,000 words. For L and XL every row is answered.
 
 ## 1. Ready for work
 
@@ -16,25 +16,26 @@ A task is `READY` when all of these hold; otherwise the plan says who must give 
 
 Many open questions mean the task is not understood or is too big: split off the clear part and groom that.
 
-Readiness must not become a waiting room. Only a question whose answer would change the work blocks it, and only the subtasks it touches; the rest is `READY` and starts. A task whose whole change fits in one sentence needs no plan: say so and hand it back as S.
+Readiness must not become a waiting room. Only a question whose answer would change the work blocks it, and only the subtasks it touches; the rest is `READY` and starts ("`READY`: tasks 1–3; task 4 waits for question 2"). A task that meets the S row (`delivering-changes` → Size the task) needs no plan: say so and hand it back.
 
 ## 2. Read first
 
-- The request and its spec; the repository's code map (`CLAUDE.md` → Code map), rules, Project nuances, and architecture lessons log (`docs/architecture-lessons.md` unless `CLAUDE.md` names another). In a session above several repositories the path rules are not loaded: read those that match the files the task touches.
-- The code the task changes, its callers, and the neighbor to copy.
-- **Is it already done or already planned?** Search the code, open PRs, the known-issues list, and other plans. For a reported bug, confirm that the code really behaves that way on `develop`.
+- `git fetch`, then read the base the task will be cut from (`origin/develop`, or the feature branch), not whatever is checked out; its commit goes into the plan.
+- The request and its spec; the repository's code map (`CLAUDE.md` → Code map), rules, Project nuances, and architecture lessons log (`docs/architecture-lessons.md` unless `CLAUDE.md` names another). A file that does not exist yet does not hold the task up: name it once as a gap in project readiness. In a session above several repositories the path rules are not loaded: read those that match the files the task touches.
+- The code the task changes, its callers, and the neighbor to copy. **Every place that shows or uses the same fact**, and every mode, flag, or platform that takes another path: a fix that covers one of them leaves the others contradicting it.
+- **Is it already done or already planned?** Search the code, open PRs, the known-issues list, other plans and status files, and the project memory facts in the brief. For a reported bug, find the lines that cause it; reading is enough, and the plan says when nothing was run.
 - **Project readiness** (`adopting-agent-kit` → Project readiness): a missing or stale piece the plan relies on is fixed in the same PR.
 
 ## 3. Overlap with running work
 
-Compare what the task touches with every open PR, branch, and plan in flight: files, screens, modules, contract operations, migrations, and the tests that guard them.
+Compare what the task touches with every open PR, branch, and plan in flight: files (generated ones and translations filtered out first), screens, modules, contract operations, migrations, and the tests that guard them. This section is the kit's one definition of **independent** tasks.
 
 - **Same code, small and same kind of change** → one task and one PR with separate commits, not two PRs that wait for each other at the merge.
-- **Same code, separate changes** → a queue: the plan names which goes first and why; the second starts from the merged result. Never build on top of unmerged work; help the first one land (review, fix, merge).
+- **Same code, separate changes** → a queue: the plan names which goes first and why; the second starts from the merged result. Never build on top of unmerged work; help the first one land (review, fix, merge). Usually the open PR goes first; when it is much larger, in conflict, or stuck, the small one may go first, and the plan says so.
 - **Files almost every change touches** (translations and their generated code, a shared keys file, one feature document, version numbers) are not a reason to queue: name them, with who merges second and how the conflict is solved (regenerate, keep both lines, never by hand in generated files).
-- **No shared files, module, contract operation, or migration** → may run in parallel.
+- **No shared file (except those above), screen, guarding test, module, contract operation, or migration** → independent, may run in parallel. A backend and a client task that only use the same merged contract operation are independent.
 
-Every plan has a "Touches" list so that the next one can be compared with it.
+Every plan has a "Touches" list so that the next one can be compared with it. Work moves on after grooming: the lead compares the list with the open PRs again right before a task starts (`shipping-feature-branch` → Per task, step 9).
 
 ## 4. Coverage: everything the kit requires
 
@@ -54,7 +55,7 @@ One row per line in the plan: how the plan covers it, or "no: why". The table is
 | Load and cost | The load line; `core:cost-analyst` for a billable path (section 5) |
 | Observability | Logs that would show a failure in production; an analytics event only where the request or the project's rules ask for one |
 | Tests | Section 7 |
-| Review | Review zones and critical zones it touches, and so how much review it gets (`running-review-loop` → How much review) |
+| Review | Review zones and critical zones it touches, and so how much review it gets: cosmetic none, normal one round, critical zone until nothing is found (`running-review-loop` → How much review) |
 | Manual QA | For a UI change, the journeys with what the screen shows after each step (L: `shipping-feature-branch` → Plan the feature); the API scenario for backend-only work |
 | Docs | Spec, README, code map, glossary, and repository rules that change in the same PR; documents outside the repository |
 | Release | Version bump and changelog where the project asks for them; what must be deployed, in what order (`core:devops`) |
@@ -95,9 +96,9 @@ When the change touches an API contract, a stored schema or stored data, a share
 The plan lists tests, not "add tests":
 
 - **New failing tests first**: the cases per subtask, adversarial ones before the happy path, each with the suite that owns it.
-- **Existing tests the change will break**: search every suite, end-to-end and browser ones included, for the texts, widget keys, function names, and statuses that change. Each is updated on purpose in the same subtask, or shows that the change is wrong.
+- **Existing tests the change will break**: search every suite, end-to-end and browser ones included, for each text, widget key, function name, and status that changes: the old words themselves, the translation key, and the test helpers and page objects that check them (`expectPhase('…')`). List the files. Each is updated on purpose in the same subtask, or shows that the change is wrong.
 - **What runs before review**: the exact files and commands of every touched suite, unit, integration, and end-to-end or browser alike, plus the diff mutation run. "Browser tests: before the merge" is not allowed: a suite the diff reaches runs before the review, not after it (`shipping-feature-branch` → When tests run).
-- **Where they run**: mark the heavy runs (browser, emulators, simulators, mutation, a full suite), the machine, and how many fit side by side on it. The number comes from the brief or project memory; unknown → one at a time. Tasks that must share a machine get their heavy runs in turn in the schedule.
+- **Where they run**: mark the heavy runs (browser, emulators, simulators, mutation, a full suite), the machine, and how many fit side by side on it. The number comes from the brief; unknown → one at a time. Tasks that must share a machine get their heavy runs in turn in the schedule.
 
 ## 8. Subtasks and order
 
@@ -108,7 +109,7 @@ The plan lists tests, not "add tests":
 
 ## 9. Owner inputs and preflight
 
-- **Questions for the user**, all of them, before work starts: access, keys, accounts, paid services, product decisions, and every "ask first" item (the working agreement's When to ask first, `CLAUDE.md` → Project nuances), each with options and a recommendation. A new question mid-work is an exception, and the process retro counts it as a planning miss.
+- **Questions for the user**, all of them, before work starts: access, keys, accounts, paid services, product decisions, and every "ask first" item (the working agreement's When to ask first, `CLAUDE.md` → Project nuances), each with options and a recommendation. The list is settled with the plan; after that the work runs on its own. A new question mid-work is an exception, and the process retro counts it as a planning miss.
 - **Preflight list** for the lead: quick checks (minutes) that prove every access the plan needs without side effects. Check the ability to act, not the action: push permission and auth status, deploy tooling present with valid credentials (a list or token check, never a real deploy or version bump), read access to logs and the database, API keys valid, the browser and emulators or simulators start, the test commands run.
 
 ## Plan format
