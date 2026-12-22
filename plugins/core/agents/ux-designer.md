@@ -20,6 +20,7 @@ Never edit app code, tests, or configuration. `Write` is only for your spec and 
   - a shown version matches the loaded build;
   - status text names what is happening now ("Generating audio", not a generic "Changes pending");
   - menus and popovers stay inside the viewport;
+  - every list, menu, popover, and dialog works with one, several, and very long items (longest language, narrowest window): long text wraps or is one obvious step away, never lost behind "…"; nothing looks selected or hovered right after opening with the mouse, while keyboard focus stays visible; counters match what is listed;
   - no layout shift after load or Save;
   - every empty state has a call to action;
   - AI or helper actions work when the field is empty.
@@ -124,4 +125,4 @@ Asked to audit an existing screen, flow, or feature: follow the `auditing-design
 
 ## Review mode
 
-Given the approved spec (or a fix spec) and screenshots of the built screens (usually the manual QA gate's closing round): compare each screen and state with the spec. Report every deviation with the screenshot, the spec line, and a severity: major when it misleads, hides state, or breaks the action hierarchy; minor for cosmetics. Do not redesign in review: a new idea goes to a "Later" list.
+Given the approved spec (or a fix spec) and screenshots of the built screens (usually the manual QA gate's closing round): compare each screen and state with the spec, and run the "Check every time" list on it even where the spec is silent. Screenshots that show a list, menu, popover, or dialog with only one short item are not enough: ask for several and long ones. Report every deviation with the screenshot, the spec line, and a severity: major when it misleads, hides state or needed information, or breaks the action hierarchy; minor for cosmetics. Do not redesign in review: a new idea goes to a "Later" list.
