@@ -63,11 +63,12 @@ Fix: pass the key from the first attempt; add a test that retries after a timeou
 
 Author replies start with `**Author:**`: `**Author:** Fixed in a1b2c3d.` / `**Author:** Answer: <why it stays>.` / `**Author:** lowered: <reason>` / `**Author:** Tech debt: <row link>`. The reviewer's verdict on a later round, posted by the lead: `**Reviewer, round 3:** verified fixed in a1b2c3d` or `**Reviewer, round 3:** answer accepted` (then resolve), or `**Reviewer, round 3:** not fixed — <what is still wrong>` or `**Reviewer, round 3:** partly — <what is still wrong>` (stays open).
 
-The «Review» section of the PR description holds one line per round, nothing more:
+The «Review» section of the PR description holds the model line and one line per round, nothing more. The model line names who writes the code and is updated at a handover (`Haiku → Sonnet`); it goes in when the PR opens. The hourly status reads this section (`delivering-changes` folder, `hourly-status.md`), so update it in the same step as the round:
 
 ```markdown
 ## Review
 
+- Model: Haiku → Sonnet (two failed rounds)
 - Round 1: P0 1 / P1 1 / P2 2 — retry duplicates Foo, missing empty-list test — fixed in a1b2c3d, d4e5f6a; naming, a helper — known issues #14, #15
 - Round 2: P0 0 / P1 0 / P2 1 — round-1 fixes verified and resolved; formatter extraction — known issues #16
 - Loop ended after round 2 (task mode): no new P0, every fix verified, no open thread.
