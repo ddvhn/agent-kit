@@ -50,7 +50,7 @@ One file per subject; a file stays under 9,000 characters (split by topic if not
 
 ## 5. Review
 
-The PR's review loop (`running-review-loop`) gives the reviewer the old and new files and the folder tree, with one question besides its usual ones: is any text lost, and does every rule load where it is needed? Rounds continue until one has no new finding.
+The PR's review loop (`running-review-loop`) gives the reviewer the old and new files and the folder tree, with one question besides its usual ones: is any text lost, and does every rule load where it is needed? How many rounds: `running-review-loop` → How much review.
 
 ## 6. Measure after
 
