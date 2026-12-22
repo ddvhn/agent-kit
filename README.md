@@ -107,6 +107,10 @@ If the kit is missing in a new session, check two things:
 - Whether the project has the environment selected. Without one, sessions run on the default environment and the script never runs.
 - Whether the script was skipped. A new session can resume from a cached container; `/tmp/env-manager.log` then says "Fast resume … Skipping initialization script", and `~/agent-kit-setup.log` is missing. Any edit to the setup script invalidates the cache, so the next session runs it.
 
+### Hourly status in a claude.ai project
+
+The project chat does not load plugins, so it does not know the hourly status rule. Add a line to the project's instructions: while work runs, post the hourly status described in `https://raw.githubusercontent.com/ddvhn/agent-kit/main/plugins/core/skills/delivering-changes/hourly-status.md`, and read that file before each one. Keep that path stable: projects link to it.
+
 ## One-time setup per machine
 
 1. `jq` installed (preinstalled on recent macOS), and `git`: Claude Code clones this public repository over HTTPS, so no key or sign-in is needed.

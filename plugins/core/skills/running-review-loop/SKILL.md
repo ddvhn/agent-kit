@@ -63,7 +63,7 @@ Fix: pass the key from the first attempt; add a test that retries after a timeou
 
 Author replies start with `**Author:**`: `**Author:** Fixed in a1b2c3d.` / `**Author:** Answer: <why it stays>.` / `**Author:** lowered: <reason>` / `**Author:** Tech debt: <row link>`. The reviewer's verdict on a later round, posted by the lead: `**Reviewer, round 3:** verified fixed in a1b2c3d` or `**Reviewer, round 3:** answer accepted` (then resolve), or `**Reviewer, round 3:** not fixed — <what is still wrong>` or `**Reviewer, round 3:** partly — <what is still wrong>` (stays open).
 
-The «Review» section of the PR description holds the agent line and one line per round, nothing more. The agent line names the agent and model that write the code (`developer (Sonnet)`, `lead (Opus)`) and is updated at a handover (`Haiku → Sonnet`); it goes in when the PR opens. The hourly status reads this section (`delivering-changes` folder, `hourly-status.md`), so update it in the same step as the round:
+The «Review» section of the PR description holds the agent line and one line per round, nothing more. The agent line names the agent and model that write the code (`developer (Sonnet)`, `project (Opus)` for the main session) and is updated at a handover (`Haiku → Sonnet`); it goes in when the PR opens. The hourly status reads this section (`delivering-changes` folder, `hourly-status.md`), so update it in the same step as the round:
 
 ```markdown
 ## Review
