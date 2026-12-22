@@ -26,7 +26,7 @@ In the user's language, plain words, readable on a phone: short lines, no tables
 🤖 2 · 🔄 3 · 🔴 3 → 1 · 🟡 4 · ⚖ 2
 ✅ Export endpoint · developer (Haiku → Sonnet) · 🔄 2 · 🔴 1 → 0
 ⏳ Export button, PR 14 · developer (Sonnet) · 🔄 1 · 🔴 2 → 1
-⏳ Empty and error states · developer (Sonnet)
+⏳ Empty state, error state, retry button · developer (Sonnet)
 ➡ Translations · developer (Haiku) · ~10–15 min
 ➡ Final audit · reviewer (Opus) · ~20–30 min
 ➡ Manual QA · manual-qa (Opus) · ~20–30 min
@@ -42,12 +42,12 @@ In the user's language, plain words, readable on a phone: short lines, no tables
 - **Header**: the title; under it 🤖 and the sum over all epics, only the icon and the number; after an empty line **From you**, always there: "nothing", or one concrete question that can be answered from the message alone.
 - **Epic title**: its name (a feature, or a standalone change), ✋ when it waits on the user, and the remaining range by the wall clock (`delivering-changes` → Estimate). Never assume the current review round is the last. No time spent.
 - **Counter line**: one per epic, all five counters, always in this order:
-  - 🤖 agents working in this epic now: every running subagent, plus the main session (`project`) while it does a task itself, not while it only waits for subagents. It matches the ⏳ lines: a different number means one agent runs several of them or several agents share one; otherwise one of the two is wrong, fix it before posting;
+  - 🤖 agents working in this epic now: every running subagent, plus the main session (`project`) while it does a task itself, not while it only waits for subagents. It equals the number of ⏳ lines, unless several agents share one task; otherwise one of the two is wrong, fix it before posting;
   - 🔄 review rounds finished over all its PRs and the audit; 0 until a review has run;
   - 🔴 blocking findings: found in all rounds → still open (`🔴 3 → 1`). The two are equal → one number (`🔴 17`, not `🔴 17 → 17`); all fixed keeps both (`🔴 3 → 0`). The same on task lines. Blocking is what the loop's mode blocks on (P0 for a task; P0 and P1 for a feature audit). Just `0` when none were found;
   - 🟡 all other findings, in all rounds;
   - ⚖ decisions made without the user in this epic. The decisions themselves, with how to undo each, are in the project's decisions log (`CLAUDE.md` → Project facts → Decisions log), not in the status.
-- **Checklist**: every task of the epic, one short line each, in the order of the work: ✅ done, ⏳ running, ➡ next. The audit and the QA gate are tasks too. No separate "next" block.
+- **Checklist**: every task of the epic, in the order of the work, one short line per task; tasks one agent does together share one line, names separated by commas, with their counters added up: ✅ done, ⏳ running, ➡ next. The audit and the QA gate are tasks too. No separate "next" block.
   - Name: what it gives the user, not a branch or file name. The PR number only where the user can use it.
   - Agent (model), on **every** line, done, running, and next alike, both parts always. Model not reported → look it up before posting: the model set at the launch, else the one in the agent's definition, else the session's own model. The subagent's name without the plugin prefix (`developer`, `ux-designer`, `manual-qa`, `devops`), or `project` for the main session (the lead); `developer (Haiku → Sonnet)` when the model changed, `developer (Sonnet) → project (Opus)` when the agent did.
   - The task's own 🔄 review rounds and 🔴 blockers, written as on the epic's line, after the agent; a counter that is 0 is left out (`🔴 2 → 0` stays: blockers were found). An unknown one is a dash. The task counters and the audit's add up to the epic's line. 🟡 and ⚖ are only on the epic's line.
