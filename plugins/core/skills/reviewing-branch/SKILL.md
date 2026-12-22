@@ -27,7 +27,7 @@ Each marked zone requires step 5.
 
 ## 3. Run checks yourself
 
-Use the Verification section of `CLAUDE.md`; record each command and its result.
+Use the Verification section of `CLAUDE.md`; record each command and its result. In a PR's review loop do not repeat runs the author recorded green (`shipping-feature-branch` → When tests run).
 
 1. Static checks (analyze / lint / typecheck) — always.
 2. Unit suites for every package or layer whose source or tests changed.
