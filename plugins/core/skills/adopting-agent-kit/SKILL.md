@@ -114,6 +114,7 @@ How we work — the working agreement, workflow, subagents, skills, and stack ru
 - **Load profile** and **Paid services:** traffic figures (users, actions per day, peak share) and each paid third-party service with its plan, billing unit, budget, and where usage data is read (export, read-only key) — `core:cost-analyst`
 - **Estimate log:** where past tasks' estimates and actuals are kept (default `docs/estimates.md`) — `delivering-changes` → Estimate
 - **Hourly status:** on by default; `off`, another interval, or `also while waiting` (on the user) — `hourly-status.md` in the `delivering-changes` skill
+- **Status files:** where each lead keeps its epic's counters and checklist (default `status/<epic>.md` in the folder the project's sessions share) — the same file
 - **Code map:** a short section in `CLAUDE.md`: modules, where things live, key data flows; read first, updated in the same PR when structure changes.
 - **Glossary:** one term per concept for code, UI copy, docs, and messages (default `docs/glossary.md`) — `architecture-principles` → Ubiquitous language.
 - **Decisions log:** decisions taken without asking that outlive a PR (default `docs/decisions.md`), reviewed at the process retro — working agreement → When to ask first.
