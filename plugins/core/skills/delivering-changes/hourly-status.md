@@ -22,14 +22,16 @@ In the user's language, plain words. Lines with nothing to say are left out, exc
 **From you:** nothing.
 
 **1. Export of foos** · 2 h 10 min spent, ~1–2 h left
-✅ Export endpoint · [PR 12](url) · Haiku → Sonnet · 🔄 2 · 🔴 1 → 0 · 🟡 3
-⏳ Export button · [PR 14](url) · Sonnet · 🔄 1 · 🔴 2 → 1 · 🟡 0
+✅ Export endpoint · [PR 12](url) · developer (Haiku → Sonnet) · 🔄 2 · 🔴 1 → 0 · 🟡 3
+⏳ Export button · [PR 14](url) · developer (Sonnet) · 🔄 1 · 🔴 2 → 1 · 🟡 0
 
 **Next:**
-1. Empty and error states · ~20–40 min · Sonnet · parallel with 2
-2. Translations · ~10–15 min · Haiku
-3. Import of foos · ~1–1.5 h · Opus · after 1
-4. Final audit and manual QA · ~40–60 min · Opus · after 3
+1. Empty and error states · ~20–40 min · developer (Sonnet) · parallel with 2
+2. Translations · ~10–15 min · developer (Haiku)
+3. Import screen design · ~15–25 min · ux-designer (Opus)
+4. Import of foos · ~1–1.5 h · developer (Opus) · after 3
+5. Final audit · ~20–30 min · reviewer (Opus) · after 4
+6. Manual QA · ~20–30 min · manual-qa (Opus) · after 5
 
 **Decided myself:** the export is CSV only; undo: revert PR 12.
 ```
@@ -37,13 +39,13 @@ In the user's language, plain words. Lines with nothing to say are left out, exc
 - **From you** comes first: "nothing", or one concrete question that can be answered from the message alone.
 - **Task title**: time spent working (idle time excluded) and a remaining range by the wall clock (`delivering-changes` → Estimate). Never assume the current review round is the last.
 - **Done and running lines**, at most 5 per task, then "and N more": what was finished this hour, then what runs now. A subtask finished in an earlier hour is dropped.
-- **Next**: a separate block under each task, after an empty line: a numbered list of every subtask not started yet, in the order it will start, never cut short. Each has its estimate range and the model that will do it, plus "parallel with N" or "after N" where it matters. The audit and the QA gate are in the list. Nothing left → no block.
+- **Next**: a separate block under each task, after an empty line: a numbered list of every subtask not started yet, in the order it will start, never cut short. Each has its estimate range and the agent with the model that will do it, plus "parallel with N" or "after N" where it matters. The audit and the QA gate are in the list. Nothing left → no block.
 
 | Part | Meaning |
 | --- | --- |
 | ✅ ⏳ | done this hour, running now |
 | name, PR | what it gives the user, not a branch or file name; the PR as a link once it exists |
-| model | who writes or wrote it; `Haiku → Sonnet` when it was handed over |
+| agent (model) | who does or did the work: the subagent's name without the plugin prefix (`developer`, `ux-designer`, `manual-qa`, `devops`), or `lead` for the main session, with its model; `developer (Haiku → Sonnet)` when the model changed, `developer (Sonnet) → lead (Opus)` when the agent did |
 | 🔄 N | review rounds finished; "round N running" while one runs |
 | 🔴 A → B | blocking findings: found in all rounds → still open now. Blocking is what the loop's mode blocks on (P0 for a task; P0 and P1 for a feature audit) |
 | 🟡 N | all other findings, in all rounds |
@@ -55,7 +57,7 @@ In the user's language, plain words. Lines with nothing to say are left out, exc
 
 Never from memory or a guess; an unknown value is left out.
 
-- Model, rounds, findings: the «Review» section of the subtask's PR (`running-review-loop` → Threads and the round summary). A returned finding counts once.
-- Before the PR exists: the model from the plan or the brief that was sent.
-- **Next**: order, estimates, models, and dependencies from the plan's task graph (`shipping-feature-branch` → Plan the feature); without one, from the plan's subtasks. The plan changed → the list changes in the next status.
+- Agent, model, rounds, findings: the «Review» section of the subtask's PR (`running-review-loop` → Threads and the round summary). A returned finding counts once.
+- Before the PR exists, or for work without one (design, QA, a deploy): the agent and model from the plan or the brief that was sent.
+- **Next**: order, estimates, agents, models, and dependencies from the plan's task graph (`shipping-feature-branch` → Plan the feature); without one, from the plan's subtasks. The plan changed → the list changes in the next status.
 - Remaining time: the estimate log (`delivering-changes` → Estimate).
