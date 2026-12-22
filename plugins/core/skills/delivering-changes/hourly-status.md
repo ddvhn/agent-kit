@@ -41,7 +41,7 @@ In the user's language, plain words, readable on a phone: short lines, no tables
 - **Header**: the title; the sum of 🤖 over all epics; then **From you**: "nothing", or one concrete question that can be answered from the message alone.
 - **Epic title**: its name (a feature, or a standalone change), ✋ when it waits on the user, and the remaining range by the wall clock (`delivering-changes` → Estimate). Never assume the current review round is the last. No time spent.
 - **Counter line**: one per epic, all five counters, always in this order:
-  - 🤖 subagents running in this epic now;
+  - 🤖 agents working in this epic now: every running subagent, plus the main session (`project`) while it does a task itself, not while it only waits for subagents. It matches the ⏳ lines: a different number means one agent runs several of them or several agents share one; otherwise one of the two is wrong, fix it before posting;
   - 🔄 review rounds finished over all its PRs and the audit; 0 until a review has run;
   - 🔴 blocking findings: found in all rounds → still open. Blocking is what the loop's mode blocks on (P0 for a task; P0 and P1 for a feature audit). Just `0` when none were found;
   - 🟡 all other findings, in all rounds;
@@ -64,4 +64,4 @@ Never from memory or a guess. The poster reads the epics' status files; it does 
 - **Never block on agents**: start them in the background and end the step, so a message or the hour can get through. When the environment has only blocking agents, the file written before the launch is the answer.
 - A file older than an hour while its epic runs → check what is really running before posting; if that is not possible, dash the counters and say when they were last known.
 
-Sources for the file: agents from what the lead started and has not seen end; rounds and findings from the «Review» sections of the PRs (`running-review-loop` → Threads and the round summary), a returned finding counted once; order, agents, models, and estimates from the plan's task graph (`shipping-feature-branch` → Plan the feature) or the plan's subtasks; decisions from the decisions log.
+Sources for the file: agents from what the lead started and has not seen end, plus the lead itself when it does a task; rounds and findings from the «Review» sections of the PRs (`running-review-loop` → Threads and the round summary), a returned finding counted once; order, agents, models, and estimates from the plan's task graph (`shipping-feature-branch` → Plan the feature) or the plan's subtasks; decisions from the decisions log.
