@@ -45,7 +45,7 @@ In the user's language, plain words. Lines with nothing to say are left out, exc
 | --- | --- |
 | ✅ ⏳ | done this hour, running now |
 | name, PR | what it gives the user, not a branch or file name; the PR as a link once it exists |
-| agent (model) | who does or did the work: the subagent's name without the plugin prefix (`developer`, `ux-designer`, `manual-qa`, `devops`), or `lead` for the main session, with its model; `developer (Haiku → Sonnet)` when the model changed, `developer (Sonnet) → lead (Opus)` when the agent did |
+| agent (model) | who does or did the work: the subagent's name without the plugin prefix (`developer`, `ux-designer`, `manual-qa`, `devops`), or `project` for the main session (the lead), with its model; `developer (Haiku → Sonnet)` when the model changed, `developer (Sonnet) → project (Opus)` when the agent did |
 | 🔄 N | review rounds finished; "round N running" while one runs |
 | 🔴 A → B | blocking findings: found in all rounds → still open now. Blocking is what the loop's mode blocks on (P0 for a task; P0 and P1 for a feature audit) |
 | 🟡 N | all other findings, in all rounds |
