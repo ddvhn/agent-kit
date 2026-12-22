@@ -32,12 +32,13 @@ Default: `develop` is the integration branch everything is cut from and lands in
 
 ## Tests first
 
-- Every change, not only domain logic, starts with tests, adversarial cases first (`architecture-principles` → Test-Driven Development); a test names the rule it protects. Where a suite exists the PR opens with a commit of only the failing tests (plus compiling stubs in a typed stack) — the only failing commit, never landing outside its PR — then the implementation (`shipping-feature-branch` → Per task, step 4).
+- Every change, not only domain logic, starts with tests, adversarial cases first (`architecture-principles` → Test-Driven Development); a test names the rule it protects. Where a suite exists the PR opens with a commit of only the failing tests (plus compiling stubs in a typed stack) — the only failing commit — then the implementation (`shipping-feature-branch` → Per task, step 4).
 - Coverage never drops in a PR. The gate (for example 100% of handwritten code with a closed exclusion list) is the project's, in `CLAUDE.md` → Verification.
 
 ## Checks
 
-- No CI is assumed (none added without the user's go-ahead): checks run locally (`CLAUDE.md` → Verification) and in the git hooks; the PR states the commands and results. A task PR into a feature branch runs the checks of the packages it touches and mutation on its changed lines; the feature audit and PRs into `develop` run everything (full suites, area mutation).
+- No CI is assumed or added without the user's go-ahead: checks run locally (`CLAUDE.md` → Verification) and in git hooks; the PR states commands and results.
+- **When tests run** (`shipping-feature-branch` → When tests run): the author runs the touched parts' tests and diff mutation once, before review; the reviewer only what proves a finding (critical zones: all); a fix, its own tests. The full suite runs once, always before `develop`: at a feature's end, or on a batch of ready standalone PRs.
 - Never skip hooks (`--no-verify`) to get a commit or push through.
 - No test calls a paid or metered provider: suites use doubles; real providers only in the manual live smoke (`shipping-feature-branch` → Release).
 - A flaky test is a defect: fixed or deleted within the project's deadline (default 2 working days), never skipped.
@@ -55,7 +56,7 @@ A PR (without one: the finished branch, record in the reply) is reviewed by a fr
 
 ## Pull requests
 
-- The description has: requirement IDs (if used), what changed for the user, tests with the red and green runs, checks with their commands, decisions, docs to sync outside the repository, «Review» (one line per round), and every section `CLAUDE.md` → Project facts → Required PR sections names (for example Load and Compliance: `shipping-feature-branch` → PR description); a required section that does not apply is one line ("Load: no change").
+- The description has: requirement IDs (if used), what changed for the user, tests with the red and green runs, checks with their commands, decisions, docs to sync outside the repository, «Review» (one line per round), and every section `CLAUDE.md` → Project facts → Required PR sections names (`shipping-feature-branch` → PR description); one that does not apply is one line ("Load: no change").
 - The final audit PR (feature → `develop`) adds the demo: the manual QA gate's screenshots from its head commit, or the API scenario.
 
 ## Merge policy

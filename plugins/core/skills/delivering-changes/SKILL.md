@@ -80,8 +80,8 @@ The plan names a model per subtask (and per task for L). The cheapest model that
 ## 3. Finish
 
 1. **UI changed** → one `core:manual-qa` pass over the changed flows and their neighbors on the branch head, local by default (brief: the journeys, the commit, the environment, what it may do, scratch and screenshot folders). Its blockers and majors go through the subtask cycle as new commits, each starting with a failing test of what the screen showed; minors go to the PR's later list; `core:manual-qa` re-checks only the fixed findings. Scenarios that broke or easily could → E2E tests via `core:developer`. For L, the full gate is `shipping-feature-branch` → Finish the feature.
-2. **Own check**: the full checks from `CLAUDE.md` → Verification on the branch against the PR's base (`develop` or the feature branch), then the diff-level mutation run on the changed lines once their coverage is full (`running-mutation-tests` → Levels; tests for real survivors go through the subtask cycle), and a read of the whole diff. This is the lead's check, not a review; the independent review is the loop in step 3 (round 1 replaces a separate `reviewing-branch` pass). Fix findings as new commits; do not rewrite reviewed history unless asked.
-3. **PR and review loop**: under a project Merge policy, push and open the PR; under the default policy, do that only when asked. The description follows `shipping-feature-branch` → PR description. The review loop with `running-review-loop` runs either way — on the PR, or on the finished branch with the record in the handoff when there is no PR. Merge per the Merge policy (task and standalone PRs squash). While the PR is in review, further tasks may run in parallel when independent of every task in flight; a dependent one waits until the PR it depends on is merged (`shipping-feature-branch` → Per task, step 9).
+2. **Own check**: the static checks and the touched parts' tests from `CLAUDE.md` → Verification, once, on the branch against the PR's base (`develop` or the feature branch), then the diff-level mutation run on the changed lines once their coverage is full (`running-mutation-tests` → Levels; tests for real survivors go through the subtask cycle), and a read of the whole diff. This is the lead's check, not a review; the independent review is the loop in step 3 (round 1 replaces a separate `reviewing-branch` pass). Fix findings as new commits; do not rewrite reviewed history unless asked.
+3. **PR and review loop**: under a project Merge policy, push and open the PR; under the default policy, do that only when asked. The description follows `shipping-feature-branch` → PR description. The review loop with `running-review-loop` runs either way — on the PR, or on the finished branch with the record in the handoff when there is no PR. Before a merge into `develop` the full suite runs once, for a batch of ready PRs together (`shipping-feature-branch` → When tests run). Merge per the Merge policy (task and standalone PRs squash). While the PR is in review, further tasks may run in parallel when independent of every task in flight; a dependent one waits until the PR it depends on is merged (`shipping-feature-branch` → Per task, step 9).
 4. **Handoff**: commits (one line each), the PR and its review summary, specs and ADRs touched, what was verified and how, risks, anything not verified.
 
 ## Definition of done
@@ -90,7 +90,7 @@ A change is done when every line holds (the PR states each):
 
 - Requirement IDs named (when the project uses them); every acceptance criterion covered by a test that failed first (the red run); every new screen state has its golden or snapshot where the stack uses them.
 - Edge cases, boundaries, and odd combinations tested (`architecture-principles` → Test-Driven Development); coverage at the project gate and never lower than the base; a diff-level mutation run on the pushed head, every survivor on a changed line killed, excluded as noise, or recorded with its reason, every changed logic file in an area (`running-mutation-tests` → Levels).
-- Generated code in sync with its inputs (the contract, schemas, translations); every command in `CLAUDE.md` → Verification passed locally, stated with the command.
+- Generated code in sync with its inputs (the contract, schemas, translations); the touched parts' tests passed before review and, for a merge into `develop`, the full suite once before it, each stated with its command and commit (`shipping-feature-branch` → When tests run).
 - Every section in `CLAUDE.md` → Project facts → Required PR sections filled (or "no change"); concerns there agreed with the user before implementation.
 - The review loop ended (`running-review-loop`): no unresolved thread.
 - The repository's rules, specs, and README updated in the same PR; docs outside the repository that need the same change listed.
@@ -98,7 +98,7 @@ A change is done when every line holds (the PR states each):
 
 ## Token discipline
 
-The working agreement's Token discipline applies. In this workflow: subagents get the brief, not the conversation, so the brief carries what you already read; full suites run once, at the end.
+The working agreement's Token discipline applies. In this workflow: subagents get the brief, not the conversation, so the brief carries what you already read; the full suite runs once, before the merge into `develop`.
 
 ## Gotchas
 
