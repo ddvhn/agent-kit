@@ -28,7 +28,7 @@ Default: `develop` is the integration branch everything is cut from and lands in
 - One task = one PR: about 200–400 changed lines, not counting generated code, translations, fixtures, and golden files. It delivers one user-visible behavior end to end (contract to screen, or the backend equivalent; a contract task is the exception).
 - A larger task is split before coding (one layer, use case, or screen state per PR); a PR over the size states why.
 - Unfinished behavior stays behind a feature flag (or a draft contract operation); `develop` and the feature branch always build and pass.
-- At most 3 PRs in progress per feature (2 when their checks share one machine), each independent of the others; a dependent one waits until the PR it depends on is merged (`shipping-feature-branch` → Per task, step 9).
+- The project's orchestrator sets how many PRs run at once and keeps it in project memory; each is independent of the others; a dependent one waits until the PR it depends on is merged (`shipping-feature-branch` → Per task, step 9).
 
 ## Tests first
 
