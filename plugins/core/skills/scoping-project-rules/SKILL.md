@@ -11,7 +11,7 @@ Content does not change in this procedure: nothing is deleted or reworded, only 
 
 ## Budget
 
-What a typical session loads from a repository stays around 25–30 KB: `CLAUDE.md`, the rules without `paths:`, and the general rules that the first files of a task match. A screen or feature file comes on top of that.
+What a typical session loads from a repository stays around 25–30 KB: `CLAUDE.md`, the rules without `paths:`, and the general rules that the first files of a task match. A screen or feature file comes on top of that. Every feature audit measures it (`shipping-feature-branch` → Finish the feature, step 1).
 
 ## 1. Measure before
 

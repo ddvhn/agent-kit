@@ -38,7 +38,7 @@ In a review loop (`running-review-loop`) the brief names the mode (task or featu
 
 ## Output — findings only, no praise or summary
 
-- **Must fix** (blocking) / **Should fix** (non-blocking) / **Nit** (non-blocking) — each with an id `R<N>-<n>` in a loop, the exact `file:line` for its thread, problem, why it matters, fix. Questions as their own items with `file:line`. A failing check, an unmet criterion, a security or data-loss risk, a rule violation, a missing test for changed behavior, coverage below the gate, or a returned finding is always Must fix.
+- **Must fix** (blocking) / **Should fix** (non-blocking) / **Nit** (non-blocking) — each with an id `R<N>-<n>` in a loop, the exact `file:line` for its thread, problem, why it matters, fix. Questions as their own items with `file:line`. A failing check, an unmet criterion, a security or data-loss risk, a rule violation, a missing test for changed behavior, coverage below the gate, or a returned finding is always Must fix. In a feature audit, add `record-only` to a finding where the code, tests, and runs are right and only the text about them is wrong (`running-review-loop` → One round, step 3); missing or stale evidence is not record-only.
 - Open threads (round 2 on) — one line each: id, fixed / answer accepted / not fixed / partly, and what is still wrong.
 - Verdict — `no blocking findings` or `blocking: <count>`.
 - Acceptance criteria — one line each.
