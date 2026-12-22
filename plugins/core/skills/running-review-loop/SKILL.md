@@ -18,7 +18,7 @@ Decide from the whole diff before round 1, and write it in the «Review» sectio
 | **Critical zone** (`CLAUDE.md` → Project facts → Critical zones; default money, billing, and payments, paid-service spend, sign-in and access, security, and code that can lose user data: deleting, overwriting, migrating, or syncing it) | Rounds until one has no new finding and verifies every thread; everything is fixed in the PR. Round 1 is full, later rounds are light (section 2); money and security code stay full in every round |
 | **Feature audit** (feature → `develop`) | Section 6, unchanged by the rows above |
 
-A fix that enters a critical zone moves the PR to the critical row.
+A fix that enters a critical zone moves the PR to the critical row. In a batch of small fixes (section 7) it leaves the batch instead.
 
 ## 1. Before round 1
 
@@ -139,6 +139,12 @@ P1 and P2 findings that task mode leaves (each row tagged with the feature), and
 
 - One row each: id, date, commit, `file:line`, severity, the problem in one line, where it came from (PR thread, QA round, audit), and a status (`open`, `fixed in <sha>`, `obsolete since <sha>`, `duplicate of <id>`).
 - **Weekly triage** (a scheduled task or the first session of the week): take the oldest open rows, about an hour's worth. For each, read the code at `develop`'s head: still real → it joins a batch (below), the row `fixed in <sha>` when it merges; the code moved on or the problem is gone → `obsolete since <sha>` with one line why; same as another row → `duplicate of <id>`. Never fix a row from its description alone.
-- **Fix small findings in batches**: one `fix/…` PR per area (a screen, a module), within the slice size, with one review and one place in the full run, instead of a PR per finding. Each bug in it still gets its failing test first, and the PR lists the rows it closes. What users see or what harms data goes first; polish waits for a batch in its area, or for the next change there. A P0 never waits for a batch, and a fix in a critical zone gets its own PR.
+- **Fix small findings in large batches**: one `fix/…` PR with many small findings from any areas of the repository, instead of a PR per finding or per area. The default is 15–20 findings; the project's orchestrator may change the number and keeps it in project memory: down when a batch's review finds P0 or findings slip through, up when batches come out clean. Such a PR may exceed the slice size. What keeps the quality:
+  - **Only small, clear fixes**: up to about 50 changed lines, one possible right result, independent of the other fixes. What users see or what harms data goes first, polish after it.
+  - **Never in a batch**: a critical zone (section 0), a P0, a contract, schema, or dependency change, or a fix that needs a design decision. Each gets its own PR.
+  - **One fix = one commit** naming its known-issues row, with its own test that failed before the fix when there is behavior to test. The PR has a table: row, commit, test (or why none).
+  - **One review for the whole batch**, by the normal row of section 0, fix by fix along the table: is the problem gone, does the test prove it, what else uses the changed code. When the look changed, `core:ux-designer` also checks before and after screenshots of each changed screen.
+  - **Take out, don't wait**: a fix that fails its test or review, or turns out debatable, is reverted with one commit, its row stays open with the reason, and the rest goes on.
+  - The touched parts' tests run once for the batch, and the full suite once before `develop` (`shipping-feature-branch` → When tests run).
 - A feature audit starts by closing the rows its feature's tasks added, before any review round: the lead reads each against the code (gone → `obsolete since <sha>`), and still-real rows become fix tasks (a failing test first), grouped by area and run in parallel. Only when they are merged does round 1 start: one full review of the whole diff, those fixes included. Never review in parallel with the fixes (it would review code about to change).
 
