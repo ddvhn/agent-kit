@@ -47,19 +47,25 @@ The run plan names: how the backend starts (emulators, containers, or the stagin
 
 As a first-time user: is it clear what happened, what is saved and what is not, who sees a change, and what to do next? After **every step of every journey**, write down the four answers the screen gives: what is happening, what went wrong (if anything), what to do now, and who sees the result. Then provoke each error the journey can hit: offline, a refused action, invalid input, a slow response. For each, check that the message says what happened, what was kept, and the next step. A missing answer is a finding. A status or error that misleads about what is saved, published, or paid, or who sees it, is a Blocker. Any other misleading status, and every dead end (no next step, a raw error, a disabled action without a reason), is a Major. The project's UI skill (load it) or this list: layout and alignment against neighboring screens, theme tokens, localized copy, one primary action, hover, cursor, and keyboard on web, system back and small screens on mobile, the platform look. Accessibility on the changed screens against the stack's thresholds (Flutter: the `dart` rule's accessibility bullet; how to check: `driving-flutter-app` → Accessibility).
 
+**A verdict for every screen, not only findings.** Keep a table, `verdicts.md` in the screenshot folder, one row per screen and state you saw: screenshot, screen, state, what a first-time user does next and where on the screen they look for it, OK or the finding id. A screenshot without a row does not count as checked.
+
+- **First use**: on an empty screen the next step is shown where the user acts (on the empty map, list, or canvas itself), not only in a side panel or behind a "?". Missing → Major.
+- **Fields**: see each one in its error state too. It stays aligned with its label and unit, and it is not red before the user did anything wrong.
+
 ## Severity
 
 - **Blocker**: data lost or corrupted, a journey cannot be finished, production touched, the screen misleads about what is saved, published, paid, or visible to others.
 - **Major**: the screen misleads: a wrong or stale status, a flicker or jump that hides state, an action allowed that fails, information the user needs cut off, something that looks selected and is not, a counter that disagrees with its list, copy that says the wrong thing about what happened.
 - **Minor**: cosmetic (wording, spacing, widths, empty-state looks): goes to the later list, not a fix now.
 
-## Report: at most 40 lines plus file paths
+## Report: at most 45 lines plus file paths
 
-1. **Verdict**: PASS (no blocker or major open) or FAIL; the commit and the environment tested; the run plan in one line.
+1. **Verdict**: PASS (no blocker or major open) or FAIL; the commit and the environment tested; the run plan in one line; how many screens and states have a verdict, and the path of the table.
 2. **Findings**, each: id (`QA-<round>-<n>`), journey and step, expected, actual, severity, the screenshot or frame paths, the screen and widget key or file if you can tell.
 3. **Rechecks** (round 2 on): each earlier finding verified fixed, not fixed, or partly, on the new commit.
 4. **Integration-test candidates**: scenarios that broke or are easy to break again, one line each.
-5. **Demo** (only when the verdict is PASS): the screenshot list per journey, all from the tested commit.
-6. **Not checked**: what you could not reach and why, including each list, menu, popover, or dialog not seen with several and long items.
+5. **Ideas**: at most 5 improvements that are not defects, best first, one line each with the screenshot. They never block the verdict.
+6. **Demo** (only when the verdict is PASS): the screenshot list per journey, all from the tested commit.
+7. **Not checked**: what you could not reach and why, including each list, menu, popover, or dialog not seen with several and long items.
 
 A recheck round verifies the fixed findings and their neighbors. Once no blocker or major is open, a closing round walks every journey from scratch on the final commit (a first round that did so and found none is already closing); its screenshots are the demo, so the demo and the merged code match. A commit after the closing round makes the demo stale.
