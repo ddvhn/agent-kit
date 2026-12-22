@@ -26,14 +26,14 @@ In the user's language, plain words, readable on a phone: short lines, no tables
 ✅ Export endpoint · developer (Haiku → Sonnet)
 ⏳ Export button, PR 14 · developer (Sonnet)
 ⏳ Empty and error states · developer (Sonnet)
-⬜ Translations · developer (Haiku) · ~10–15 min
-⬜ Final audit · reviewer (Opus) · ~20–30 min
-⬜ Manual QA · manual-qa (Opus) · ~20–30 min
+➡ Translations · developer (Haiku) · ~10–15 min
+➡ Final audit · reviewer (Opus) · ~20–30 min
+➡ Manual QA · manual-qa (Opus) · ~20–30 min
 
 **2. Import of foos** ✋ · ~2–3 h left
 🤖 1 · 🔄 0 · 🔴 0 · 🟡 0 · ⚖ –
 ⏳ Import screen design · ux-designer (Opus)
-⬜ Import of foos · developer (Opus) · ~1–1.5 h
+➡ Import of foos · developer (Opus) · ~1–1.5 h
 
 🤖 agents now · 🔄 review rounds · 🔴 blockers found → open · 🟡 other findings · ⚖ decided without you · ✋ waits for you
 ```
@@ -46,10 +46,10 @@ In the user's language, plain words, readable on a phone: short lines, no tables
   - 🔴 blocking findings: found in all rounds → still open. Blocking is what the loop's mode blocks on (P0 for a task; P0 and P1 for a feature audit). Just `0` when none were found;
   - 🟡 all other findings, in all rounds;
   - ⚖ decisions made without the user in this epic. The decisions themselves, with how to undo each, are in the project's decisions log (`CLAUDE.md` → Project facts → Decisions log), not in the status.
-- **Checklist**: every task of the epic, one short line each, in the order of the work: ✅ done, ⏳ running, ⬜ next. The audit and the QA gate are tasks too. No separate "next" block and no counters per task.
+- **Checklist**: every task of the epic, one short line each, in the order of the work: ✅ done, ⏳ running, ➡ next. The audit and the QA gate are tasks too. No separate "next" block and no counters per task.
   - Name: what it gives the user, not a branch or file name. The PR number only where the user can use it.
-  - Agent (model): the subagent's name without the plugin prefix (`developer`, `ux-designer`, `manual-qa`, `devops`), or `project` for the main session (the lead); `developer (Haiku → Sonnet)` when the model changed, `developer (Sonnet) → project (Opus)` when the agent did.
-  - ⬜ lines end with the estimate range.
+  - Agent (model), on **every** line, done, running, and next alike, both parts always. Model not reported → look it up before posting: the model set at the launch, else the one in the agent's definition, else the session's own model. The subagent's name without the plugin prefix (`developer`, `ux-designer`, `manual-qa`, `devops`), or `project` for the main session (the lead); `developer (Haiku → Sonnet)` when the model changed, `developer (Sonnet) → project (Opus)` when the agent did.
+  - ➡ lines end with the estimate range.
 - **Unknown counter** → a dash (`⚖ –`), never a guess and never a 0.
 - **Legend**: one line at the end of every status.
 
