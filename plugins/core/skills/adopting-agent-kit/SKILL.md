@@ -118,7 +118,7 @@ How we work — the working agreement, workflow, subagents, skills, and stack ru
 - **Glossary:** one term per concept for code, UI copy, docs, and messages (default `docs/glossary.md`) — `architecture-principles` → Ubiquitous language.
 - **Decisions log:** decisions taken without asking that outlive a PR (default `docs/decisions.md`), reviewed at the process retro — working agreement → When to ask first.
 - **Process metrics:** one row per merged feature (default `docs/process-metrics.md`), compared in the process retro — `shipping-feature-branch` → Process retro.
-- **Architecture lessons log:** one line per re-plan or design flag (default `docs/architecture-lessons.md`), read before every plan — `delivering-changes` → Design right the first time.
+- **Architecture lessons log:** one line per re-plan or design flag (default `docs/architecture-lessons.md`), read before every plan — `delivering-changes`, `planning.md` → Design right the first time.
 - **Developer model:** optional pin for `core:developer` (otherwise chosen per subtask) — `delivering-changes` → Choose the model
 - **Required PR sections:** extra sections every PR carries, or "none"; for Load, the load profile and performance targets it is measured against; for Compliance, the markets it is checked for (`shipping-feature-branch` → PR description)
 - **Flavors and defines:** … (names, define files, which config is production)
@@ -156,11 +156,12 @@ No CI is assumed, so the hooks are the gate: a setup script or make target sets 
 
 ## 6. Project readiness
 
-On first contact with any repository, new or existing, audit and create what is missing (each from its default path unless `CLAUDE.md` names another):
+On first contact with any repository, new or existing, `core:architect` (Architecture mode) or the lead audits what is there and creates what is missing (each from its default path unless `CLAUDE.md` names another):
 
 - `.claude/settings.json` enabling the kit plugins; `CLAUDE.md` with Project facts, the **code map**, Verification (test, lint, build commands that run), and local startup and manual QA instructions;
+- `docs/architecture.md`, when the system spans several repositories or its code map outgrows `CLAUDE.md`: modules and their boundaries, which repository owns each contract, where each kind of data lives, key data flows;
 - `docs/infrastructure.md`: environments, hosting, services, secrets locations, consoles, how to read each system's state; a deploy runbook or repository skill `core:devops` follows;
-- `docs/glossary.md`, `docs/decisions.md`, the known-issues list, `docs/process-metrics.md`, `docs/architecture-lessons.md` (an empty file with its header is fine);
+- `docs/glossary.md`, `docs/decisions.md`, the known-issues list, `docs/process-metrics.md`, `docs/architecture-lessons.md`, `docs/estimates.md` (an empty file with its header is fine);
 - for UI apps, a design-system page (components, tokens, status colors).
 
 **One folder layout in every project** (the defaults above live here):
@@ -169,16 +170,16 @@ On first contact with any repository, new or existing, audit and create what is 
 docs/
   features/        one spec per feature
   adr/             decisions with alternatives (recording-decisions)
-  infrastructure.md  glossary.md  decisions.md  known-issues.md
+  architecture.md  infrastructure.md  glossary.md  decisions.md  known-issues.md
   process-metrics.md  architecture-lessons.md  estimates.md
   design-system.md   (UI apps)
 scripts/           setup, test, deploy, mutation entry points
 .claude/           settings.json, rules/, skills/
 ```
 
-The readiness check moves misplaced files into this layout (with `git mv`) and updates every reference in the same PR; a project that must differ names its paths in `CLAUDE.md`.
+The readiness check moves misplaced files into this layout (with `git mv`) and updates every reference in the same PR; a project that must differ, or already keeps specs and decisions elsewhere, names its paths in `CLAUDE.md` and nothing moves.
 
-Report what was created and what still needs the user (credentials, console access) as Owner inputs. On every feature plan, check these for drift against the code (`delivering-changes` → Plan) and fix it in the same PR.
+Report what was created and what still needs the user (credentials, console access) as Owner inputs. On every feature plan, check these for drift against the code (`delivering-changes`, `planning.md` → Read first) and fix it in the same PR.
 
 ## 7. Verify
 

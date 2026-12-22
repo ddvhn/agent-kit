@@ -86,7 +86,7 @@ Behavior the request and spec do not define (a new state, a default, a timer, a 
 
 ## 4. Technical feasibility round
 
-When the "Data the design needs" list holds anything new, the lead sends it to a technical check (a built-in `Plan` agent with the backend and client code and rules) and returns its verdict per item: cheap, costly (what it costs: a migration, an index, a query per item, load on a hot path, client sync work) with a cheaper alternative, or not feasible. Revise the design with it: take the cheaper alternative when the user loses little, keep the costly one only with the reason. At most two rounds; what you and the check still disagree on goes to "Needs the user's OK" with both views and a recommendation.
+When the "Data the design needs" list holds anything new, the lead sends it to a technical check (`core:architect`, Feasibility mode) and returns its verdict per item: cheap, costly (what it costs: a migration, an index, a query per item, load on a hot path, client sync work) with a cheaper alternative, or not feasible. Revise the design with it: take the cheaper alternative when the user loses little, keep the costly one only with the reason. At most two rounds; what you and the check still disagree on goes to "Needs the user's OK" with both views and a recommendation.
 
 ## 5. Mockup
 
