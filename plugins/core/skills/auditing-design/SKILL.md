@@ -20,12 +20,14 @@ Run by `core:ux-designer` (or the lead when asked for a quick verdict). The resu
 
 ## 3. Evaluate
 
+**Every screen and state gets a written verdict**, not only the ones with findings: a table in the audit file with the screenshot, screen, state, what a first-time user does next and where on the screen they look for it, OK or the finding id. A screenshot without a row was not audited.
+
 Go through each lens and note what fails:
 
 1. **Task success**: can a first-time user finish each job without help? Where do they hesitate or go wrong?
 2. **Truth on screen**: every surface showing the same fact agrees, after every action and after a reload; status names the real step; nothing flickers, jumps, or shows a stale value first.
 3. **Action hierarchy and data-loss protection**: one primary action per screen, visually first; every destructive or bulk action (delete, revert all, replace, leave with unsaved edits) is guarded (irreversible → a confirm naming what is lost; reversible → a timed Undo snackbar, about 10 s, instead of a dialog); one accidental click never drops work (P0 if it does); disabled actions say why; no dead ends.
-4. **States**: empty, loading (a skeleton in the shape of the content, static chrome drawn at once; bones only for real content shapes, with no extra fills or accents and in one theme color; a wholly unknown component, such as a card, a tile, or a chart, is one bone, not a bone per part; neighboring parts that load together are grouped; checked in every shipped engine, WebKit included), partial, error, offline, saving, success; a failure never wipes the screen.
+4. **States**: empty (the next step shown where the user acts, on the empty map, list, or canvas itself, not only in a side panel or behind a "?"; missing is P1), field errors (aligned with the label and unit, not red before the user did anything wrong), loading (a skeleton in the shape of the content, static chrome drawn at once; bones only for real content shapes, with no extra fills or accents and in one theme color; a wholly unknown component, such as a card, a tile, or a chart, is one bone, not a bone per part; neighboring parts that load together are grouped; checked in every shipped engine, WebKit included), partial, error, offline, saving, success; a failure never wipes the screen.
 5. **Clarity check**: on every screen and in every state, a first-time user can answer four questions without help:
   - **What is happening?** Every status names the real action in progress or done (Saving, Translating, Publishing, Saved 2 min ago). There is no generic "Processing", no made-up estimate, and no silent wait.
   - **What went wrong?** Every error says what happened, in the user's words, without raw codes or exception text. It also says what was kept: unsaved edits, the last good data.
@@ -50,6 +52,7 @@ Benchmark against 2–3 strong products doing the same job (links): the bar is t
 | **P2** | Polish: spacing, alignment, wording that is correct but weak, motion | The «Later» list, batched |
 
 - Doubtful findings (is it a bug or intended?) get a check against the spec and the docs; still unclear → a `core:reviewer` second opinion before it ranks as P0 or P1.
+- **Ideas** that are not defects get their own block after the findings: at most 5, best first, one line each on what the user gains. The lead passes them to the user.
 - A fix that changes product behavior (a new state, rule, default, or flow) is marked "needs the user's OK" (`minimal-change` → No unrequested product behavior); everything else is a fix of the existing design.
 
 ## 5. Fix spec and clickable mockup
@@ -66,7 +69,7 @@ The mockup is one self-contained HTML file in the output folder: the fixed scree
 
 ## 6. Hand-off
 
-- The audit file (scope, findings ranked P0 → P2, fix specs, benchmark links) and the mockup path go to the lead.
+- The audit file (scope, the verdict table, findings ranked P0 → P2, ideas, fix specs, benchmark links) and the mockup path go to the lead.
 - The lead turns P0 and P1 into tasks for `core:developer` (one finding or one screen per task, the fix spec as the brief, tests first) and puts P2 on the «Later» list; "needs the user's OK" items go to the user first.
 - After the fixes, re-audit only the fixed findings and their neighbors on the new build (`core:ux-designer` review mode).
 
