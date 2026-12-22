@@ -23,8 +23,8 @@ In the user's language, plain words, readable on a phone: short lines, no tables
 
 **1. Export of foos** · ~1–2 h left
 🤖 2 · 🔄 3 · 🔴 3 → 1 · 🟡 4 · ⚖ 2
-✅ Export endpoint · developer (Haiku → Sonnet)
-⏳ Export button, PR 14 · developer (Sonnet)
+✅ Export endpoint · developer (Haiku → Sonnet) · 🔄 2 · 🔴 1 → 0
+⏳ Export button, PR 14 · developer (Sonnet) · 🔄 1 · 🔴 2 → 1
 ⏳ Empty and error states · developer (Sonnet)
 ➡ Translations · developer (Haiku) · ~10–15 min
 ➡ Final audit · reviewer (Opus) · ~20–30 min
@@ -46,9 +46,10 @@ In the user's language, plain words, readable on a phone: short lines, no tables
   - 🔴 blocking findings: found in all rounds → still open. Blocking is what the loop's mode blocks on (P0 for a task; P0 and P1 for a feature audit). Just `0` when none were found;
   - 🟡 all other findings, in all rounds;
   - ⚖ decisions made without the user in this epic. The decisions themselves, with how to undo each, are in the project's decisions log (`CLAUDE.md` → Project facts → Decisions log), not in the status.
-- **Checklist**: every task of the epic, one short line each, in the order of the work: ✅ done, ⏳ running, ➡ next. The audit and the QA gate are tasks too. No separate "next" block and no counters per task.
+- **Checklist**: every task of the epic, one short line each, in the order of the work: ✅ done, ⏳ running, ➡ next. The audit and the QA gate are tasks too. No separate "next" block.
   - Name: what it gives the user, not a branch or file name. The PR number only where the user can use it.
   - Agent (model), on **every** line, done, running, and next alike, both parts always. Model not reported → look it up before posting: the model set at the launch, else the one in the agent's definition, else the session's own model. The subagent's name without the plugin prefix (`developer`, `ux-designer`, `manual-qa`, `devops`), or `project` for the main session (the lead); `developer (Haiku → Sonnet)` when the model changed, `developer (Sonnet) → project (Opus)` when the agent did.
+  - The task's own 🔄 review rounds and 🔴 blockers (found → open), after the agent; a counter that is 0 is left out (`🔴 2 → 0` stays: blockers were found). An unknown one is a dash. The task counters and the audit's add up to the epic's line. 🟡 and ⚖ are only on the epic's line.
   - ➡ lines end with the estimate range.
 - **Unknown counter** → a dash (`⚖ –`), never a guess and never a 0.
 - **Legend**: one line at the end of every status.
@@ -57,7 +58,7 @@ In the user's language, plain words, readable on a phone: short lines, no tables
 
 Never from memory or a guess. The poster reads the epics' status files; it does not ask the leads and wait.
 
-**Each lead keeps one status file per epic**: the title line, the counter line, and the checklist, ready to paste, plus the time of the last update. Its place: `CLAUDE.md` → Project facts → Status files; default `status/<epic>.md` in the folder the project's sessions share. A single session that also posts the status keeps the same lines in its scratch folder.
+**Each lead keeps one status file per epic**: the title line, the counter line, and the checklist with each task's own counters, ready to paste, plus the time of the last update. Its place: `CLAUDE.md` → Project facts → Status files; default `status/<epic>.md` in the folder the project's sessions share. A single session that also posts the status keeps the same lines in its scratch folder.
 
 - **Write before launching**: update the file first (the new 🤖 count, the tasks as ⏳), then start the agents. A lead that waits on agents cannot answer, so the file must already be right.
 - Update it at once when an agent ends, a review round finishes, a finding is closed, a decision is made, the plan changes, or the epic starts or stops waiting on the user; not only when asked.
