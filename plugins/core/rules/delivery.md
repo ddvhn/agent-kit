@@ -28,7 +28,7 @@ Default: `develop` is the integration branch everything is cut from and lands in
 - One task = one PR: about 200–400 changed lines, not counting generated code, translations, fixtures, and golden files. It delivers one user-visible behavior end to end (contract to screen, or the backend equivalent; a contract task is the exception).
 - A larger task is split before coding (one layer, use case, or screen state per PR); a PR over the size states why.
 - Unfinished behavior stays behind a feature flag (or a draft contract operation); `develop` and the feature branch always build and pass.
-- The project's orchestrator sets how many PRs run at once and keeps it in project memory; each is independent of the others; a dependent one waits until the PR it depends on is merged (`shipping-feature-branch` → Per task, step 9).
+- Finish and merge open work before starting new. The project's orchestrator sets how many PRs run at once (project memory), each in its own area; a dependent one waits for its base PR to merge (`shipping-feature-branch` → Per task, step 9).
 
 ## Tests first
 
@@ -41,7 +41,7 @@ Default: `develop` is the integration branch everything is cut from and lands in
 - **When tests run** (`shipping-feature-branch` → When tests run): the author runs the touched parts' tests and diff mutation once, before review; the reviewer only what proves a finding (critical zones: all); a fix, its own tests. The full suite runs once, always before `develop`: at a feature's end, or on a batch of ready standalone PRs.
 - Never skip hooks (`--no-verify`) to get a commit or push through.
 - No test calls a paid or metered provider: suites use doubles; real providers only in the manual live smoke (`shipping-feature-branch` → Release).
-- A flaky test is a defect: fixed or deleted within the project's deadline (default 2 working days), never skipped.
+- A flaky test is a defect: its cause is fixed at once; never skipped or rerun until green.
 - Silencing a check (ignore comment, skipped test, loosened lint, unreviewed golden) needs a reason comment on the spot and a PR mention; never to get green.
 
 ## Review loop
@@ -52,7 +52,7 @@ A PR (without one: the finished branch, record in the reply) is reviewed by a fr
 - **Task and standalone PRs**: *cosmetic* (looks only) → tests, no review. *Normal* → one round: P0 fixed with a test, then merged without a second round; P1 and P2 go to known issues. *Critical zone* (`CLAUDE.md` → Project facts → Critical zones; default money, paid spend, auth, access, security, data loss) → rounds until one finds nothing new, all fixed in the PR.
 - **Feature audits**: its tasks' open known-issues rows are fixed first, in parallel by area; then round 1 full, later rounds only the fixes, no cap: P0/P1 fixed, P2 if cheap (else known issues); until a round has no new P0/P1 and verifies every thread. No drop after round 3 → design problem: rework.
 - Each finding is one labeled thread at `file:line` (in the reply without a PR). The author replies with the fixing commit or an answer; where rounds repeat, only threads the next reviewer verified are resolved. A finding that returns after its fix is fixed next by a stronger model or the lead, with a test that pins it.
-- **Known issues**: one list per repository (`CLAUDE.md` → Project facts → Tech-debt list), each row with id, date, commit, `file:line`, severity, and the problem. A weekly triage takes the oldest rows: still real → a task with a test; the code moved on → closed "obsolete since <sha>" (`running-review-loop` → Known issues).
+- **Known issues**: one list per repository (`CLAUDE.md` → Project facts → Tech-debt list), each row with id, date, commit, `file:line`, severity, and the problem. A weekly triage takes the oldest rows: still real → fixed in a batch per area, with tests; the code moved on → closed "obsolete since <sha>" (`running-review-loop` → Known issues).
 
 ## Pull requests
 

@@ -24,7 +24,7 @@ State the size and the estimate in the first line of the plan; the user may chan
 
 ## 1. Plan (M, L)
 
-- Before planning, check that no other session, open PR, or branch in flight changes the same scope (files, module, contract operation, migration); if one does, wait for it to land or ask, never build on top of unmerged work.
+- Before planning, check that no other session, open PR, or branch in flight changes the same scope (files, module, contract operation, migration); if one does, help it land first (review, fix, merge) or wait, never build on top of unmerged work.
 - Check **project readiness** (`adopting-agent-kit` → Project readiness): a missing or stale piece the plan relies on is fixed in the same PR.
 - Read the repository's **code map** first (`CLAUDE.md` → Code map: modules, where things live, key data flows); a change that moves structure updates it in the same PR.
 - Use plan mode. Read the code you will change yourself — you review against it later. Broad "where is X" searches go to `Explore`; for L, a `Plan` agent may map the area first. Both start without `CLAUDE.md` (`Plan` gets the kit and repository rules), so the brief carries the project facts they need.
