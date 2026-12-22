@@ -142,6 +142,6 @@ Policy: `testing-backends` → Schema-driven API fuzzing. In Go, against `make d
 
 - One failing test: `-run '^TestX$/^case$' -count=1 -v`; logs: set the project's test-log variable to mirror `slog` to stderr.
 - Integration failure about permissions or empty results: the transaction lacks the tenant scope, or the test used the admin pool for something the runtime role must do.
-- Flaky: rerun with `-count=20 -race`; look for shared state between parallel tests, wall-clock time, map iteration order, or a missing `t.Cleanup`. Fix within 2 working days or delete; never skip.
+- Flaky: rerun with `-count=20 -race`; look for shared state between parallel tests, wall-clock time, map iteration order, or a missing `t.Cleanup`. Fix the cause at once; never skip or rerun until green.
 - Contract failure in `checkContract`: either the response or the contract is wrong; fix the one that disagrees with the design, never loosen the validator.
 - `personal data in logs`: find the log call that prints the value and log the id instead.

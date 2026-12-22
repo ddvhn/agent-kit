@@ -36,4 +36,4 @@ Applies core `architecture-principles` → Test-Driven Development. Patterns, th
 
 ## Flaky tests
 
-- A test failing without a code change is fixed or deleted within 2 working days; never skipped to get green.
+- A test failing without a code change is a defect: its cause is fixed at once; never skipped or rerun until green (core `delivery` rule → Checks).

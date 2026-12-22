@@ -49,7 +49,7 @@ A short manual suite proving the real providers are configured and wired togethe
 - **Closed exclusion list** in one `coverage-exclusions.txt`, changed only with a reason in the PR: generated code (`*.g.dart`, generated API client and models, localization, routes), `lib/main*.dart` wiring, and thin SDK adapters whose fakes are tested instead (their mapping and error handling stay covered). No `// coverage:ignore` elsewhere.
 - Each test file walks the edge checklist that applies: empty / one / many; zero, negative, maximum, maximum + 1; null, missing, unknown enum values; Unicode and very long text in every locale; time boundaries (−1 s / exactly / +1 s, midnight, DST days, another time zone); network lost mid-upload; repeated taps and retries.
 - Table-driven tests over the cross product of inputs that matter; property-based tests for invariants (ordering is total and stable, the queue sends each item once and in order; time shown or grouped in a named zone stays right across DST days and a device zone change: the owning entity's day boundaries and wall times come from its IANA zone, never the device's). A property test without a package is a loop over `Random(seed)` that prints the seed; a failing seed becomes an example test.
-- A test that fails without a code change is a defect, fixed or deleted within days; never skip or quarantine a test to get green.
+- A test that fails without a code change is a defect whose cause is fixed at once; never skip, quarantine, or rerun a test to get green.
 
 ## Offline-first cases
 
