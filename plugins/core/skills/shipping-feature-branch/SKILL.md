@@ -45,7 +45,7 @@ Each test run has one owner and one moment; nobody repeats a green run on unchan
 | When | Who | Runs |
 | --- | --- | --- |
 | Before review, once | the author (lead) | static checks, the tests of the touched parts (unit, integration, and E2E files the diff reaches), diff-level mutation; commands, commit, and results go into the PR |
-| Review | the reviewer | nothing that is already green in the PR; only what proves a finding. In a critical zone it reruns all the touched parts' tests itself |
+| Review | the reviewer | nothing that is already green in the PR; only what proves a finding. In a critical zone it reruns the touched parts' tests itself (in a light round, those of the fixes) |
 | After a fix | the author | static checks and the tests of what was fixed; diff mutation when logic changed |
 | Before the merge into `develop`, once | the lead | the full suite: every suite in `CLAUDE.md` → Verification and the coverage gate |
 
