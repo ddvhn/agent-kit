@@ -22,25 +22,25 @@ In the user's language, plain words, readable on a phone: short lines, no tables
 
 **From you:** nothing.
 
-**1. Export of foos** · ~1–2 h left
+**1. Export of foos** · ⏱ ~2 h · ~1–2 h left
 🤖 2 · 💡 3 · 🔄 3 · 🔴 1 (3) · 🟡 4 · ⚖ 2
-✅ Export endpoint · developer (Haiku → Sonnet) · 💡 2 · 🔄 2 · 🔴 0 (1)
-⏳ Export button, PR 14 · developer (Sonnet) · 🔄 1 · 🔴 1 (2)
-⏳ Empty state, error state, retry button · developer (Sonnet)
+✅ Export endpoint · developer (Haiku → Sonnet) · ⏱ 1.5 h · 💡 2 · 🔄 2 · 🔴 0 (1)
+⏳ Export button, PR 14 · developer (Sonnet) · ⏱ 40 min · ~20–40 min left · 🔄 1 · 🔴 1 (2)
+⏳ Empty state, error state, retry button · developer (Sonnet) · ⏱ 15 min · ~30–50 min left
 ➡ Translations · developer (Haiku) · ~10–15 min
 ➡ Final audit · reviewer (Opus) · ~20–30 min
 ➡ Manual QA · manual-qa (Opus) · ~20–30 min
 
-**2. Import of foos** ✋ · ~2–3 h left
+**2. Import of foos** ✋ · ⏱ ~1 h · ~2–3 h left
 🤖 1 · 💡 1 · 🔄 1 · 🔴 2 · 🟡 0 · ⚖ –
-⏳ Import endpoint · developer (Opus) · 🔄 1 · 🔴 2
+⏳ Import endpoint · developer (Opus) · ⏱ 1 h · ~1–1.5 h left · 🔄 1 · 🔴 2
 ➡ Import screen · developer (Sonnet) · ~1–1.5 h
 
-🤖 agents now · 💡 PRs · 🔄 review rounds · 🔴 blockers: open now (found in all), one number = all open · 🟡 other findings · ⚖ decided without you · ✋ waits for you
+🤖 agents now · ⏱ time spent · 💡 PRs · 🔄 review rounds · 🔴 blockers: open now (found in all), one number = all open · 🟡 other findings · ⚖ decided without you · ✋ waits for you
 ```
 
 - **Header**: the title; under it 🤖 and the sum over all epics, only the icon and the number; after an empty line **From you**, always there: "nothing", or one concrete question that can be answered from the message alone.
-- **Epic title**: its name (a feature, or a standalone change), ✋ when it waits on the user, and the remaining range by the wall clock (`delivering-changes` → Estimate). Never assume the current review round is the last. No time spent.
+- **Epic title**: its name (a feature, or a standalone change), ✋ when it waits on the user, ⏱ how long it has been worked on, and the remaining range, both by the wall clock (`delivering-changes` → Estimate). Time worked counts parallel tasks once and leaves out the idle time when nothing ran on the epic. Never assume the current review round is the last.
 - **Counter line**: one per epic, all six counters, always in this order:
   - 🤖 agents working in this epic now: every running subagent, plus the main session (`project`) while it does a task itself, not while it only waits for subagents. It equals the number of ⏳ lines, unless several agents share one task; otherwise one of the two is wrong, fix it before posting;
   - 💡 its PRs, open and merged, in all its repositories; one closed without merging is not counted; 0 until the first is open. It stands before the rounds because they add up over all PRs: 34 rounds over 15 PRs is about two each;
@@ -51,20 +51,20 @@ In the user's language, plain words, readable on a phone: short lines, no tables
 - **Checklist**: every task of the epic, in the order of the work, one short line per task; tasks one agent does together share one line, names separated by commas, with their counters added up: ✅ done, ⏳ running, ➡ next. The audit and the QA gate are tasks too. No separate "next" block.
   - Name: what it gives the user, not a branch or file name. The PR number only where the user can use it.
   - Agent (model), on **every** line, done, running, and next alike, both parts always. Model not reported → look it up before posting: the model set at the launch, else the one in the agent's definition, else the session's own model. The subagent's name without the plugin prefix (`developer`, `ux-designer`, `manual-qa`, `devops`), or `project` for the main session (the lead); `developer (Haiku → Sonnet)` when the model changed, `developer (Sonnet) → project (Opus)` when the agent did.
-  - The task's own 💡 PRs, 🔄 review rounds, and 🔴 blockers, written as on the epic's line, after the agent; 💡 only when the line has more than one PR (without it: one PR, or none yet); a counter that is 0 is left out (`🔴 0 (2)` stays: blockers were found). An unknown one is a dash. The task counters and the audit's add up to the epic's line. 🟡 and ⚖ are only on the epic's line.
-  - ➡ lines end with the estimate range.
-- **Unknown counter** → a dash (`⚖ –`), never a guess and never a 0.
+  - Time, right after the agent (model): ✅ `⏱` how long the task took; ⏳ `⏱` how long it has been running, then the range left (`⏱ 2 h · ~20–60 min left`); ➡ only the estimate range. A task's time runs from its start to its end, its review rounds included, without pauses when nobody worked on it; tasks sharing a line count from the first start to the last end. Running longer than its estimate → give a new range, never "0 left". Round to 5 minutes under an hour, to half an hour above.
+  - The task's own 💡 PRs, 🔄 review rounds, and 🔴 blockers, written as on the epic's line, after the time; 💡 only when the line has more than one PR (without it: one PR, or none yet); a counter that is 0 is left out (`🔴 0 (2)` stays: blockers were found). An unknown one is a dash. The task counters and the audit's add up to the epic's line. 🟡 and ⚖ are only on the epic's line.
+- **Unknown counter or time** → a dash (`⚖ –`, `⏱ –`), never a guess and never a 0.
 - **Legend**: one line at the end of every status.
 
 ## Where the numbers come from
 
 Never from memory or a guess. The poster reads the epics' status files; it does not ask the leads and wait.
 
-**Each lead keeps one status file per epic**: the title line, the counter line, and the checklist with each task's own counters, ready to paste, plus the time of the last update. Its place: `CLAUDE.md` → Project facts → Status files; default `status/<epic>.md` in the folder the project's sessions share. A single session that also posts the status keeps the same lines in its scratch folder.
+**Each lead keeps one status file per epic**: the title line, the counter line, and the checklist with each task's own counters, ready to paste, plus the time of the last update. Each task also has its **start and end time in UTC** (and its pauses), written at the moment it starts, pauses, and ends, never afterwards from memory; the poster computes every ⏱ from them at the time of posting. Its place: `CLAUDE.md` → Project facts → Status files; default `status/<epic>.md` in the folder the project's sessions share. A single session that also posts the status keeps the same lines in its scratch folder.
 
 - **Write before launching**: update the file first (the new 🤖 count, the tasks as ⏳), then start the agents. A lead that waits on agents cannot answer, so the file must already be right.
 - Update it at once when an agent ends, a review round finishes, a finding is closed, a decision is made, the plan changes, or the epic starts or stops waiting on the user; not only when asked.
 - **Never block on agents**: start them in the background and end the step, so a message or the hour can get through. When the environment has only blocking agents, the file written before the launch is the answer.
 - A file older than an hour while its epic runs → check what is really running before posting; if that is not possible, dash the counters and say when they were last known.
 
-Sources for the file: agents from what the lead started and has not seen end, plus the lead itself when it does a task; PRs from the repositories' PR lists; rounds and findings from the «Review» sections of the PRs (`running-review-loop` → Threads and the round summary), a returned finding counted once; order, agents, models, and estimates from the plan's task graph (`shipping-feature-branch` → Plan the feature) or the plan's subtasks; decisions from the decisions log.
+Sources for the file: times from the clock when a task starts and ends (a start missed then: the agent's launch or the branch's first commit, else a dash); agents from what the lead started and has not seen end, plus the lead itself when it does a task; PRs from the repositories' PR lists; rounds and findings from the «Review» sections of the PRs (`running-review-loop` → Threads and the round summary), a returned finding counted once; order, agents, models, and estimates from the plan's task graph (`shipping-feature-branch` → Plan the feature) or the plan's subtasks; decisions from the decisions log.
