@@ -27,7 +27,7 @@ Kit text never names a project, its repositories, paths, or identifiers. When a 
 
 ### `CLAUDE.md` sections the kit reads
 
-- **Project facts** — platform and apps, integration and release branches (default `develop` for integration, `main` for releases), critical zones (up to 10 review rounds instead of 5), Merge policy (default: push, PRs, and merges only when the user asks; or what the agent merges itself and which critical changes wait), tech-debt list, required PR sections (for example Load, Compliance), hourly status (on by default; `off` or another interval), test suites, E2E device, launch configs and Marionette URIs, test account and backend for live QA, UI skill, review zones, neighbors to copy.
+- **Project facts** — platform and apps, integration and release branches (default `develop` for integration, `main` for releases), critical zones (up to 10 review rounds instead of 5), Merge policy (default: push, PRs, and merges only when the user asks; or what the agent merges itself and which critical changes wait), tech-debt list, required PR sections (for example Load, Compliance), hourly status (on by default; `off`, another interval, or `also while waiting`), test suites, E2E device, launch configs and Marionette URIs, test account and backend for live QA, UI skill, review zones, neighbors to copy.
 - **Verification** — static checks, unit / integration / E2E commands, the coverage gate, git hooks (no CI is assumed).
 - **Project nuances** — exceptions to the stack rules and project-only "ask first" items.
 - **Specs** — where product and feature docs live.
