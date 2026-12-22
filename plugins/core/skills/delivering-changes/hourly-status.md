@@ -23,8 +23,8 @@ In the user's language, plain words, readable on a phone: short lines, no tables
 **From you:** nothing.
 
 **1. Export of foos** · ~1–2 h left
-🤖 2 · 🌿 3 · 🔄 3 · 🔴 1 (3) · 🟡 4 · ⚖ 2
-✅ Export endpoint · developer (Haiku → Sonnet) · 🌿 2 · 🔄 2 · 🔴 0 (1)
+🤖 2 · 💡 3 · 🔄 3 · 🔴 1 (3) · 🟡 4 · ⚖ 2
+✅ Export endpoint · developer (Haiku → Sonnet) · 💡 2 · 🔄 2 · 🔴 0 (1)
 ⏳ Export button, PR 14 · developer (Sonnet) · 🔄 1 · 🔴 1 (2)
 ⏳ Empty state, error state, retry button · developer (Sonnet)
 ➡ Translations · developer (Haiku) · ~10–15 min
@@ -32,18 +32,18 @@ In the user's language, plain words, readable on a phone: short lines, no tables
 ➡ Manual QA · manual-qa (Opus) · ~20–30 min
 
 **2. Import of foos** ✋ · ~2–3 h left
-🤖 1 · 🌿 1 · 🔄 1 · 🔴 2 · 🟡 0 · ⚖ –
+🤖 1 · 💡 1 · 🔄 1 · 🔴 2 · 🟡 0 · ⚖ –
 ⏳ Import endpoint · developer (Opus) · 🔄 1 · 🔴 2
 ➡ Import screen · developer (Sonnet) · ~1–1.5 h
 
-🤖 agents now · 🌿 PRs · 🔄 review rounds · 🔴 blockers: open now (found in all), one number = all open · 🟡 other findings · ⚖ decided without you · ✋ waits for you
+🤖 agents now · 💡 PRs · 🔄 review rounds · 🔴 blockers: open now (found in all), one number = all open · 🟡 other findings · ⚖ decided without you · ✋ waits for you
 ```
 
 - **Header**: the title; under it 🤖 and the sum over all epics, only the icon and the number; after an empty line **From you**, always there: "nothing", or one concrete question that can be answered from the message alone.
 - **Epic title**: its name (a feature, or a standalone change), ✋ when it waits on the user, and the remaining range by the wall clock (`delivering-changes` → Estimate). Never assume the current review round is the last. No time spent.
 - **Counter line**: one per epic, all six counters, always in this order:
   - 🤖 agents working in this epic now: every running subagent, plus the main session (`project`) while it does a task itself, not while it only waits for subagents. It equals the number of ⏳ lines, unless several agents share one task; otherwise one of the two is wrong, fix it before posting;
-  - 🌿 its PRs, open and merged, in all its repositories; one closed without merging is not counted; 0 until the first is open. It stands before the rounds because they add up over all PRs: 34 rounds over 15 PRs is about two each;
+  - 💡 its PRs, open and merged, in all its repositories; one closed without merging is not counted; 0 until the first is open. It stands before the rounds because they add up over all PRs: 34 rounds over 15 PRs is about two each;
   - 🔄 review rounds finished over all its PRs and the audit; 0 until a review has run;
   - 🔴 blocking findings: open now, then found in all rounds in brackets (`🔴 1 (3)`). The two are equal → one number (`🔴 7`, not `🔴 7 (7)`); all fixed keeps both (`🔴 0 (7)`). The same on task lines. Blocking is what the loop's mode blocks on (P0 for a task; P0 and P1 for a feature audit). Just `0` when none were found;
   - 🟡 all other findings, in all rounds;
@@ -51,7 +51,7 @@ In the user's language, plain words, readable on a phone: short lines, no tables
 - **Checklist**: every task of the epic, in the order of the work, one short line per task; tasks one agent does together share one line, names separated by commas, with their counters added up: ✅ done, ⏳ running, ➡ next. The audit and the QA gate are tasks too. No separate "next" block.
   - Name: what it gives the user, not a branch or file name. The PR number only where the user can use it.
   - Agent (model), on **every** line, done, running, and next alike, both parts always. Model not reported → look it up before posting: the model set at the launch, else the one in the agent's definition, else the session's own model. The subagent's name without the plugin prefix (`developer`, `ux-designer`, `manual-qa`, `devops`), or `project` for the main session (the lead); `developer (Haiku → Sonnet)` when the model changed, `developer (Sonnet) → project (Opus)` when the agent did.
-  - The task's own 🌿 PRs, 🔄 review rounds, and 🔴 blockers, written as on the epic's line, after the agent; 🌿 only when the line has more than one PR (without it: one PR, or none yet); a counter that is 0 is left out (`🔴 0 (2)` stays: blockers were found). An unknown one is a dash. The task counters and the audit's add up to the epic's line. 🟡 and ⚖ are only on the epic's line.
+  - The task's own 💡 PRs, 🔄 review rounds, and 🔴 blockers, written as on the epic's line, after the agent; 💡 only when the line has more than one PR (without it: one PR, or none yet); a counter that is 0 is left out (`🔴 0 (2)` stays: blockers were found). An unknown one is a dash. The task counters and the audit's add up to the epic's line. 🟡 and ⚖ are only on the epic's line.
   - ➡ lines end with the estimate range.
 - **Unknown counter** → a dash (`⚖ –`), never a guess and never a 0.
 - **Legend**: one line at the end of every status.
