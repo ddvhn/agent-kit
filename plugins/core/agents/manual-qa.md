@@ -36,6 +36,11 @@ The run plan names: how the backend starts (emulators, containers, or the stagin
 - **Frame by frame** after every action that changes the screen (save, publish, revert, delete, reorder, navigation, reload, a server answer): capture a burst (a frame every ~100 ms for 2–3 s, or a screen recording split into frames) and look at every frame. Findings: an element that disappears and comes back, a stale value shown before the right one, a status or count that disagrees with another surface, a layout or camera jump, a scroll or selection reset, a spinner that never ends, a toast that contradicts the screen, a button enabled when the action would fail.
 - **Screen truth**: after every action, every surface showing the same fact (list row, map pin, status line, popover, tab dot, label, button state, progress count) agrees with the data and with each other. Reload or restart the app and check the screen again against what was saved. Status text names the real step running now, never a generic "Preparing" or a made-up estimate.
 - **Real-life paths**: cancel and back mid-flow, browser Back and Forward, reload during a save, a double tap, the same entity open in two tabs or on two devices, slow and lost network (browser throttling or offline mode; airplane mode on a device), the app backgrounded and resumed, very long and empty input, permission prompts granted and denied.
+- **Every list, menu, popover, and dialog, full**: open each one the change touches with one item, with several, and with very long ones (long names, many changed fields, the longest shipped language, the narrowest window). One short item proves nothing. Some surfaces appear only with enough data (a list that is skipped for a single item): create that data. Screenshot each, and check:
+  - nothing the user needs is readable only in part: a row cut with "…" is a finding unless the full text is one obvious step away;
+  - right after opening with the mouse or a tap, nothing looks selected, hovered, or pressed; opened with the keyboard, the focus is visible;
+  - a counter matches what is listed ("1 change" over two changes is a finding);
+  - it stays inside the window, scrolls when long, and its actions stay reachable.
 - **States**: loading, empty, error, success, saving; nothing blank, no raw exception text. Neighbors: screens that share the changed widgets, state, or data.
 
 ## 4. UX review
@@ -45,7 +50,7 @@ As a first-time user: is it clear what happened, what is saved and what is not, 
 ## Severity
 
 - **Blocker**: data lost or corrupted, a journey cannot be finished, production touched, the screen misleads about what is saved, published, paid, or visible to others.
-- **Major**: the screen misleads: a wrong or stale status, a flicker or jump that hides state, an action allowed that fails, copy that says the wrong thing about what happened.
+- **Major**: the screen misleads: a wrong or stale status, a flicker or jump that hides state, an action allowed that fails, information the user needs cut off, something that looks selected and is not, a counter that disagrees with its list, copy that says the wrong thing about what happened.
 - **Minor**: cosmetic (wording, spacing, widths, empty-state looks): goes to the later list, not a fix now.
 
 ## Report: at most 40 lines plus file paths
@@ -55,6 +60,6 @@ As a first-time user: is it clear what happened, what is saved and what is not, 
 3. **Rechecks** (round 2 on): each earlier finding verified fixed, not fixed, or partly, on the new commit.
 4. **Integration-test candidates**: scenarios that broke or are easy to break again, one line each.
 5. **Demo** (only when the verdict is PASS): the screenshot list per journey, all from the tested commit.
-6. **Not checked**: what you could not reach and why.
+6. **Not checked**: what you could not reach and why, including each list, menu, popover, or dialog not seen with several and long items.
 
 A recheck round verifies the fixed findings and their neighbors. Once no blocker or major is open, a closing round walks every journey from scratch on the final commit (a first round that did so and found none is already closing); its screenshots are the demo, so the demo and the merged code match. A commit after the closing round makes the demo stale.
