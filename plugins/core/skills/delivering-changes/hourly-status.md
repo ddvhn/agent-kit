@@ -73,7 +73,7 @@ Never from memory or a guess. The poster reads the epics' status files; it does 
 
 - **Write before launching**: update the file first (the new 🤖 count, the tasks as ⏳), then start the agents. A lead that waits on agents cannot answer, so the file must already be right.
 - Update it at once when an agent ends, a review round finishes, a finding is closed, a decision is made, the plan changes, or the epic starts or stops waiting on the user; not only when asked.
-- **Never block on agents**: start them in the background and end the step, so a message or the hour can get through. When the environment has only blocking agents, the file written before the launch is the answer; then also finish what is ready (a green PR waits for its merge) before the launch, and give each agent one step of the work, not a chain of them, so that messages are read in between.
+- **Never block on agents**: start them in the background and end the step, so a message or the hour can get through. When the environment has only blocking agents, the file written before the launch is the answer; then also finish what is ready before the launch (a green PR is merged per the Merge policy), and give each agent one step of the work, not a chain, so that messages are read in between.
 - **Delays**: below the checklist, one line whenever the epic stood still for more than 30 minutes or did something twice: from–to in UTC, what it waited for or why it was redone. The process retro reads these lines; the poster does not copy them into the status.
 - A file older than an hour while its epic runs → check what is really running before posting; if that is not possible, dash the counters and say when they were last known.
 
