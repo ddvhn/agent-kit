@@ -70,7 +70,7 @@ The mockup is one self-contained HTML file in the output folder: the fixed scree
 ## 6. Hand-off
 
 - The audit file (scope, the verdict table, findings ranked P0 → P2, ideas, fix specs, benchmark links) and the mockup path go to the lead.
-- The lead turns P0 and P1 into tasks for `core:developer` (one finding or one screen per task, the fix spec as the brief, tests first) and puts P2 on the «Later» list; "needs the user's OK" items go to the user first.
+- The lead turns P0 and P1 into tasks for `core:developer` (all findings of one screen or area in one task, the fix specs as the brief, tests first) and puts P2 on the «Later» list; "needs the user's OK" items go to the user first.
 - After the fixes, re-audit only the fixed findings and their neighbors on the new build (`core:ux-designer` review mode).
 
 ## Gotchas
