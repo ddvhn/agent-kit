@@ -37,6 +37,29 @@ printf '{"type":"assistant","timestamp":"%s","sessionId":"s","requestId":"r2","m
 tout=$(bash "$kit/plugins/core/scripts/token-usage-report.sh" 7 "$tu")
 { echo "$tout" | grep -qE '^  m-big +1\.0k' && echo "$tout" | grep -qE '^  subagent +7 '; } \
   && ok "token-usage-report sums by model, dedupes streamed lines, splits subagents" || { bad "token-usage-report"; echo "$tout"; }
+# pr-flow-report against a fake gh: one merged PR in the period (100 handwritten
+# lines, 50 of tests, generated and merge commits set apart), one too old, one never merged.
+pf=$(mktemp -d)
+cat > "$pf/gh" <<'GH'
+#!/usr/bin/env python3
+import datetime, json, sys
+def ago(h): return (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M:%SZ")
+def commit(h, parents=1): return {"commit": {"committer": {"date": ago(h)}}, "parents": [{}] * parents}
+def changed(name, n): return {"filename": name, "changes": n}
+path = sys.argv[-1]
+if "/commits" in path: out = [commit(10), commit(4), commit(3, 2)]
+elif "/files" in path: out = [changed("lib/foo.dart", 100), changed("lib/foo.g.dart", 900), changed("test/foo_test.dart", 50)]
+elif "state=open" in path: out = [{}]
+else: out = [{"number": n, "title": t, "created_at": ago(c), "updated_at": ago(1), "merged_at": m} for n, t, c, m in
+             ((7, "Add foo", 8, ago(2)), (6, "Old", 900, ago(800)), (5, "Dropped", 5, None))]
+print(json.dumps(out))
+GH
+chmod +x "$pf/gh"
+pout=$(PATH="$pf:$PATH" bash "$kit/plugins/core/scripts/pr-flow-report.sh" acme/foo 7 2>&1)
+{ echo "$pout" | grep -qF '1 merged, 1 open' && echo "$pout" | grep -qF '#7 2.0 + 4.0 + 2.0 = 8.0 h, 100 + 50: Add foo'; } \
+  && ok "pr-flow-report splits hours, leaves out generated files, tests, and branch syncs" || { bad "pr-flow-report"; echo "$pout"; }
+bash "$kit/plugins/core/scripts/pr-flow-report.sh" foo >/dev/null 2>&1; [ $? -eq 2 ] && ok "pr-flow-report refuses a bad repository name" || bad "pr-flow-report accepted a bad repository name"
+rm -rf "$pf"
 rm -rf "$tu"
 
 echo "Skills, agents, rules"
@@ -139,6 +162,7 @@ tools core/agents/reviewer tools | grep -qxE 'Edit|Write' && bad "reviewer can e
 tools core/agents/architect tools | grep -qxE 'Agent|Task' && bad "architect can start agents" || ok "architect cannot start agents"
 tools core/agents/ux-designer tools | grep -qxE 'Edit' && bad "ux-designer can edit" || ok "ux-designer has no Edit"
 tools core/agents/cost-analyst tools | grep -qxE 'Edit' && bad "cost-analyst can edit" || ok "cost-analyst has no Edit"
+tools core/agents/process-analyst tools | grep -qxE 'Edit|Agent|Task' && bad "process-analyst can edit or start agents" || ok "process-analyst has no Edit, starts no agents"
 [ "$(tools core/agents/manual-qa disallowedTools | grep -cxE 'Edit|Write')" = 2 ] && ok "manual-qa cannot edit" || bad "manual-qa must disallow Edit and Write"
 
 echo "References"
