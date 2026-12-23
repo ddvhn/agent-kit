@@ -37,6 +37,47 @@ printf '{"type":"assistant","timestamp":"%s","sessionId":"s","requestId":"r2","m
 tout=$(bash "$kit/plugins/core/scripts/token-usage-report.sh" 7 "$tu")
 { echo "$tout" | grep -qE '^  m-big +1\.0k' && echo "$tout" | grep -qE '^  subagent +7 '; } \
   && ok "token-usage-report sums by model, dedupes streamed lines, splits subagents" || { bad "token-usage-report"; echo "$tout"; }
+# pr-flow-report against a fake gh: #7 was rebased (author dates count for the start) and
+# has generated, test, and merge-commit noise; #8 is stacked on #7; #9 is a feature branch
+# whose task (#7) has its own PR; #6 is too old, #5 never merged.
+pf=$(mktemp -d)
+cat > "$pf/gh" <<'GH'
+#!/usr/bin/env python3
+import datetime, json, re, sys
+def ago(h): return (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M:%SZ")
+def commit(sha, authored, committed, parents=1):
+    return {"sha": sha, "commit": {"author": {"date": ago(authored)}, "committer": {"date": ago(committed)}}, "parents": [{}] * parents}
+def changed(name, n): return {"filename": name, "changes": n}
+def pull(n, title, created, merged, head, base="develop"):
+    return {"number": n, "title": title, "created_at": ago(created), "updated_at": ago(1),
+            "merged_at": merged and ago(merged), "head": {"ref": head}, "base": {"ref": base}}
+path = sys.argv[-1]
+seven = [commit("a", 40, 5), commit("b", 30, 5), commit("m", 4, 4, 2)]
+number = re.search(r"/pulls/(\d+)/", path)
+if "/commits" in path: out = seven if number[1] == "7" else seven + [commit("c", 9, 9)]
+elif "/files" in path: out = [changed("lib/foo.dart", 100), changed("lib/foo.g.dart", 900), changed("test/foo_test.dart", 50)]
+elif "state=open" in path: out = [pull(10, "Waiting", 48, None, "task/waiting")]
+else: out = [pull(9, "Feature", 3, 1, "feature/foo"), pull(8, "Stacked", 8, 2, "task/stacked"),
+             pull(7, "Add foo", 20, 2, "task/foo", "feature/foo"), pull(6, "Old", 900, 800, "task/old"), pull(5, "Dropped", 5, None, "task/dropped")]
+print(json.dumps(out))
+GH
+chmod +x "$pf/gh"
+pout=$(PATH="$pf:$PATH" bash "$kit/plugins/core/scripts/pr-flow-report.sh" acme/foo 7 2>&1)
+has() { echo "$pout" | grep -qF -- "$1" && ok "pr-flow-report: $2" || { bad "pr-flow-report: $2"; echo "$pout"; }; }
+has ': 2 merged' "counts the merged PRs of the period"
+has 'not counted: #9' "leaves out branch-to-branch PRs"
+has '#7 20.0 + 15.0 + 3.0 = 38.0 h, 100 + 50: Add foo' "a rebased PR keeps its work time; generated files and tests apart"
+has '#8 1.0 + 0.0 + 6.0 = 7.0 h' "a stacked PR does not count the other PR's commits"
+has '#10 48 h: Waiting' "lists open PRs with their age"
+pout=$(PATH="$pf:$PATH" bash "$kit/plugins/core/scripts/pr-flow-report.sh" acme/foo 7 7 2>&1)
+has ': 0 merged' "the period before leaves out this one"
+has '#10 48 h: Waiting' "lists open PRs when nothing merged"
+for bad_days in 0 x 99999999; do
+  bash "$kit/plugins/core/scripts/pr-flow-report.sh" acme/foo "$bad_days" >/dev/null 2>&1
+  [ $? -eq 2 ] && ok "pr-flow-report refuses $bad_days days" || bad "pr-flow-report accepted $bad_days days"
+done
+bash "$kit/plugins/core/scripts/pr-flow-report.sh" foo >/dev/null 2>&1; [ $? -eq 2 ] && ok "pr-flow-report refuses a bad repository name" || bad "pr-flow-report accepted a bad repository name"
+rm -rf "$pf"
 rm -rf "$tu"
 
 echo "Skills, agents, rules"
@@ -139,6 +180,7 @@ tools core/agents/reviewer tools | grep -qxE 'Edit|Write' && bad "reviewer can e
 tools core/agents/architect tools | grep -qxE 'Agent|Task' && bad "architect can start agents" || ok "architect cannot start agents"
 tools core/agents/ux-designer tools | grep -qxE 'Edit' && bad "ux-designer can edit" || ok "ux-designer has no Edit"
 tools core/agents/cost-analyst tools | grep -qxE 'Edit' && bad "cost-analyst can edit" || ok "cost-analyst has no Edit"
+tools core/agents/process-analyst tools | grep -qxE 'Edit|Agent|Task' && bad "process-analyst can edit or start agents" || ok "process-analyst has no Edit, starts no agents"
 [ "$(tools core/agents/manual-qa disallowedTools | grep -cxE 'Edit|Write')" = 2 ] && ok "manual-qa cannot edit" || bad "manual-qa must disallow Edit and Write"
 
 echo "References"

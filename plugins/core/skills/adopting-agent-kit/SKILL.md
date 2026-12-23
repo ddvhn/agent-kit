@@ -118,6 +118,7 @@ How we work — the working agreement, workflow, subagents, skills, and stack ru
 - **Glossary:** one term per concept for code, UI copy, docs, and messages (default `docs/glossary.md`) — `architecture-principles` → Ubiquitous language.
 - **Decisions log:** decisions taken without asking that outlive a PR (default `docs/decisions.md`), reviewed at the process retro — working agreement → When to ask first.
 - **Process metrics:** one row per merged feature (default `docs/process-metrics.md`), compared in the process retro — `shipping-feature-branch` → Process retro.
+- **Process improvements:** the log of proposed, approved, and measured changes to the way of working (default `process-improvements.md` beside the status files) — `core:process-analyst`.
 - **Architecture lessons log:** one line per re-plan or design flag (default `docs/architecture-lessons.md`), read before every plan — `delivering-changes`, `planning.md` → Design right the first time.
 - **Developer model:** optional pin for `core:developer` (otherwise chosen per subtask) — `delivering-changes` → Choose the model
 - **Required PR sections:** extra sections every PR carries, or "none"; for Load, the load profile and performance targets it is measured against; for Compliance, the markets it is checked for (`shipping-feature-branch` → PR description)
