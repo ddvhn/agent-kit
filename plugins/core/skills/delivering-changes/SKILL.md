@@ -89,7 +89,7 @@ A change is done when every line holds (the PR states each):
 
 ## Token discipline
 
-The working agreement's Token discipline applies. In this workflow: subagents get the brief, not the conversation, so the brief carries what you already read; the full suite runs once, before the merge into `develop`.
+The working agreement's Token discipline applies. In this workflow: subagents get the brief, not the conversation, so the brief carries what you already read; the full suite runs only right before the merge into `develop`.
 
 ## Gotchas
 

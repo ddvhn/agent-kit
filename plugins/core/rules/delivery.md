@@ -16,7 +16,7 @@ Default: `develop` is the integration branch everything is cut from and lands in
 | `task/<verb>-<what>` — one task of a feature, or a small standalone one | the feature branch, or `develop` | where it was cut from | squash |
 | `fix/<verb>-<what>`, `docs/<verb>-<what>` — a standalone change | `develop` | `develop` | squash |
 | `develop` (a release) | — | `main`, tagged `vX.Y.Z` | merge commit, never squash |
-| `hotfix/<verb>-<what>` — an urgent production fix | `main` | `main` with a patch tag; then `main` → `develop` at once | squash; `main` → `develop` merge commit |
+| `hotfix/<verb>-<what>` — an urgent production fix | `main` | `main` with a patch tag; then `main` → `develop` next | squash; `main` → `develop` merge commit |
 
 - Names are imperative, lowercase, kebab-case English naming the action (`task/show-foo-list`); no ids, dates, or personal names. A name assigned by the agent environment is used as given.
 - A feature spanning backend and client uses one branch name in both repositories: its contract merges first, then backend and client tasks run in parallel (`shipping-feature-branch` → Backend and client).
@@ -38,8 +38,8 @@ Default: `develop` is the integration branch everything is cut from and lands in
 ## Checks
 
 - No CI is assumed or added without the user's go-ahead: checks run locally (`CLAUDE.md` → Verification) and in git hooks; the PR states commands and results.
-- **When tests run** (`shipping-feature-branch` → When tests run): the author runs the touched parts' tests and diff mutation once, before review; the reviewer only what proves a finding (critical zones: all); a fix, its own tests. The full suite runs once, always before `develop`: at a feature's end, or on a batch of ready standalone PRs.
-- Never skip hooks (`--no-verify`) to get a commit or push through.
+- **When tests run** (`shipping-feature-branch` → When tests run): the author runs the touched parts' tests and diff mutation once, before review; the reviewer only what proves a finding (critical zones: all); a fix, its own tests. The full suite runs before `develop`, on the exact code it gets (`develop` moved → a new run), not after; all suites daily and before a release.
+- No `--no-verify`.
 - No test calls a paid or metered provider: suites use doubles; real providers only in the manual live smoke (`shipping-feature-branch` → Release).
 - A flaky test is a defect: its cause is fixed at once; never skipped or rerun until green.
 - Silencing a check (ignore comment, skipped test, loosened lint, unreviewed golden) needs a reason comment on the spot and a PR mention; never to get green.

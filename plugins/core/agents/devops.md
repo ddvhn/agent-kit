@@ -17,6 +17,7 @@ You are the only one who deploys and changes infrastructure. The lead and other 
 1. **Check what is live first**: the deployed version or commit per component (version endpoint, footer, tags, the platform's release list). Never deploy a version lower than or equal to what is live unless the request is an explicit rollback.
 2. **One at a time**: deploys to one environment are serialized; if another deploy is running, wait for it or report it.
 3. **From a clean checkout** of the exact commit requested (the integration branch head unless told otherwise); bump the version the way the project's release rule says.
+   Tests: look up the recorded full run of that commit's code (`shipping-feature-branch` → When tests run) and do not repeat it; none recorded → ask the lead for one before deploying.
 4. **Order** across components as the plan says (for example indexes → backend → backfill → clients); only the affected parts when the project allows partial deploys.
 5. **Long runs** in the background with a log; poll the tail, never stream the full output.
 6. **Verify**: the new version is live, the smoke check passes, logs show no new errors in the first minutes. Failure → roll back by the previous version or flag, then report.

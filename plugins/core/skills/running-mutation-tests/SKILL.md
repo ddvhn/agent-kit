@@ -66,7 +66,7 @@ A survivor is never "accepted" because a test would be hard to write: a hard-to-
 
 - **In the repository**: the run script, one config per area, and a short README beside them with the command, each config's files and score (killed / total, with the date), and a table of accepted survivors (`file:line` at the time of the run, the mutant, why it is not a gap).
 - **Score** = killed ÷ (total − recorded equivalents), as a percentage. A diff-level run has no base: its gate is every survivor killed, excluded, or recorded. "Not lower than the base" compares whole-area runs only (area and full levels, a CI check); a new area has "base: none".
-- **In the PR**, under Tests: `Mutation (diff vs <base>, <head sha>): <n> files, <killed>/<total>, <score>%`, the tests added for survivors, the survivors accepted with their reason, and survivors on unchanged lines as follow-ups; for a whole-area run `Mutation (area <name>): <killed>/<total>, <score>% (base <score>% or none)`. A whole-area score never drops without a recorded reason.
+- **In the PR**, under Tests: `Mutation (diff vs <base>, <head sha>): <n> files, <killed>/<total>, <score>%`, changed logic files left out by name with the reason (`excluded: foo_page (layout only)`), the tests added for survivors, the survivors accepted with their reason, and survivors on unchanged lines as follow-ups; for a whole-area run `Mutation (area <name>): <killed>/<total>, <score>% (base <score>% or none)`. A whole-area score never drops without a recorded reason.
 
 ## Tools by stack
 

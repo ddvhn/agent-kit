@@ -23,6 +23,7 @@ A fix that enters a critical zone moves the PR to the critical row. In the pass 
 ## 1. Before round 1
 
 - The PR is open (or, with no PR under the default merge policy, the branch is finished and about to be handed off), the local checks (the touched parts' tests, `shipping-feature-branch` → When tests run) passed once on the head and their commands, commit, and results are in the description, which (on the PR, or prepared for the handoff when there is no PR) has the sections from the `delivery` rule → Pull requests, with an empty «Review» section. Every suite the diff reaches has a result there: "browser tests: before the merge" is not a result, and the review does not start.
+- **Check the evidence by script**, here and before every later round: `check-pr-evidence.sh <base> <description file | ->` (`core` plugin's `scripts` folder), in a checkout of the head, with the description on stdin or in a file. It lists runs without a commit or older than the code, changed logic files without a mutation result, and suites the diff reaches without a recorded run. Each gap is closed by making the run, or by a sentence in the description saying why none is needed; never by words that only please the script. The reviewer starts at zero gaps, or with the remaining ones named and explained in the brief. Zero gaps is not proof: the reviewer still samples the claims.
 - Pick the mode: **task** (a task or standalone PR) or **feature audit** (the feature → `develop` PR; see section 6). For the audit, merge `develop` into the feature branch first.
 - **Where the record lives:** with a PR and posting allowed (the Merge policy allows it or the user asked), findings are inline review threads on the PR. Otherwise the same threads, replies, and verdicts are kept as a list in the reply.
 
@@ -112,7 +113,7 @@ The loop is autonomous: the lead unsticks it and does not ask the user, except f
 ## 5. Merging
 
 - Never merge while any thread is unresolved: each one is resolved by a reviewer's verification or by the lead where section 2 allows it (step 6: a normal task PR; step 3: a record-only finding of an audit).
-- The loop ended and the checks pass (into `develop`: the full suite too, `shipping-feature-branch` → When tests run): under the default policy, report and wait for the user; under a project Merge policy, merge yourself unless the PR is one of the project's critical changes. Release and hotfix merges into `main` need the Merge policy to name them explicitly; otherwise the user merges them.
+- The loop ended and the checks pass (into `develop`: the full suite too, on the code `develop` will hold, `shipping-feature-branch` → When tests run): under the default policy, report and wait for the user; under a project Merge policy, merge yourself unless the PR is one of the project's critical changes. Release and hotfix merges into `main` need the Merge policy to name them explicitly; otherwise the user merges them.
 - Task, standalone, hotfix, and feature → `develop` PRs: squash (one commit per feature on `develop`). `develop` → `main` (a release) and `main` → `develop` after a hotfix: merge commit, never squash.
 - Never skip hooks or bypass branch protection to merge.
 
