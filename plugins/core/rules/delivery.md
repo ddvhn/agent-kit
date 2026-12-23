@@ -16,7 +16,7 @@ Default: `develop` is the integration branch everything is cut from and lands in
 | `task/<verb>-<what>` — one task of a feature, or a small standalone one | the feature branch, or `develop` | where it was cut from | squash |
 | `fix/<verb>-<what>`, `docs/<verb>-<what>` — a standalone change | `develop` | `develop` | squash |
 | `develop` (a release) | — | `main`, tagged `vX.Y.Z` | merge commit, never squash |
-| `hotfix/<verb>-<what>` — an urgent production fix | `main` | `main` with a patch tag; then `main` → `develop` at once | squash; `main` → `develop` merge commit |
+| `hotfix/<verb>-<what>` — an urgent production fix | `main` | `main` with a patch tag; then `main` → `develop` next | squash; `main` → `develop` merge commit |
 
 - Names are imperative, lowercase, kebab-case English naming the action (`task/show-foo-list`); no ids, dates, or personal names. A name assigned by the agent environment is used as given.
 - A feature spanning backend and client uses one branch name in both repositories: its contract merges first, then backend and client tasks run in parallel (`shipping-feature-branch` → Backend and client).
