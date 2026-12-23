@@ -78,6 +78,50 @@ for bad_days in 0 x 99999999; do
 done
 bash "$kit/plugins/core/scripts/pr-flow-report.sh" foo >/dev/null 2>&1; [ $? -eq 2 ] && ok "pr-flow-report refuses a bad repository name" || bad "pr-flow-report accepted a bad repository name"
 rm -rf "$pf"
+
+# check-pr-evidence in a throwaway repository: two logic files, a unit suite, a
+# browser file, and an end-to-end suite that use them.
+ev=$(mktemp -d)
+eg() { git -C "$ev" -c user.name=t -c user.email=t@example.com -c commit.gpgsign=false -c core.hooksPath=/dev/null "$@" >/dev/null 2>&1; }
+mkdir -p "$ev/lib" "$ev/test/unit" "$ev/patrol_test"
+eg init -b main
+echo 'class FooPrice { int get total => 1; }' > "$ev/lib/foo_price.dart"
+echo 'class FooCart { int get count => 1; }' > "$ev/lib/foo_cart.dart"
+echo 'class Unrelated {}' > "$ev/lib/unrelated.dart"
+echo 'void main() { FooPrice(); }' > "$ev/test/unit/price_test.dart"
+printf "@TestOn('browser')\nvoid main() { FooCart(); }\n" > "$ev/test/unit/cart_page_test.dart"
+echo 'void main() { FooCart(); }' > "$ev/patrol_test/buy_foo_test.dart"
+echo '# Foo' > "$ev/README.md"
+eg add -A; eg commit -m base; eg checkout -b task
+sed -i.bak 's/=> 1/=> 2/' "$ev/lib/foo_price.dart" "$ev/lib/foo_cart.dart"; rm -f "$ev"/lib/*.bak
+eg commit -am change; esha=$(git -C "$ev" rev-parse --short HEAD)
+evidence() { eout=$(cd "$ev" && printf '%s\n' "$1" | bash "$kit/plugins/core/scripts/check-pr-evidence.sh" "${2:-main}" - 2>&1); ecode=$?; }
+expect() { # <name> <exit code> <text the output has, or empty>
+  [ "$ecode" -eq "$2" ] && { [ -z "$3" ] || echo "$eout" | grep -qF -- "$3"; } && ok "check-pr-evidence: $1" || { bad "check-pr-evidence: $1 (exit $ecode)"; echo "$eout"; }
+}
+egood="## Tests
+- Green run (commit $esha): \`dart test test/unit\` — 40 passed
+- Browser: \`flutter test --platform chrome\` — 12 passed
+- Patrol: 3 of 3 passed
+- Mutation (diff vs main, $esha): 2 files, 8/8, 100%"
+evidence "$egood"; expect "complete evidence passes" 0 "0 gaps, 2 logic files, 3 test files"
+evidence ""; expect "an empty description has every gap" 1 "5 gaps"
+evidence "${egood//$esha/abcdef1}"; expect "a commit that is not in the PR is no evidence" 1 "GAP  commit: no recorded run"
+evidence "${egood/2 files/1 files}"; expect "a mutation run that covers too few files" 1 "GAP  mutation: 2 logic files changed"
+evidence "${egood/2 files, 8\/8, 100%/1 files, 8/8; excluded: foo_cart (one getter)}"; expect "an excluded file named with its reason" 0 ""
+evidence "${egood/2 files, 8\/8, 100%/not run yet}"; expect "a mutation run promised, not made" 1 "GAP  mutation: only that it was not run"
+evidence "${egood/3 of 3 passed/before the merge}"; expect "'before the merge' is not a result" 1 "GAP  suite patrol_test: the text only says it was not run"
+evidence "$(echo "$egood" | grep -v Browser)"; expect "a browser file needs a browser run" 1 "GAP  suite test/unit (browser): no recorded run"
+evidence "$(echo "$egood" | sed 's/## Tests/## Review/')"; expect "the Review section is not evidence" 1 "5 gaps"
+echo 'class FooCart { int get count => 3; }' > "$ev/lib/foo_cart.dart"; eg commit -am more
+evidence "$egood"; expect "code changed after the run" 1 "GAP  commit: code changed after the last commit named (${esha:0:7}"
+expect "and after the mutation run" 1 "GAP  mutation: older than lib/foo_cart.dart"
+eg checkout main; eg checkout -b docs; echo more >> "$ev/README.md"; eg commit -am docs
+evidence ""; expect "a documentation change needs nothing" 0 "nothing to check"
+eg checkout main; eg checkout -b comment; echo '// why' >> "$ev/lib/foo_cart.dart"; eg commit -am comment
+evidence "Unit, commit $(git -C "$ev" rev-parse HEAD): 40 passed"; expect "a comment is not logic" 0 "0 logic files"
+evidence "$egood" nowhere; expect "refuses an unknown base" 2 ""
+rm -rf "$ev"
 rm -rf "$tu"
 
 echo "Skills, agents, rules"

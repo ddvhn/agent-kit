@@ -47,14 +47,18 @@ Each test run has one owner and one moment; nobody repeats a green run on unchan
 | Before review, once | the author (lead) | static checks, the tests of the touched parts (unit, integration, and E2E files the diff reaches), diff-level mutation; commands, commit, and results go into the PR |
 | Review | the reviewer | nothing that is already green in the PR; only what proves a finding. In a critical zone it reruns the touched parts' tests itself (in a light round, those of the fixes) |
 | After a fix | the author | static checks and the tests of what was fixed; diff mutation when logic changed |
-| Before the merge into `develop`, once | the lead | the full suite: every suite in `CLAUDE.md` → Verification and the coverage gate |
+| Before the merge into `develop` | the lead | the full suite on the merged result: every suite in `CLAUDE.md` → Verification and the coverage gate, on the exact code `develop` will hold |
+| After the merge, and for a staging deploy | nobody | nothing again: that code already passed. A deploy runs the static checks and its smoke check |
+| Once a day, when `develop` changed, and on every release commit | the orchestrator (scheduled) | every suite there is, the slowest end-to-end ones included |
 
 - **Always before `develop`, never after it.** A feature: one full run at its end (Finish the feature, step 5); its task PRs never run the full suite. The one exception is a documentation-only PR (Markdown and the like; nothing that code, a build, a generator, or a test reads): it merges without a test run.
-- **Standalone PRs go in a batch**, owned by one lead: before a lead starts a full run it asks the orchestrator which other PRs of that repository are ready or nearly, other leads' included, and one of them runs the batch for all; several leads each running the full suite on almost the same `develop` is the waste this avoids. Collect the PRs that are ready (review ended, needed approvals given), merge them together on one temporary local branch from fresh `origin/develop`, and run the full suite there once. Green → merge every PR of the batch into `develop` and delete the temporary branch; it is never merged itself. A single urgent PR is a batch of one; do not hold ready PRs for long to fill a batch.
+- **Standalone PRs go in a batch**, owned by one lead: before a lead starts a full run it asks the orchestrator which other PRs of that repository are ready or nearly, other leads' included, and one of them runs the batch for all; several leads each running the full suite on almost the same `develop` is the waste this avoids. Collect the PRs that are ready (review ended, needed approvals given), merge them together on one temporary local branch from fresh `origin/develop`, and run the full suite there once. Green → merge every PR of the batch into `develop`, in the same order, and delete the temporary branch; it is never merged itself. A single urgent PR is a batch of one; do not hold ready PRs for long to fill a batch.
 - **Red** → find the PR that causes it. It leaves the batch, or gets the fix on its own branch; then rebuild the batch and run the failed tests and those of the changed parts, not everything again. Repeat the full run only when more than about a fifth of the tests failed or shared wiring (DI, routing, test harness) changed.
 - **A flaky test** (fails, then passes on the same code) costs every later run, so whoever hits it fixes the cause at once (`systematic-debugging`), in its own `fix/…` PR when it is unrelated to the current one. Rerunning until green, a longer timeout without a proven cause, or a skip is not a fix; delete the test only when another one guards the same behavior.
-- **`develop` moved after the full run** → merge it in and run the tests of the parts both sides touch.
-- Record the full run (commit, commands, counts, the PRs in the batch) in each PR's Checks.
+- **What was tested is what lands.** Merge fresh `origin/develop` in before the full run and note the tree (`git rev-parse HEAD^{tree}`). Right before merging, fetch again: `develop` moved → no merge; merge it in and run the full suite again (static checks are enough when only documentation, or an app's version number, came in). While a batch runs, nobody else merges into that `develop`: the orchestrator gives the turn to one lead, and what becomes ready meanwhile goes into the next batch. After the last merge `develop`'s tree must equal the noted one; a difference is a full run on `develop` at once.
+- **No repeat after the merge.** A deploy looks up the recorded run of its commit's tree instead of running the suite again. No record for that tree (or for one that differs only by documentation and the version number) → the full suite runs before the deploy.
+- **The daily run** takes `develop`'s head with every suite. A project may name in Verification its slowest end-to-end suites that a pre-merge run leaves out, except the files the diff reaches; the daily and the release run never leave them out. Every suite already green on that same tree → skipped. Red → the day's first work: the cause is found among the day's merges and fixed before other merges, and a miss that a pre-merge run should have caught gets a line in the process improvements log.
+- Record the full run (commit, tree, commands, counts, the PRs in the batch) in each PR's Checks.
 - A hotfix into `main` gets its full run before that merge.
 
 ## Size XL (several repositories)
@@ -90,10 +94,10 @@ A feature that spans a backend and a client does not wait for the backend: the c
 - Added: <test files or cases, adversarial ones first>
 - Red run (commit <sha>): `<command>` — <N failed>, <first failing lines>
 - Green run (commit <sha>): `<command>` — <N passed>, coverage <x>% (gate <y>%)
-- Mutation: the diff-level line (`running-mutation-tests` → Record) or an area's score with its base; tests added for survivors; accepted survivors with their reason; survivors on unchanged lines as follow-ups (or "no logic changed")
+- Mutation: the diff-level line with its file count and commit (`running-mutation-tests` → Record) or an area's score with its base; tests added for survivors; accepted survivors with their reason; survivors on unchanged lines as follow-ups (or "no logic changed")
 
 ## Checks
-- `<command>` — pass
+- `<command>` (commit <sha>) — pass, one line per suite the diff reaches, browser and end-to-end included
 
 ## Decisions
 - <choice> — <why> (ADR: <link>, when lasting)
