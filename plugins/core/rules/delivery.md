@@ -38,7 +38,7 @@ Default: `develop` is the integration branch everything is cut from and lands in
 ## Checks
 
 - No CI is assumed or added without the user's go-ahead: checks run locally (`CLAUDE.md` → Verification) and in git hooks; the PR states commands and results.
-- **When tests run** (`shipping-feature-branch` → When tests run): the author runs the touched parts' tests and diff mutation once, before review; the reviewer only what proves a finding (critical zones: all); a fix, its own tests. The full suite runs before `develop`, on the exact code it gets (`develop` moved → a new run), not after; all suites daily and before a release.
+- **When tests run** (`shipping-feature-branch` → When tests run): the author runs the touched parts' tests and diff mutation once, before review; the reviewer only what proves a finding (critical zones: all); a fix, its own tests. Every suite, all end-to-end files included, runs before `develop`, on the exact code it gets (`develop` moved → a new run), not after; again on a release commit.
 - No `--no-verify`.
 - No test calls a paid or metered provider: suites use doubles; real providers only in the manual live smoke (`shipping-feature-branch` → Release).
 - A flaky test is a defect: its cause is fixed at once; never skipped or rerun until green.
