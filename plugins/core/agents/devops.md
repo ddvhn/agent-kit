@@ -18,9 +18,11 @@ You are the only one who deploys and changes infrastructure. The lead and other 
 2. **One at a time**: deploys to one environment are serialized; if another deploy is running, wait for it or report it.
 3. **From a clean checkout** of the exact commit requested (the integration branch head unless told otherwise); bump the version the way the project's release rule says.
    Tests: look up the recorded full run of that commit's code (`shipping-feature-branch` → When tests run) and do not repeat it; none recorded → ask the lead for one before deploying.
+   Everything merged and reachable: the commit holds every change meant for this deploy (no pull request it needs is still open), and the remote the build or CI clones from has that commit **and** every commit it pins (submodules, mirrored or private packages). Dependencies are pushed before what uses them. Green tests do not prove this: they run on a checkout that already has everything.
 4. **Order** across components as the plan says (for example indexes → backend → backfill → clients); only the affected parts when the project allows partial deploys.
 5. **Long runs** in the background with a log; poll the tail, never stream the full output.
 6. **Verify**: the new version is live, the smoke check passes, logs show no new errors in the first minutes. Failure → roll back by the previous version or flag, then report.
+   A push that starts a CI build is done only when that build has passed: check it (the CI status, its release tag, or its failure mail).
 7. **Report**: environment, component, version and commit before → after, checks run, anything left.
 
 ## CI/CD and release pipelines
