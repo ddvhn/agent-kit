@@ -297,6 +297,95 @@ evidence "$egood" nowhere; expect "refuses an unknown base" 2 ""
 rm -rf "$ev"
 rm -rf "$tu"
 
+echo "Growth calculator"
+if command -v python3 >/dev/null 2>&1; then
+  calc="$kit/plugins/marketing/skills/running-growth-tests/experiment.py"
+  calculates() { # calculates <text the output must hold> <arguments>
+    want=$1; shift
+    got=$(python3 -B "$calc" "$@" 2>&1)
+    echo "$got" | grep -qF -- "$want" && ok "experiment $1: $want" || { bad "experiment $*: no '$want'"; echo "$got"; }
+  }
+  silent() { # silent <text the output must not hold> <arguments>
+    want=$1; shift
+    python3 -B "$calc" "$@" 2>&1 | grep -qF -- "$want" && bad "experiment $*: says '$want'" || ok "experiment $1: does not say '$want'"
+  }
+  calculates "13914 people per variant, 27828 in all" size --base 3% --lift 20%
+  calculates "1962 people per variant" size --base 5% --lift 50% --variants 3
+  calculates "2449 people per variant" size --base 5% --lift 50% --variants 3 --looks 3
+  calculates "6 week(s)" size --base 5% --lift 50% --variants 3 --per-day 150
+  calculates "cost: 2355 at 0.4" size --base 5% --lift 50% --variants 3 --cost 0.4
+  calculates "smallest lift it can show is 49.9%" size --base 5% --variants 3 --people 5900
+  calculates "cannot show any lift" size --base 5% --variants 3 --people 9
+  calculates "125 people per variant: too few" size --base 5% --variants 3 --budget 150 --cost 0.4
+  calculates "--budget needs --cost" size --base 5% --budget 150
+  calculates "either --lift" size --base 5% --lift 20% --people 900
+  calculates "above 100%" size --base 60% --lift 80%
+  calculates "at least 2 variants" size --base 5% --lift 50% --variants 1
+  calculates "expected a share" size --base 3 --lift 20%
+  calculates "expected a lift" size --base 3% --lift nan
+  calculates "likely 8.29% to 12%" read A=100/1000 B=140/1000 --planned 1000
+  calculates "B is higher than A (p 0.0216" read A=100/1000 B=140/1000 C=105/1000 --planned 1000
+  calculates "B minus A: +4 points, likely +1.15 to +6.86" read A=100/1000 B=140/1000 --planned 1000
+  calculates "no proven difference (p 0.0216, limit 0.0167)" read A=100/1000 B=140/1000 C=105/1000 --planned 1000 --looks 3
+  calculates "no proven difference (p 0.0734" read A=10/100 B=20/100 --planned 100
+  calculates "FINISHED, NO DIFFERENCE PROVEN" read A=80/10000 B=100/10000 C=86/10000 --planned 9000 --split platform
+  calculates "NOT FINISHED" read A=10/100 B=90/100 --planned 500
+  silent "higher than" read A=10/100 B=90/100 --planned 500
+  calculates "B is higher than A" read A=10/100 B=90/100 --planned 500 --looks 3
+  calculates "NOT FINISHED: go on to the planned 500" read A=10/100 B=12/100 --planned 500 --looks 3
+  calculates "NO PLAN" read A=12/400 B=190/410 C=9/395
+  silent "higher than" read A=12/400 B=190/410 C=9/395
+  calculates "BROKEN" read A=10/900 B=90/500 --planned 100
+  silent "higher than" read A=10/900 B=90/500 --planned 100
+  calculates "BROKEN" read A=100/1000 B=100/1000 C=100/1180 --planned 900
+  silent "BROKEN" read A=100/1000 B=100/1000 C=100/1130 --planned 900
+  calculates "B is higher than A" read A=10/900 B=90/500 --planned 100 --split platform
+  calculates "no proven difference (p 1," read A=0/500 B=0/500 --planned 500
+  calculates "between 0 and people" read A=5/3 B=1/3 --planned 3
+  calculates "different names" read A=1/3 A=1/3 --planned 3
+  calculates "STOP" stop --spent 45 --target 15 --results 0
+  calculates "GO ON" stop --spent 45 --target 15 --results 0 --risk 2%
+  calculates "stop at 44.94 spent" stop --spent 40 --target 15 --results 0
+  calculates "stop at 71.16 spent" stop --spent 60 --target 15 --results 1
+  calculates "stop at 0.30 spent" stop --spent 0.2 --target 0.1 --results 0
+  calculates "week 2 after: 25, above normal" trend --before 12,14,13,11,13,12 --after 13,25
+  calculates "week 1 after: 4, below normal" trend --before 12,14,13,11,13,12 --after 4
+  calculates "NO VISIBLE CHANGE" trend --before 12,14,13,11,13,12 --after 13,15
+  calculates "NO VISIBLE CHANGE" trend --before 10,12,15,16,18,20 --after 22,24
+  calculates "NO VISIBLE CHANGE" trend --before 100,110,121,133,146,161 --after 177
+  calculates "+10% a week" trend --before 100,110,121,133,146,161 --after 177
+  calculates "no ups and downs" trend --before 5,5,5,5,5,5 --after 6
+  calculates "at most half as many weeks" trend --before 12,14,13,11,13,12 --after 13,13,13,13
+  calculates "at least 6 weeks" trend --before 12,14 --after 13
+  calculates "WARNING: worse than the goal (20%): last week, chance" watch --goal 20% --weeks 20/200
+  calculates "QUIET against the goal" watch --goal 20% --weeks 68/350
+  calculates "needs about 334 people, there are 20" watch --goal 20% --weeks 2/20
+  silent "WARNING" watch --goal 20% --weeks 1/20
+  calculates "WARNING: worse than the goal (20%): last 4 weeks" watch --goal 20% --weeks 27/200,28/200,29/200,29/200
+  calculates "WARNING: worse than the weeks before (20%)" watch --before 180/900 --weeks 18/200
+  silent "WARNING" watch --before 6/30 --weeks 18/200
+  calculates "hold too few people to compare" watch --before 6/30 --weeks 18/200
+  calculates "WARNING: worse than the goal (2%)" watch --goal 2% --bad high --weeks 12/200
+  silent "WARNING" watch --goal 2% --bad high --weeks 0/200
+  calculates "give --goal, or --before" watch --weeks 3/20
+  calculates "WARNING: worse than the weeks before (0%)" watch --before 0/500 --goal 1% --bad high --weeks 12/200
+  calculates "WARNING: worse than the goal (1%)" watch --before 0/500 --goal 1% --bad high --weeks 12/200
+  calculates "a share of 0 or 100%" watch --before 0/500 --bad high --weeks 0/200
+  calculates "give a smaller --change" watch --goal 80% --bad high --weeks 2/3
+  calculates "last week: nobody came" watch --goal 20% --weeks 3/20,0/0
+  calculates "last 2 weeks: 3 of 20" watch --goal 20% --weeks 3/20,0/0
+  calculates "nobody came in these weeks" watch --goal 20% --weeks 0/0
+  calculates "at most the last 4 weeks" watch --goal 20% --weeks 1/9,1/9,1/9,1/9,1/9
+  calculates "between 0 and people" watch --goal 20% --weeks 9/3
+  calculates "the most one arrival may cost: 0.2" price --margin 1.2 --real 25% --brings 0.25 --give 50%
+  calculates "the most one arrival may cost: 0.4" price --margin 1.2 --real 25% --brings 0.25
+  calculates "the most one real user may cost: 0.6" price --margin 1.2 --real 25% --brings 0.25 --give 50%
+  calculates "expected a share" price --margin 1.2 --real 25% --give 50
+  calculates "below 1" price --margin 1.2 --real 25% --brings 1
+else
+  skip "growth calculator (python3 not installed)"
+fi
+
 echo "Skills, agents, rules"
 names=
 for f in "$kit"/plugins/*/skills/*/SKILL.md; do
@@ -398,6 +487,8 @@ tools core/agents/architect tools | grep -qxE 'Agent|Task' && bad "architect can
 tools core/agents/ux-designer tools | grep -qxE 'Edit' && bad "ux-designer can edit" || ok "ux-designer has no Edit"
 tools core/agents/cost-analyst tools | grep -qxE 'Edit' && bad "cost-analyst can edit" || ok "cost-analyst has no Edit"
 tools core/agents/process-analyst tools | grep -qxE 'Edit|Agent|Task' && bad "process-analyst can edit or start agents" || ok "process-analyst has no Edit, starts no agents"
+tools marketing/agents/marketer tools | grep -qxE 'Agent|Task|mcp__.*' && bad "marketer can start agents or use connected accounts" || ok "marketer has no agents, no connected accounts"
+tools marketing/agents/marketer tools | grep -qx Skill && ok "marketer can load skills" || bad "marketer has no Skill tool"
 [ "$(tools core/agents/manual-qa disallowedTools | grep -cxE 'Edit|Write')" = 2 ] && ok "manual-qa cannot edit" || bad "manual-qa must disallow Edit and Write"
 
 echo "References"
@@ -410,7 +501,7 @@ stale=$(echo "$text" | xargs grep -nE "$removed")
 skills=$(find "$kit"/plugins/*/skills -mindepth 1 -maxdepth 1 -type d -exec basename {} \;)
 missing=$(echo "$text" | xargs grep -ohE '`[a-z]+ing-[a-z-]+`' | tr -d '`' | sort -u | while read -r ref; do echo "$skills" | grep -qx "$ref" || echo "$ref"; done)
 [ -z "$missing" ] && ok "every referenced skill exists" || bad "referenced skills that do not exist: $(echo $missing)"
-missing=$(echo "$text" | xargs grep -ohE '`(core|flutter|firebase-functions|backend|go):[a-z-]+`' | tr -d '`' | sort -u | while read -r ref; do
+missing=$(echo "$text" | xargs grep -ohE '`(core|flutter|firebase-functions|backend|go|marketing):[a-z-]+`' | tr -d '`' | sort -u | while read -r ref; do
   p=${ref%%:*}; n=${ref#*:}
   [ -f "$kit/plugins/$p/agents/$n.md" ] || [ -d "$kit/plugins/$p/skills/$n" ] || echo "$ref"
 done)
@@ -506,6 +597,7 @@ mkdir -p "$tmp/empty"
 for dir in "$kit"/plugins/*/; do
   plugin=$(basename "$dir")
   [ "$plugin" = core ] && continue
+  [ -d "$dir/rules" ] || continue # no rules, nothing to print (marketing)
   [ -f "$kit/plugins/$plugin/stack-markers" ] && ok "$plugin: has stack-markers" || bad "$plugin: no stack-markers"
   rule=$(basename "$(ls "$kit/plugins/$plugin/rules/"*.md | head -1)" .md)
   [ -n "$(CLAUDE_PROJECT_DIR="$stacks" bash "$kit/plugins/$plugin/scripts/print-rule.sh" "$rule")" ] \
@@ -540,6 +632,7 @@ out=$(CLAUDE_PROJECT_DIR="$stacks" bash "$kit/plugins/core/scripts/print-nested-
 for dir in "$kit"/plugins/*/; do
   plugin=$(basename "$dir")
   hooks="$kit/plugins/$plugin/hooks/hooks.json"
+  [ -f "$hooks" ] || continue
   while IFS= read -r cmd; do
     out=$(CLAUDE_PROJECT_DIR="$stacks" CLAUDE_PLUGIN_ROOT="$kit/plugins/$plugin" bash -c "$cmd")
     { echo "$out" | head -1 | grep -q '^# ' && ! echo "$out" | grep -qE '^(paths|description):'; } \

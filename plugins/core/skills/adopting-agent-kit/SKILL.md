@@ -65,6 +65,7 @@ Show the user the classification (what is deleted, moved, kept, proposed for the
 ```
 
 - Stack plugins: `flutter@agent-kit` for Flutter apps; for a backend `backend@agent-kit` plus its stack, `go@agent-kit` for Go or `firebase-functions@agent-kit` for Firebase Functions (they depend on `backend`; list it anyway). A repository holding both (an app plus `functions/`) enables both; the default is separate repositories, linked in Related repositories on both sides.
+- `marketing@agent-kit` for a product that is to be promoted: the marketer and its skills. In one repository of the product is enough, the one that holds its growth documents.
 - Deny reading every secret file the repository has (check its `.gitignore`); deny deploys and force-pushes. Exclude committed example files from the deny patterns only if the agent needs them.
 - Allow the read-only and verification commands listed in `CLAUDE.md` → Verification so they run without prompts.
 - MCP servers the stack uses go to `.mcp.json`, and their names to `enabledMcpjsonServers` in `.claude/settings.json` (Flutter: `["dart", "marionette"]`) so nobody is asked to approve them. Flutter example:
@@ -111,6 +112,7 @@ How we work — the working agreement, workflow, subagents, skills, and stack ru
 - **Critical zones:** areas whose mistakes cost money, security, or user data, reviewed in rounds until nothing is found, while other PRs get one round (default: money, billing, and payments; paid-service spend; sign-in and access; security; data loss); add the product's own areas that must not fail; separate from the critical changes in the Merge policy, though a project may list the same areas in both — `delivery` rule → Review loop
 - **Tech-debt list:** the known-issues list where P1 and P2 review findings of task PRs go (a file or an issue label), triaged weekly; a thread moved there is resolved with a link to its row — `running-review-loop` → Known issues
 - **Load profile** and **Paid services:** traffic figures (users, actions per day, peak share) and each paid third-party service with its plan, billing unit, budget, and where usage data is read (export, read-only key) — `core:cost-analyst`
+- **Growth:** only with the `marketing` plugin: the growth plan with the portrait and the metric list (default `docs/growth.md`), the log of tests and orders (default `docs/growth-log.md`), where product events are read and by which rules they are collected, the release log, the budget and its cap, the day of the weekly pass, the kinds of small orders that need no question (default none) — `marketing:marketer`
 - **Estimate log:** where past tasks' estimates and actuals are kept (default `docs/estimates.md`) — `delivering-changes` → Estimate
 - **Hourly status:** on by default, as a dashboard (its link and folder go here); `text`, `off`, another interval, or `also while waiting` (on the user) — `hourly-status.md` in the `delivering-changes` skill
 - **Status files:** where each lead keeps its epic's counters and checklist (default `status/<epic>.md` in the folder the project's sessions share) — the same file
