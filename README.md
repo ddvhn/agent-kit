@@ -111,7 +111,7 @@ If the kit is missing in a new session, check two things:
 
 The project chat does not load plugins, so it does not know the hourly status rule. Add a line to the project's instructions: while work runs, post the hourly status described in `https://raw.githubusercontent.com/ddvhn/agent-kit/main/plugins/core/skills/delivering-changes/hourly-status.md`, and read that file before each one. Keep that path stable: projects link to it, and to `dashboard.md` and `status-dashboard/` beside it.
 
-The status is a dashboard by default: a private page at one link, updated every hour. The project chat has no GitHub access, so let a thread keep the page and the chat post the line with the link; write "as text" in the instructions to get the message instead.
+The status is a dashboard by default: a private page at one link, updated when there is news and always just before the hour. The project chat has no GitHub access, so let a thread keep the page and the chat post the line with the link; write "as text" in the instructions to get the message instead.
 
 ### Weekly process retro in a claude.ai project
 

@@ -59,7 +59,7 @@
  "stepsNext": "Next: {n}",
  "stepsDone": "Done: {n}",
  "numbers": "Numbers for the whole epic",
- "news": "New since the last update",
+ "news": "New in the last hour",
  "finished": "Finished",
  "legend": "Blockers: findings that must be fixed before the merge. A plus after a number: at least this many, not everything was counted. A dash: no number yet.",
  "activity": "How the work goes",
