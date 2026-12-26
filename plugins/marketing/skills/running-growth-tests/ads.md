@@ -16,4 +16,4 @@ Every ad's words come from something: a user's quote, a fact about the product, 
 
 ## The launch sheet
 
-Nothing is launched by an agent. The user gets one page to work from: platform and account settings, audience, places, dates, daily and total cap, each ad's text and picture ready to paste, each link with its codes, the checks after the first hour, when to stop, and when we read it. The user launches, pays, and publishes.
+Nothing is launched by an agent. Where the project lets one work in the ad account (`CLAUDE.md` → Project facts → Growth; default none), read `ad-accounts.md`: it may prepare paused drafts from this sheet, and the user still switches them on. The user gets one page to work from: platform and account settings, audience, places, dates, daily and total cap, each ad's text and picture ready to paste, each link with its codes, the checks after the first hour, when to stop, and when we read it. The user launches, pays, and publishes.

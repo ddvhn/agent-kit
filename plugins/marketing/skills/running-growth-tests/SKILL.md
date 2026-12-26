@@ -5,7 +5,7 @@ description: "Small A/B/C tests of ads, offers, and features: hypothesis, size, 
 
 # Running growth tests
 
-One loop for everything that is meant to bring, keep, or earn from users: a question, a hypothesis, the smallest honest test, a decision by the rule written before the start, the next test. `marketing:marketer` runs it; the lead uses this file for a quick question ("which banner won?", "can we stop?"). **A test of ads: read `ads.md` in this folder too.** The metrics and events a test needs: `measuring-growth`.
+One loop for everything that is meant to bring, keep, or earn from users: a question, a hypothesis, the smallest honest test, a decision by the rule written before the start, the next test. `marketing:marketer` runs it; the lead uses this file for a quick question ("which banner won?", "can we stop?"). **A test of ads: read `ads.md` in this folder too; before any work in an ad account, `ad-accounts.md`.** The metrics and events a test needs: `measuring-growth`.
 
 `experiment.py` in this folder does the arithmetic (standard library, no network). Never compute a size, a p-value, or a stop point in your head:
 
