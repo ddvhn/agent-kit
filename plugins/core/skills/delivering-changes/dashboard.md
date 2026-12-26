@@ -13,7 +13,7 @@ One session updates the page, and it needs three things: to publish artifacts, P
 1. Make the dashboard's folder: `dashboard/` in the folder with the status files (`hourly-status.md` → Where the numbers come from). It holds the project's data only; the page and the script stay in the kit and are never edited in the project, a wish about the look or a chart goes to the kit.
 2. Write `status.json` there after `status.example.json`, with the project's settings (Fields below).
 3. The user's language is not English → `strings.local.json` in the same folder: every key of `strings.en.json` in that language, the same `{placeholders}`, a plural as an object with the language's CLDR forms (`one`, `few`, `many`, `other`).
-4. Run the update below, publish all four files as a new private artifact, and write its link and the folder where the next session finds them (`CLAUDE.md` → Project facts → Hourly status, or project memory). Look at the page at a phone's width before the first link goes to the user.
+4. Run the update below, publish `index.html`, `status.json`, `strings.json`, and `activity.json` as a new private artifact, and write its link and the folder where the next session finds them (`CLAUDE.md` → Project facts → Hourly status, or project memory). Look at the page at a phone's width before the first link goes to the user.
 
 ## Update, every hour
 
@@ -22,7 +22,7 @@ One session updates the page, and it needs three things: to publish artifacts, P
 3. Publish the files it names to the **same** artifact, over its current version. Never a new link, never a wider audience: the page names unreleased work. A shared or network folder can lag; wait until the new files are readable.
 4. The chat gets one or two lines: the link, what changed, what is needed from the user. No copy of the page.
 
-The page warns by itself when it is older than 90 minutes, so a missed hour shows.
+When all work is finished, paused, or waits on the user: one last update with the epics' new `state`, then stop (`hourly-status.md` → When). While an epic is `running`, the page warns by itself half an hour after a missed update.
 
 Publishing fails, or there is no artifact tool → post the text form this hour, and say in one line why.
 
@@ -30,9 +30,9 @@ Publishing fails, or there is no artifact tool → post the text form this hour,
 
 Unknown is `null` (a dash on the page), never 0 or a guess; a counter known only in part is `"12+"`. No tokens, passwords, personal data, or names of internal systems: the page leaves the repository.
 
-- **Settings:** `title`; `language` (a BCP 47 tag, for dates and plurals); `timeZone` (IANA) and `zoneName` (as the user calls it); `repositories` (`name` as `owner/repo`, `label` in plain words; none → no commits and PRs in the charts); `integrationBranches` (the first is where work lands; default `develop`, `main`); `decisionsLog` (default `docs/decisions.md`; its rows with `for review` are counted).
+- **Settings:** `title`; `language` (a BCP 47 tag, for dates and plurals); `timeZone` (IANA) and `zoneName` (as the user calls it); `repositories` (`name` as `owner/repo`, `label` in plain words; none → no commits and PRs in the charts); `integrationBranches` (the first is where work lands; default `develop`, `main`); `decisionsLog` (default `docs/decisions.md`; its table rows with the status `for review` are counted, working agreement → When to ask first); `updateEveryHours` (default 1).
 - `updatedAt`: UTC, `2030-01-31T14:00:00Z`.
-- `hoursLeft`: the text form's 🏁, a number or `null`. `hoursNote`: what the finish does not include, one sentence.
+- `hoursLeft`: the text form's 🏁 with one difference: it covers the epics that have an estimate, and the page says how many of all that is. `null` only when none has one. `hoursNote`: what the finish does not include, one sentence.
 - `fromYou`: what the user has to do, `{text, url, linkText, note, when}`. `when: "later"` folds it away under "Needed later"; the rest is needed now. Do not list decisions to review, the page counts them.
 - `news`: what changed since the last update, `{text, url, linkText}`; written anew every time.
 - `epics`, in the order of the page:
@@ -42,7 +42,7 @@ Unknown is `null` (a dash on the page), never 0 or a guess; a counter known only
   - `scope`: only when the estimate covers a part, for example "the mockup". The epic then does not count into the finish;
   - `after`: the `id` of the epic it merges after;
   - `sourceAt`: when its lead last changed the status file, UTC. More than an hour before the update → the page says how old the numbers are;
-  - `counters`: `commits` (its own, without merge commits), `prs`, `rounds`, `blockersOpen`, `blockersFound`, `findings`, `decisions`;
+  - `counters`: `commits` (its own, without merge commits: `git rev-list --count --no-merges <branch> ^origin/<integration branch>`, less the branch it is built on, plus the commits of its merged PRs; `null` when nobody counted), `prs`, `rounds`, `blockersOpen`, `blockersFound`, `findings`, `decisions`;
   - `steps`: `state` (`done`, `now`, `next`), `name`, `who` (`developer (Sonnet)`), `spent` in minutes, `left` as `[min, max]` in minutes, optional `url`, `rounds`, `blockers`.
 
 The page adds up the totals and computes dates and bars itself.

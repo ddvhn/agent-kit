@@ -9,6 +9,7 @@
  ],
  "integrationBranches": ["develop", "main"],
  "decisionsLog": "docs/decisions.md",
+ "updateEveryHours": 1,
  "updatedAt": "2030-01-31T14:00:00Z",
  "hoursLeft": 3.5,
  "hoursNote": "Ready means merged into develop; the deploy is not included.",

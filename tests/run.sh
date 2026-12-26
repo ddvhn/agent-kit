@@ -79,8 +79,10 @@ done
 bash "$kit/plugins/core/scripts/pr-flow-report.sh" foo >/dev/null 2>&1; [ $? -eq 2 ] && ok "pr-flow-report refuses a bad repository name" || bad "pr-flow-report accepted a bad repository name"
 rm -rf "$pf"
 
-# status-dashboard against a fake gh: #1 is merged, #2 is a release (left out), task/bar waits
-# for a merge, task/old is abandoned; a merge commit and a commit seen twice count once at most.
+# status-dashboard against a fake gh: #1 is merged into develop, #2 is a release (left out), #3 was
+# squashed into feature/x, which waits for its merge as task/bar does; task/old is abandoned, pages
+# has no common history, and #4 is on the second page. A merge commit and a commit seen twice
+# count once at most.
 sd=$(mktemp -d); dash="$kit/plugins/core/skills/delivering-changes/status-dashboard"; mkdir "$sd/bin" "$sd/board"
 cat > "$sd/bin/gh" <<'GH'
 #!/usr/bin/env python3
@@ -88,17 +90,23 @@ import base64, datetime, json, os, sys
 if os.environ.get("GH_DOWN"): sys.exit("gh: no network")
 START = datetime.datetime.fromtimestamp(int(os.environ["GH_START"]), datetime.timezone.utc)  # one clock for all calls: a commit is known by its time
 def ago(h): return (START - datetime.timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M:%SZ")
-def commit(line, h, parents=1): return {"commit": {"author": {"date": ago(h)}, "message": line + "\n\nbody"}, "parents": [{}] * parents}
-def pull(n, head, merged): return {"number": n, "updated_at": ago(1), "merged_at": merged and ago(merged), "head": {"ref": head}}
+def commit(line, h, parents=1, sha=None): return {"sha": sha or line, "commit": {"author": {"date": ago(h)}, "message": line + "\n\nbody"}, "parents": [{}] * parents}
+def pull(n, head, merged, base="develop", sha="", updated=1):
+    return {"number": n, "updated_at": ago(updated), "merged_at": merged and ago(merged), "merge_commit_sha": sha, "head": {"ref": head}, "base": {"ref": base}}
 path = sys.argv[-1]
+ahead = {"task%2Ffoo": [commit("Add foo", 5)], "task%2Fbar": [commit("Add foo", 5), commit("Add bar", 30), commit("Test bar", 6)],
+         "task%2Fold": [commit("Old", 300)], "feature%2Fx": [commit("Baz (#3)", 2, sha="squash")], "task%2Fbaz": [commit("Add baz", 8), commit("Fix baz", 7)]}
 if "/backend/contents/" in path: sys.exit("gh: Not Found (HTTP 404)")
-if "/backend/" in path: out = {"commits": []} if "/compare/" in path else []
-elif "/pulls?" in path: out = [pull(1, "task/foo", 3), pull(2, "develop", 2)]
+if "/backend/" in path: out = {"commits": []} if "/compare/" in path else [{"name": "main"}] if "/branches?" in path else []
+elif "/pulls?" in path and path.endswith("&page=1"):
+    out = [pull(1, "task/foo", 3), pull(2, "develop", 2, "main"), pull(3, "task/baz", 2, "feature/x", "squash")] + [pull(9, "main", None)] * 97
+elif "/pulls?" in path: out = [pull(4, "task/late", 100, updated=100), pull(5, "task/older", 500, updated=500)]
 elif "/pulls/1/commits" in path: out = [commit("Add foo", 5), commit("Merge develop", 4, 2)]
-elif "/branches?" in path: out = [{"name": n} for n in ("develop", "main", "task/foo", "task/bar", "task/old")]
-elif "...task%2Ffoo?" in path: out = {"commits": [commit("Add foo", 5)]}
-elif "...task%2Fbar?" in path: out = {"commits": [commit("Add foo", 5), commit("Add bar", 30), commit("Test bar", 6)]}
-elif "...task%2Fold?" in path: out = {"commits": [commit("Old", 300)]}
+elif "/pulls/3/commits" in path: out = ahead["task%2Fbaz"]
+elif "/pulls/4/commits" in path: out = [commit("Late", 101)]
+elif "/branches?" in path: out = [{"name": n} for n in ("develop", "main", "task/foo", "task/bar", "task/old", "task/baz", "feature/x", "pages")]
+elif "...pages?" in path: sys.exit("gh: Not Found (HTTP 404)")
+elif "/compare/develop..." in path: out = {"commits": ahead[path.split("...")[1].split("?")[0]]}
 elif "/contents/docs/decisions.md?ref=develop" in path:
     out = {"content": base64.b64encode(b"Status: for review\n| a | for review |\n| b | confirmed |\n| c | for review |\n").decode()}
 else: sys.exit("unexpected " + path)
@@ -127,13 +135,25 @@ sys.exit(not eval(sys.argv[2]))
 PY
 }
 board ""; says 0 "index.html (new version" "the example passes, the page is copied"
-holds 'total("commits") == 4 and total("prs") == 1' "counts each commit once, without merges and releases"
-holds 'a["unmerged"]["commits"] == 2 and a["review"] == [{"label": "app", "count": 2, "url": "https://github.com/acme/app/blob/develop/docs/decisions.md"}]' "counts what waits for a merge and for a review; a missing log is no error"
+holds 'total("commits") == 7 and total("prs") == 2 and len(hours) == 361' "counts each commit once, merges into develop only, 15 days back"
+holds 'a["unmerged"]["commits"] == 3 and a["review"] == [{"label": "app", "count": 2, "url": "https://github.com/acme/app/blob/develop/docs/decisions.md"}]' "counts what waits for a merge and for a review; a missing log is no error"
 holds 'last["agents"] == 3 and last["blockersOpen"] == 1 and last["left"] == {"export": 3, "import": 3.5}' "keeps agents, blockers, and the estimates of whole epics"
 board ""; [ "$dcode" -eq 0 ] && ! echo "$dout" | grep -q "index.html" && ok "status-dashboard: an unchanged page is not published again" || bad "status-dashboard: unchanged page"
-holds 'total("commits") == 4' "a second run in the hour counts nothing twice"
+holds 'total("commits") == 7' "a second run in the hour counts nothing twice"
+age() { python3 - "$sd/board/activity.json" "$1" <<'PY'
+import datetime, json, sys
+a = json.load(open(sys.argv[1])); now = datetime.datetime.now(datetime.timezone.utc)
+for k, h in a["hours"].items():
+    if datetime.datetime.fromisoformat(k.replace("Z", "+00:00")) > now - datetime.timedelta(hours=int(sys.argv[2])): h.clear()
+    elif "commits" in h: h["commits"], h["prs"] = 1, 0
+json.dump(a, open(sys.argv[1], "w"))
+PY
+}
+age 40; board ""; holds 'total("prs") == 1 and total("commits") == 361 - 49 + 5' "counts only the last two days again"
+age 120; board ""; holds 'total("prs") == 2' "fills the gap after a long pause"
+rm "$sd/board/activity.json"; board ""
 GH_DOWN=1 board 'd["epics"][0]["agents"] = "2+"'; says 0 "keep the old ones" "works without GitHub"
-holds 'total("commits") == 4 and last["agents"] == "3+"' "without GitHub the history stays and the snapshot is new"
+holds 'total("commits") == 7 and last["agents"] == "3+"' "without GitHub the history stays and the snapshot is new"
 board 'd["epics"][0]["agents"] = 5'; says 0 "5 agents but 2 running steps" "warns when agents and running steps differ"
 board 'd["language"] = "fi"'; says 0 "the page is in English" "warns about a missing translation"
 while IFS='|' read -r change message; do board "$change"; says 1 "$message" "refuses: $message"; done <<'CASES'
@@ -146,7 +166,18 @@ d["epics"][1]["id"] = "export"|id must be unique
 d["epics"][1]["after"] = "gone"|after must be the id of another epic
 d["epics"][0].pop("sourceAt")|sourceAt must say
 d.pop("title")|title is missing
+d["timeZone"] = "Lisbon"|timeZone must be a name
+d["language"] = "English"|language must be a tag
+d["updatedAt"] = d["updatedAt"][:-1]|updatedAt must be UTC
+d["hoursLeft"] = "3.5"|hoursLeft must be a number
+d["repositories"] = ["acme/app"]|repositories must be a list of objects with name
+d["fromYou"] = ["Answer me"]|fromYou must be a list of objects with text
+d["epics"][0]["spent"] = "2 h"|spent must be a number
+d["epics"][0]["counters"] = None|counter commits is missing
+d["epics"][0]["steps"] = None|steps are missing
+d["epics"][0]["steps"][0]["rounds"] = "<b>"|rounds and blockers must be
 CASES
+board 'd["integrationBranches"] = ["trunk"]'; says 0 "has none of the branches trunk" "names a repository without the integration branch"
 python3 - "$dash" <<'PY' && ok "status-dashboard: the page and strings.en.json use the same texts" || bad "status-dashboard: texts"
 import json, pathlib, re, sys
 folder = pathlib.Path(sys.argv[1]); page = (folder / "index.html").read_text(); texts = json.loads((folder / "strings.en.json").read_text())
@@ -157,10 +188,9 @@ if unused or unknown: print("unused:", unused, "unknown:", unknown)
 sys.exit(bool(unused or unknown))
 PY
 if command -v node >/dev/null 2>&1; then
-  sed -n '/^<script>$/,/^<\/script>$/p' "$dash/index.html" | sed '1d;$d' > "$sd/page.js"
-  node --check "$sd/page.js" 2>/dev/null && ok "status-dashboard: page script syntax" || bad "status-dashboard: page script syntax"
+  pout=$(node "$kit/tests/fixtures/status-dashboard-page.js" "$dash" 2>&1) && ok "status-dashboard: the page shows the example" || { bad "status-dashboard: the page"; echo "$pout"; }
 else
-  skip "status-dashboard: page script syntax (no node)"
+  skip "status-dashboard: the page (no node)"
 fi
 rm -rf "$sd"
 

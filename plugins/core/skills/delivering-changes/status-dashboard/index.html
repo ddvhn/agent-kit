@@ -177,11 +177,11 @@ const num=n=>new Intl.NumberFormat(lang).format(n);
 const half=h=>Math.round(h*2)/2;
 // Minutes to a label: steps of 5 minutes under an hour, of half an hour above.
 const unit=m=>m<60?['min',Math.max(5,Math.round(m/5)*5)]:['hour',half(m/60)];
-const label=(u,n)=>text(u,{n}).replace(' ','\u00a0');
-const dur=m=>m==null?'–':label(unit(m)[0],num(unit(m)[1]));
+const label=(u,n,count)=>text(u,{n,count}).replace(' ','\u00a0');
+const dur=m=>m==null?'–':label(unit(m)[0],num(unit(m)[1]),unit(m)[1]);
 const range=r=>{ // minutes
   const a=unit(r[0]),b=a[0]==='min'&&r[1]===60?['min',60]:unit(r[1]);
-  return a[0]!==b[0]?`${label(a[0],num(a[1]))} – ${label(b[0],num(b[1]))}`:label(b[0],a[1]===b[1]?num(b[1]):`${num(a[1])}–${num(b[1])}`)};
+  return a[0]!==b[0]?`${label(a[0],num(a[1]),a[1])} – ${label(b[0],num(b[1]),b[1])}`:label(b[0],a[1]===b[1]?num(b[1]):`${num(a[1])}–${num(b[1])}`,b[1])};
 const hrs=r=>range(r.map(h=>h*60));
 // A counter: a number, "12+" (at least that many) or null (unknown).
 const val=x=>x==null?NaN:parseFloat(x),atLeast=x=>x==null||String(x).endsWith('+');
@@ -203,12 +203,13 @@ const dates=tz=>{
 
 function show(d){
   const upd=new Date(d.updatedAt),{f,clock,wday,dm,date,hourOf}=dates(d.timeZone);
-  const hour=h=>new Date(Math.round((+upd+h*36e5)/36e5)*36e5);
+  // The next full hour of the user's clock, in half-hour zones too; never earlier than the estimate.
+  const shift=(f({minute:'numeric'},upd)-upd.getUTCMinutes())*6e4,hour=h=>new Date(Math.ceil((+upd+h*36e5+shift)/36e5)*36e5-shift);
   // The finish always has its weekday and date, so that a time is never read as a number of hours.
   const when=([a,b])=>{const x=hour(a),y=hour(b);return date(x)!==date(y)?`${date(x)}, ${clock(x)} – ${date(y)}, ${clock(y)}`:+x===+y?`${date(x)}, ~${clock(x)}`:`${date(x)}, ${clock(x)}\u2060–\u2060${clock(y)}`};
   const age=()=>{const m=Math.floor((Date.now()-upd)/6e4),h=Math.floor(m/60),time=(m<720?'':dm(upd)+', ')+clock(upd);
     $('when').textContent=text(m<1?'updated':m<60?'updatedMinutes':'updatedHours',{time,n:m<60?m:h});
-    $('stale').hidden=m<90;$('stale').textContent=text('stale',{n:h})};
+    $('stale').hidden=m<(d.updateEveryHours||1)*60+30||!d.epics.some(e=>e.state==='running');$('stale').textContent=text('stale',{n:h})};
   age();clearInterval(timer);timer=setInterval(age,3e4);
 
   const live=d.epics.filter(e=>e.state!=='done'),ready=d.epics.filter(e=>e.state==='done');
@@ -230,10 +231,10 @@ function show(d){
   let ticks=`<span class="first" style="left:0">${t('now')}</span>`,lines='';
   for(let k=1;k<=max;k++){const at=k-m0/60,x=at/max*100;if((h0+k)%gap)continue;
     lines+=`<s style="left:${x}%"></s>`;
-    if(x>=25&&x<91)ticks+=`<span style="left:${x}%">${wday(hour(at))} ${clock(hour(at))}</span>`}
+    const mark=new Date(+upd+at*36e5);if(x>=25&&x<91)ticks+=`<span style="left:${x}%">${wday(mark)} ${clock(mark)}</span>`}
   const bar=e=>e.left?`<span class="bar" aria-hidden="true">${lines}<u style="width:${e.left[0]/max*100}%"></u><u style="width:${(e.left[1]-e.left[0])/max*100}%"></u></span>`:'';
 
-  const step=s=>`<li class="${esc(s.state)}"><p>${link(s.url,s.name)}</p><small><span>${[who(s.who),s.state==='now'&&s.spent!=null?t('running',{time:dur(s.spent)}):'',s.rounds!=null?t('roundsOf',{n:s.rounds}):'',s.blockers!=null?t('blockersOf',{n:esc(s.blockers)}):''].filter(Boolean).join(' · ')}</span><span class="t">${
+  const step=s=>`<li class="${esc(s.state)}"><p>${link(s.url,s.name)}</p><small><span>${[who(s.who),s.state==='now'&&s.spent!=null?t('running',{time:dur(s.spent)}):'',s.rounds!=null?t('roundsOf',{n:esc(s.rounds)}):'',s.blockers!=null?t('blockersOf',{n:esc(s.blockers)}):''].filter(Boolean).join(' · ')}</span><span class="t">${
     s.state==='done'?(s.spent==null?'':t('took',{time:dur(s.spent)})):!s.left?t('noEstimate'):t(s.state==='now'?'left':'takes',{time:`<b>${range(s.left)}</b>`})}</span></small></li>`;
   const list=a=>`<ul class="steps">${a.map(step).join('')}</ul>`;
   const card=e=>{
@@ -245,7 +246,7 @@ function show(d){
     const left=e.state==='waiting'?`<span class="tag">${t('waiting')}</span>`:`<small>${e.left?t('left',{time:`</small>${hrs(e.left)}<small>`}):t('noEstimate')}</small>`;
     const eta=e.left?`<span class="eta"><span class="lbl${e.scope?' say':''}">${e.scope?t('partReadyBy',{part:esc(e.scope)}):t('readyBy')} </span><b>${when(e.left)}</b></span>`:'';
     const about=[e.spent==null?'':t('worked',{time:dur(e.spent*60)}),esc(e.note),after?t('mergesAfter',{name:esc(after.name)}):''].filter(Boolean).join(' ');
-    return `<details class="work" id="${esc(e.id)}"><summary><span class="name">${esc(e.name)}</span><span class="left">${left}</span>${bar(e)}${eta}<span class="facts">${facts}</span></summary>
+    return `<details class="work" id="epic-${esc(e.id)}"><summary><span class="name">${esc(e.name)}</span><span class="left">${left}</span>${bar(e)}${eta}<span class="facts">${facts}</span></summary>
 <div class="in"><div class="about"><p class="meta">${about}</p>${e.url?`<p class="go">${link(e.url,text('openThread'))}</p>`:''}</div>
 <div class="plan">${now.length?`<div><h3>${t('stepsNow')}</h3>${list(now)}</div>`:''}${next.length?`<div class="next"><h3>${t('stepsNext',{n:next.length})}</h3>${list(next)}</div>`:''}${done.length?`<details><summary>${t('stepsDone',{n:done.length})}</summary>${list(done)}</details>`:''}</div>
 <div class="tot"><h3>${t('numbers')}</h3><dl class="stats flow">${cell(c.blockersFound,'blockersFound')+minor(c,'commits')}</dl></div></div></details>`};
@@ -295,11 +296,12 @@ function charts(a,d){
     const live=kinds.filter(c=>!c.peak||hours.filter(b=>b.v[c.k]!=null).length>2);
     const head=(c,i)=>{const xs=now.map(b=>b.v[c.k]),big=x=>`<b>${esc(x??'–')}</b> `;
       if(i!=null)return big(xs[i])+[name(i),xs[i]==null?t('noData'):''].filter(Boolean).join(', ');
-      if(c.peak){const j=xs.findLastIndex(x=>x!=null),have=xs.filter(x=>x!=null).length,part=have===now.length?'':t(week?'partDays':'partHours',{n:have,all:now.length});
+      const have=xs.filter(x=>x!=null).length,part=have===now.length?'':t(week?'partDays':'partHours',{n:have,all:now.length});
+      if(c.peak){const j=xs.findLastIndex(x=>x!=null);
         if(j<0)return big(null)+t('noData');
         return big(week?max(xs):xs[j])+(week?[t('peakWeek'),part]:[j===now.length-1?t('atLast'):t('atHour',{time:span(j)}),t('peakDay',{n:esc(max(xs))}),part]).filter(Boolean).join(', ')}
       const old=was.length===n?total(was.map(b=>b.v[c.k])):null,u=c.k==='prs'&&a.unmerged?.commits?a.unmerged:null;
-      return big(total(xs))+[t(week?'inWeek':'inDay'),old==null?'':t(week?'weekBefore':'dayBefore',{n:old})].filter(Boolean).join(', ')+(u?`. ${t('unmerged',{n:u.commits,age:Math.round((upd-new Date(u.oldest))/36e5)})}`:'')};
+      return big(total(xs))+[t(week?'inWeek':'inDay'),old==null?'':t(week?'weekBefore':'dayBefore',{n:old}),part].filter(Boolean).join(', ')+(u?`. ${t('unmerged',{n:u.commits,age:Math.round((upd-new Date(u.oldest))/36e5)})}`:'')};
     const chart=c=>{const xs=now.map(b=>b.v[c.k]),m=max(xs),top=Math.max(1,val(m)||0),first=xs.indexOf(m);
       const cols=xs.map((x,i)=>`<span class="${x==null?'none':i===now.length-1&&(week||!c.peak)?'part':''}${!week&&i&&hourOf(now[i].t)===0?' mid':''}">${val(x)>0?`<i class="${atLeast(x)?'least':''}" style="height:max(3px,${val(x)/top*100}%)">${week||i===first?`<em>${esc(x)}</em>`:''}</i>`:x!=null&&week?'<i style="height:0"><em>0</em></i>':''}</span>`).join('');
       const axis=now.map((b,i)=>{const h=hourOf(b.t),x=(week?i+.5:i)/now.length*100;
@@ -327,7 +329,7 @@ function charts(a,d){
   };
   draw(view.week);
 }
-const activity=d=>{const a=view.data;review(a,d);moved(a,d);charts(a,d)};
+const activity=(a,d)=>{review(a,d);moved(a,d);charts(a,d)};
 
 let timer,shown='';
 const read=f=>fetch(f,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(`${f}: HTTP ${r.status}`);return r.json()});
@@ -336,8 +338,8 @@ const load=()=>Promise.all([read('status.json'),read('strings.json')]).then(([d,
   texts=s;lang=document.documentElement.lang=d.language;plural=new Intl.PluralRules(lang);
   const open=[...document.querySelectorAll('.work[open]')].map(x=>x.id);
   show(d);shown=d.updatedAt;$('err').hidden=true;open.forEach(id=>{const x=$(id);if(x)x.open=true});
-  if(view.data)activity(d);
-  return read('activity.json').then(a=>{view.data=a;activity(d)}).catch(()=>{if(!view.data){$('act').innerHTML=`<h2 class="sec">${t('activity')}</h2><p>${t('chartsFailed')}</p>`;$('act').hidden=false}});
+  if(view.data)activity(view.data,d);
+  return read('activity.json').then(a=>{activity(a,d);view.data=a}).catch(()=>{if(!view.data){$('act').innerHTML=`<h2 class="sec">${t('activity')}</h2><p>${t('chartsFailed')}</p>`;$('act').hidden=false}});
 }).catch(e=>{
   if(shown)return;
   $('err').hidden=false;$('err').textContent=`${texts.loadFailed??'The status could not be shown. Refresh the page.'} (${e.message})`});
