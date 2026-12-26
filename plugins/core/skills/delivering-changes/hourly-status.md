@@ -4,7 +4,7 @@ The working agreement → Communication says when it is posted. This file says h
 
 ## Form
 
-- **Dashboard** (default): a private page at one link that is updated every hour, and one or two lines in the chat with the link, what changed, and what is needed from the user. How to keep it: `dashboard.md`; read it before the first update.
+- **Dashboard** (default): a private page at one link that is updated when there is news and always just before the hour, and one or two lines in the chat at the hour with the link, what changed, and what is needed from the user. How to keep it: `dashboard.md`; read it before the first update.
 - **Text**: the message in Format below. Also the fallback by itself when the environment cannot publish artifacts.
 - The user chooses: `CLAUDE.md` → Project facts → Hourly status (`dashboard` or `text`), or the user's word, which wins and is then written there. Asked for "the status" in the chat → the same form, updated first.
 - When, how things are counted, and where the numbers come from are the same for both.

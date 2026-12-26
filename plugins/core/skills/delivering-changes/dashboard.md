@@ -1,12 +1,12 @@
 # Status dashboard
 
-The dashboard form of the hourly status (`hourly-status.md` → Form): one private page at one link, updated every hour, and a line or two in the chat. Counting rules and sources are the same as for the text; this file says how to keep the page.
+The dashboard form of the hourly status (`hourly-status.md` → Form): one private page at one link, updated when there is news and always just before the hour, and a line or two in the chat at the hour. Counting rules and sources are the same as for the text; this file says how to keep the page.
 
 The template is in `status-dashboard/` next to this file: `index.html` (the page), `update.py` (checks the data, counts GitHub activity), `strings.en.json` (the page's texts), `status.example.json` (made-up data with every field). Installed kit: `~/.claude/plugins/marketplaces/agent-kit/plugins/core/skills/delivering-changes/`. A session without plugins takes the files from `https://raw.githubusercontent.com/ddvhn/agent-kit/main/plugins/core/skills/delivering-changes/`, or from a clone.
 
 ## Who updates it
 
-One session updates the page, and it needs three things: to publish artifacts, Python, and `gh` with read access to the repositories. When the session that talks to the user lacks one of them (a project's chat usually has no GitHub), a session that has them keeps the page: it updates it about ten minutes before the hour, then sends the poster two or three lines (what changed, what the user has to do, the finish). The poster writes to the user at `:00`.
+One session updates the page, and it needs three things: to publish artifacts, Python, and `gh` with read access to the repositories. When the session that talks to the user lacks one of them (a project's chat usually has no GitHub), a session that has them keeps the page and, after the update before the hour, sends the poster two or three lines (what changed, what the user has to do, the finish). The poster writes to the user at `:00`.
 
 ## Set up, once per project
 
@@ -15,12 +15,22 @@ One session updates the page, and it needs three things: to publish artifacts, P
 3. The user's language is not English → `strings.local.json` in the same folder: every key of `strings.en.json` in that language, the same `{placeholders}`, a plural as an object with the language's CLDR forms (`one`, `few`, `many`, `other`).
 4. Run the update below, publish `index.html`, `status.json`, `strings.json`, and `activity.json` as a new private artifact, and write its link and the folder where the next session finds them (`CLAUDE.md` → Project facts → Hourly status, or project memory). Look at the page at a phone's width before the first link goes to the user.
 
-## Update, every hour
+## When to update
+
+- Look for news about every 15 minutes: the status files, then the work that has none. News: a step or a task finished or started, a merge, a blocker, new work, a new estimate, something for the user. Nothing new → no update.
+- About five minutes before every hour, update even without news, so that the page is fresh when the chat line goes out.
+- Schedule the next look before ending the current one, whatever happened in it; an extra update in between never replaces the one before the hour.
+- News on the page is not a message: the chat gets its line at the hour (`hourly-status.md` → When). What the user must know at once is still told at once.
+- The user asks for the status, or waits for it → fresh data first, any work on the page itself later.
+
+The page shows when its data was updated, not when somebody last looked: that would take an update each time.
+
+## Update
 
 1. Read `status.json` again and bring in the status files, by the rules in `hourly-status.md`. Work without a status file counts too.
 2. `python3 -I <kit>/status-dashboard/update.py <folder>`. An error → fix `status.json`; a warning → fix it or know why it is right. It writes `strings.json` and `activity.json` and copies `index.html` when the kit has a newer page. Never edit these three by hand.
 3. Publish the files it names to the **same** artifact, over its current version. Never a new link, never a wider audience: the page names unreleased work. A shared or network folder can lag; wait until the new files are readable.
-4. The chat gets one or two lines: the link, what changed, what is needed from the user. No copy of the page.
+4. At the hour the chat gets one or two lines: the link, what changed, what is needed from the user. No copy of the page.
 
 When all work is finished, paused, or waits on the user: one last update with the epics' new `state`, then stop (`hourly-status.md` → When). While an epic is `running`, the page warns by itself half an hour after a missed update.
 
@@ -34,7 +44,7 @@ Unknown is `null` (a dash on the page), never 0 or a guess; a counter known only
 - `updatedAt`: UTC, `2030-01-31T14:00:00Z`.
 - `hoursLeft`: the text form's 🏁 with one difference: it covers the epics that have an estimate, and the page says how many of all that is. `null` only when none has one. `hoursNote`: what the finish does not include, one sentence.
 - `fromYou`: what the user has to do, `{text, url, linkText, note, when}`. `when: "later"` folds it away under "Needed later"; the rest is needed now. Do not list decisions to review, the page counts them.
-- `news`: what changed since the last update, `{text, url, linkText}`; written anew every time.
+- `news`: what changed in the last hour, `{text, url, linkText}`; drop older items at every update.
 - `epics`, in the order of the page:
   - `id` (constant: the history hangs on it), `name`, `url` of its thread, `note`;
   - `state`: `running`, `waiting` (on the user), `done` (then only `name`, `url`, `note`; drop it after a day);
