@@ -109,7 +109,9 @@ If the kit is missing in a new session, check two things:
 
 ### Hourly status in a claude.ai project
 
-The project chat does not load plugins, so it does not know the hourly status rule. Add a line to the project's instructions: while work runs, post the hourly status described in `https://raw.githubusercontent.com/ddvhn/agent-kit/main/plugins/core/skills/delivering-changes/hourly-status.md`, and read that file before each one. Keep that path stable: projects link to it.
+The project chat does not load plugins, so it does not know the hourly status rule. Add a line to the project's instructions: while work runs, post the hourly status described in `https://raw.githubusercontent.com/ddvhn/agent-kit/main/plugins/core/skills/delivering-changes/hourly-status.md`, and read that file before each one. Keep that path stable: projects link to it, and to `dashboard.md` and `status-dashboard/` beside it.
+
+The status is a dashboard by default: a private page at one link, updated every hour. The project chat has no GitHub access, so let a thread keep the page and the chat post the line with the link; write "as text" in the instructions to get the message instead.
 
 ### Weekly process retro in a claude.ai project
 
@@ -131,6 +133,7 @@ This is the kit repository's own process, not the branch model projects follow (
    - the `careful` hook blocking and allowing sample commands; every rule printed by a SessionStart and a SubagentStart hook, identical `print-rule.sh` copies, subagent matchers naming real agents;
    - agent tools: `architect`, `developer`, and `reviewer` can load skills, `architect` cannot start agents, `reviewer`, `manual-qa`, `ux-designer`, `cost-analyst`, and `process-analyst` cannot edit (the designer and the analysts write only their own outputs);
    - references: no removed paths or names (extend the list in the test when renaming), every referenced skill and `plugin:agent` exists; no project names from `tests/forbidden.local`;
+   - the status dashboard: `update.py` on the example against a fake `gh`, the errors it must refuse, the page's texts;
    - the sync script and the hook outputs against sample repositories, including repository rules and plugin dependencies (a repository enabling only `go` gets `backend` and `core`).
 2. Try changes before pushing, from a repository that uses the kit: `claude --plugin-dir ../agent-kit/plugins/core --plugin-dir ../agent-kit/plugins/flutter` (a Go backend: `core`, `backend`, `go`) (the sync then uses this local kit; or set `AGENT_KIT_DIR`).
 3. Changed the agreement, a rule, a skill or agent description, or a hook? Run the behavior evals (real model calls, not part of pre-commit):

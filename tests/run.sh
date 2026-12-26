@@ -79,6 +79,91 @@ done
 bash "$kit/plugins/core/scripts/pr-flow-report.sh" foo >/dev/null 2>&1; [ $? -eq 2 ] && ok "pr-flow-report refuses a bad repository name" || bad "pr-flow-report accepted a bad repository name"
 rm -rf "$pf"
 
+# status-dashboard against a fake gh: #1 is merged, #2 is a release (left out), task/bar waits
+# for a merge, task/old is abandoned; a merge commit and a commit seen twice count once at most.
+sd=$(mktemp -d); dash="$kit/plugins/core/skills/delivering-changes/status-dashboard"; mkdir "$sd/bin" "$sd/board"
+cat > "$sd/bin/gh" <<'GH'
+#!/usr/bin/env python3
+import base64, datetime, json, os, sys
+if os.environ.get("GH_DOWN"): sys.exit("gh: no network")
+START = datetime.datetime.fromtimestamp(int(os.environ["GH_START"]), datetime.timezone.utc)  # one clock for all calls: a commit is known by its time
+def ago(h): return (START - datetime.timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M:%SZ")
+def commit(line, h, parents=1): return {"commit": {"author": {"date": ago(h)}, "message": line + "\n\nbody"}, "parents": [{}] * parents}
+def pull(n, head, merged): return {"number": n, "updated_at": ago(1), "merged_at": merged and ago(merged), "head": {"ref": head}}
+path = sys.argv[-1]
+if "/backend/contents/" in path: sys.exit("gh: Not Found (HTTP 404)")
+if "/backend/" in path: out = {"commits": []} if "/compare/" in path else []
+elif "/pulls?" in path: out = [pull(1, "task/foo", 3), pull(2, "develop", 2)]
+elif "/pulls/1/commits" in path: out = [commit("Add foo", 5), commit("Merge develop", 4, 2)]
+elif "/branches?" in path: out = [{"name": n} for n in ("develop", "main", "task/foo", "task/bar", "task/old")]
+elif "...task%2Ffoo?" in path: out = {"commits": [commit("Add foo", 5)]}
+elif "...task%2Fbar?" in path: out = {"commits": [commit("Add foo", 5), commit("Add bar", 30), commit("Test bar", 6)]}
+elif "...task%2Fold?" in path: out = {"commits": [commit("Old", 300)]}
+elif "/contents/docs/decisions.md?ref=develop" in path:
+    out = {"content": base64.b64encode(b"Status: for review\n| a | for review |\n| b | confirmed |\n| c | for review |\n").decode()}
+else: sys.exit("unexpected " + path)
+print(json.dumps(out))
+GH
+chmod +x "$sd/bin/gh"
+sdstart=$(date +%s)
+board() { # python that changes the example status `d`, then the update
+  python3 - "$dash/status.example.json" "$sd/board/status.json" "$1" <<'PY'
+import datetime, json, sys
+d = json.load(open(sys.argv[1]))
+now = datetime.datetime.now(datetime.timezone.utc)
+d["updatedAt"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+d["repositories"] = [{"name": "acme/app", "label": "app"}, {"name": "acme/backend"}]
+exec(sys.argv[3])
+json.dump(d, open(sys.argv[2], "w"))
+PY
+  dout=$(GH_START=$sdstart PATH="$sd/bin:$PATH" python3 -I "$dash/update.py" "$sd/board" 2>&1); dcode=$?
+}
+says() { [ "$dcode" -eq "$1" ] && echo "$dout" | grep -qF -- "$2" && ok "status-dashboard: $3" || { bad "status-dashboard: $3"; echo "$dout"; }; }
+holds() { python3 - "$sd/board/activity.json" "$1" <<'PY' && ok "status-dashboard: $2" || bad "status-dashboard: $2"
+import json, sys
+a = json.load(open(sys.argv[1])); hours = list(a["hours"].values())
+total = lambda k: sum(h.get(k, 0) for h in hours); last = [h for h in hours if "left" in h][-1]
+sys.exit(not eval(sys.argv[2]))
+PY
+}
+board ""; says 0 "index.html (new version" "the example passes, the page is copied"
+holds 'total("commits") == 4 and total("prs") == 1' "counts each commit once, without merges and releases"
+holds 'a["unmerged"]["commits"] == 2 and a["review"] == [{"label": "app", "count": 2, "url": "https://github.com/acme/app/blob/develop/docs/decisions.md"}]' "counts what waits for a merge and for a review; a missing log is no error"
+holds 'last["agents"] == 3 and last["blockersOpen"] == 1 and last["left"] == {"export": 3, "import": 3.5}' "keeps agents, blockers, and the estimates of whole epics"
+board ""; [ "$dcode" -eq 0 ] && ! echo "$dout" | grep -q "index.html" && ok "status-dashboard: an unchanged page is not published again" || bad "status-dashboard: unchanged page"
+holds 'total("commits") == 4' "a second run in the hour counts nothing twice"
+GH_DOWN=1 board 'd["epics"][0]["agents"] = "2+"'; says 0 "keep the old ones" "works without GitHub"
+holds 'total("commits") == 4 and last["agents"] == "3+"' "without GitHub the history stays and the snapshot is new"
+board 'd["epics"][0]["agents"] = 5'; says 0 "5 agents but 2 running steps" "warns when agents and running steps differ"
+board 'd["language"] = "fi"'; says 0 "the page is in English" "warns about a missing translation"
+while IFS='|' read -r change message; do board "$change"; says 1 "$message" "refuses: $message"; done <<'CASES'
+d["hoursLeft"] = 3|less than this epic's upper bound
+d["updatedAt"] = "2020-01-01T00:00:00Z"|min away from now
+d["epics"][0]["counters"].pop("rounds")|counter rounds is missing
+d["epics"][0]["counters"]["prs"] = "many"|prs must be a whole number
+d["epics"][0]["left"] = [3, 1]|left must be null or [min, max]
+d["epics"][1]["id"] = "export"|id must be unique
+d["epics"][1]["after"] = "gone"|after must be the id of another epic
+d["epics"][0].pop("sourceAt")|sourceAt must say
+d.pop("title")|title is missing
+CASES
+python3 - "$dash" <<'PY' && ok "status-dashboard: the page and strings.en.json use the same texts" || bad "status-dashboard: texts"
+import json, pathlib, re, sys
+folder = pathlib.Path(sys.argv[1]); page = (folder / "index.html").read_text(); texts = json.loads((folder / "strings.en.json").read_text())
+script = page[page.index("<script>"):]
+unused = [k for k in texts if not re.search(rf"'{k}'|\btexts\.{k}\b", script)]
+unknown = [k for call in re.findall(r"\b(?:t|text|counts|cell)\((?:[^()'`]*\?)?'(\w+)'", script) for k in [call] if k not in texts]
+if unused or unknown: print("unused:", unused, "unknown:", unknown)
+sys.exit(bool(unused or unknown))
+PY
+if command -v node >/dev/null 2>&1; then
+  sed -n '/^<script>$/,/^<\/script>$/p' "$dash/index.html" | sed '1d;$d' > "$sd/page.js"
+  node --check "$sd/page.js" 2>/dev/null && ok "status-dashboard: page script syntax" || bad "status-dashboard: page script syntax"
+else
+  skip "status-dashboard: page script syntax (no node)"
+fi
+rm -rf "$sd"
+
 # check-pr-evidence in a throwaway repository: two logic files, a unit suite, a
 # browser file, and an end-to-end suite that use them.
 ev=$(mktemp -d)
