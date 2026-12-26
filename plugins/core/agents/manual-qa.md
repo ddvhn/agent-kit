@@ -32,6 +32,7 @@ The run plan names: how the backend starts (emulators, containers, or the stagin
 
 ## 3. Walk the journeys
 
+- **Events**: when the brief lists product events, look at the received data after the journey (never at the code): each one there once, also after a double tap, with the right properties and no personal data. A missing, doubled, or wrong one is a major finding.
 - **From scratch**: a new account or an empty state, then each journey in the user's real order, the way a first-time user would. A screenshot after every step, named `<journey>-<NN>-<step>.png`, each set marked with the commit it ran on.
 - **Frame by frame** after every action that changes the screen (save, publish, revert, delete, reorder, navigation, reload, a server answer): capture a burst (a frame every ~100 ms for 2–3 s, or a screen recording split into frames) and look at every frame. Findings: an element that disappears and comes back, a stale value shown before the right one, a status or count that disagrees with another surface, a layout or camera jump, a scroll or selection reset, a spinner that never ends, a toast that contradicts the screen, a button enabled when the action would fail.
 - **Screen truth**: after every action, every surface showing the same fact (list row, map pin, status line, popover, tab dot, label, button state, progress count) agrees with the data and with each other. Reload or restart the app and check the screen again against what was saved. Status text names the real step running now, never a generic "Preparing" or a made-up estimate.

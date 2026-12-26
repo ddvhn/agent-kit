@@ -1,0 +1,9 @@
+{
+  "name": "marketing",
+  "displayName": "Agent Kit Marketing",
+  "description": "Growth by metrics for any product: a marketer subagent (never spends, publishes, or messages people) and skills for a growth audit, user research, the growth plan with channels, budget, and ranked orders for developers, metrics and events, and small A/B/C tests with a calculator for size, result, and stop rule.",
+  "dependencies": [
+    "core"
+  ],
+  "repository": "https://github.com/ddvhn/agent-kit"
+}

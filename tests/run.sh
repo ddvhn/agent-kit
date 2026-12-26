@@ -297,6 +297,50 @@ evidence "$egood" nowhere; expect "refuses an unknown base" 2 ""
 rm -rf "$ev"
 rm -rf "$tu"
 
+echo "Growth calculator"
+if command -v python3 >/dev/null 2>&1; then
+  calc="$kit/plugins/marketing/skills/running-growth-tests/experiment.py"
+  calculates() { # calculates <text the output must hold> <arguments>
+    want=$1; shift
+    got=$(python3 -B "$calc" "$@" 2>&1)
+    echo "$got" | grep -qF -- "$want" && ok "experiment $1: $want" || { bad "experiment $*: no '$want'"; echo "$got"; }
+  }
+  silent() { # silent <text the output must not hold> <arguments>
+    want=$1; shift
+    python3 -B "$calc" "$@" 2>&1 | grep -qF -- "$want" && bad "experiment $*: says '$want'" || ok "experiment $1: does not say '$want'"
+  }
+  calculates "13914 people per variant, 27828 in all" size --base 3% --lift 20%
+  calculates "1962 people per variant" size --base 5% --lift 50% --variants 3
+  calculates "6 week(s)" size --base 5% --lift 50% --variants 3 --per-day 150
+  calculates "cannot show any lift" size --base 5% --variants 3 --people 9
+  calculates "125 people per variant" size --base 5% --variants 3 --budget 150 --cost 0.4
+  calculates "--budget needs --cost" size --base 5% --budget 150
+  calculates "above 100%" size --base 60% --lift 80%
+  calculates "at least 2 variants" size --base 5% --lift 50% --variants 1
+  calculates "B beats A (p 0.0216" read A=100/1000 B=140/1000 C=105/1000 --planned 1000
+  calculates "no proven difference (p 0.0734" read A=10/100 B=20/100 --planned 100
+  calculates "FINISHED WITHOUT A WINNER" read A=80/10000 B=100/10000 C=86/10000 --planned 9000 --split platform
+  calculates "NOT FINISHED" read A=10/100 B=90/100 --planned 500
+  silent "beats" read A=10/100 B=90/100 --planned 500
+  calculates "B beats A" read A=10/100 B=90/100 --planned 500 --looks 3
+  calculates "BROKEN" read A=10/900 B=90/500 --planned 100
+  silent "beats" read A=10/900 B=90/500 --planned 100
+  calculates "B beats A" read A=10/900 B=90/500 --planned 100 --split platform
+  calculates "no proven difference (p 1," read A=0/500 B=0/500 --planned 500
+  calculates "between 0 and people" read A=5/3 B=1/3 --planned 3
+  calculates "different names" read A=1/3 A=1/3 --planned 3
+  calculates "STOP" stop --spent 45 --target 15 --results 0
+  calculates "stop at 45 spent" stop --spent 40 --target 15 --results 0
+  calculates "stop at 71 spent" stop --spent 60 --target 15 --results 1
+  calculates "week 2 after: 19, above normal" trend --before 12,14,13,11,13,12 --after 13,19
+  calculates "NO VISIBLE CHANGE" trend --before 12,14,13,11,13,12 --after 13,15
+  calculates "at least 6 weeks" trend --before 12,14 --after 13
+  calculates "the most one arrival may cost: 0.2" price --margin 1.2 --real 25% --brings 0.25 --give 50%
+  calculates "below 1" price --margin 1.2 --real 25% --brings 1
+else
+  skip "growth calculator (python3 not installed)"
+fi
+
 echo "Skills, agents, rules"
 names=
 for f in "$kit"/plugins/*/skills/*/SKILL.md; do
@@ -398,6 +442,8 @@ tools core/agents/architect tools | grep -qxE 'Agent|Task' && bad "architect can
 tools core/agents/ux-designer tools | grep -qxE 'Edit' && bad "ux-designer can edit" || ok "ux-designer has no Edit"
 tools core/agents/cost-analyst tools | grep -qxE 'Edit' && bad "cost-analyst can edit" || ok "cost-analyst has no Edit"
 tools core/agents/process-analyst tools | grep -qxE 'Edit|Agent|Task' && bad "process-analyst can edit or start agents" || ok "process-analyst has no Edit, starts no agents"
+tools marketing/agents/marketer tools | grep -qxE 'Edit|Agent|Task|mcp__.*' && bad "marketer can edit, start agents, or use connected accounts" || ok "marketer has no Edit, no agents, no connected accounts"
+tools marketing/agents/marketer tools | grep -qx Skill && ok "marketer can load skills" || bad "marketer has no Skill tool"
 [ "$(tools core/agents/manual-qa disallowedTools | grep -cxE 'Edit|Write')" = 2 ] && ok "manual-qa cannot edit" || bad "manual-qa must disallow Edit and Write"
 
 echo "References"
@@ -410,7 +456,7 @@ stale=$(echo "$text" | xargs grep -nE "$removed")
 skills=$(find "$kit"/plugins/*/skills -mindepth 1 -maxdepth 1 -type d -exec basename {} \;)
 missing=$(echo "$text" | xargs grep -ohE '`[a-z]+ing-[a-z-]+`' | tr -d '`' | sort -u | while read -r ref; do echo "$skills" | grep -qx "$ref" || echo "$ref"; done)
 [ -z "$missing" ] && ok "every referenced skill exists" || bad "referenced skills that do not exist: $(echo $missing)"
-missing=$(echo "$text" | xargs grep -ohE '`(core|flutter|firebase-functions|backend|go):[a-z-]+`' | tr -d '`' | sort -u | while read -r ref; do
+missing=$(echo "$text" | xargs grep -ohE '`(core|flutter|firebase-functions|backend|go|marketing):[a-z-]+`' | tr -d '`' | sort -u | while read -r ref; do
   p=${ref%%:*}; n=${ref#*:}
   [ -f "$kit/plugins/$p/agents/$n.md" ] || [ -d "$kit/plugins/$p/skills/$n" ] || echo "$ref"
 done)
@@ -506,6 +552,7 @@ mkdir -p "$tmp/empty"
 for dir in "$kit"/plugins/*/; do
   plugin=$(basename "$dir")
   [ "$plugin" = core ] && continue
+  [ -d "$dir/rules" ] || continue # no rules, nothing to print (marketing)
   [ -f "$kit/plugins/$plugin/stack-markers" ] && ok "$plugin: has stack-markers" || bad "$plugin: no stack-markers"
   rule=$(basename "$(ls "$kit/plugins/$plugin/rules/"*.md | head -1)" .md)
   [ -n "$(CLAUDE_PROJECT_DIR="$stacks" bash "$kit/plugins/$plugin/scripts/print-rule.sh" "$rule")" ] \
@@ -540,6 +587,7 @@ out=$(CLAUDE_PROJECT_DIR="$stacks" bash "$kit/plugins/core/scripts/print-nested-
 for dir in "$kit"/plugins/*/; do
   plugin=$(basename "$dir")
   hooks="$kit/plugins/$plugin/hooks/hooks.json"
+  [ -f "$hooks" ] || continue
   while IFS= read -r cmd; do
     out=$(CLAUDE_PROJECT_DIR="$stacks" CLAUDE_PLUGIN_ROOT="$kit/plugins/$plugin" bash -c "$cmd")
     { echo "$out" | head -1 | grep -q '^# ' && ! echo "$out" | grep -qE '^(paths|description):'; } \

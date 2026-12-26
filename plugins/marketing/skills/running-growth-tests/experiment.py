@@ -1,0 +1,327 @@
+#!/usr/bin/env python3
+"""The arithmetic of growth tests, so that no agent does it from memory. Standard library only.
+
+  size   how many people each variant needs, or what a budget can detect
+  read   the result of an A/B/C test: is there a difference
+  stop   may an ad with too few results be switched off already
+  trend  is a week after a release outside the normal ups and downs
+  price  the most one arrival may cost
+
+Run `experiment.py <command> --help`. Percentages are written 3% or 0.03.
+"""
+import argparse
+import math
+import sys
+from itertools import combinations
+from statistics import NormalDist
+
+NORMAL = NormalDist()
+
+
+def share(text):
+    value = float(text[:-1]) / 100 if text.endswith("%") else float(text)
+    if not 0 < value < 1:
+        raise argparse.ArgumentTypeError(f"{text}: expected a share between 0 and 100%")
+    return value
+
+
+def lift(text):
+    value = float(text[:-1]) / 100 if text.endswith("%") else float(text)
+    if value <= 0:
+        raise argparse.ArgumentTypeError(f"{text}: expected a lift above 0")
+    return value
+
+
+def positive(text):
+    value = float(text)
+    if not 0 < value < math.inf:
+        raise argparse.ArgumentTypeError(f"{text}: expected a number above 0")
+    return value
+
+
+def whole(text):
+    value = int(text)
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"{text}: expected 1 or more")
+    return value
+
+
+def count(text):
+    value = int(text)
+    if value < 0:
+        raise argparse.ArgumentTypeError(f"{text}: expected 0 or more")
+    return value
+
+
+def numbers(text):
+    values = [float(part) for part in text.split(",")]
+    if not all(math.isfinite(value) for value in values):
+        raise argparse.ArgumentTypeError(f"{text}: expected numbers")
+    return values
+
+
+def variant(text):
+    name, _, counts = text.partition("=")
+    results, _, people = counts.partition("/")
+    try:
+        results, people = int(results), int(people)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{text}: expected NAME=RESULTS/PEOPLE")
+    if not name or people < 1 or not 0 <= results <= people:
+        raise argparse.ArgumentTypeError(f"{text}: results must be between 0 and people")
+    return name, results, people
+
+
+def percent(value):
+    return f"{value * 100:.3g}%"
+
+
+def pairs(variants):
+    return variants * (variants - 1) // 2
+
+
+def people_needed(base, better, alpha, power):
+    """Per variant, two-sided test of two shares."""
+    middle = (base + better) / 2
+    noise = NORMAL.inv_cdf(1 - alpha / 2) * math.sqrt(2 * middle * (1 - middle))
+    signal = NORMAL.inv_cdf(power) * math.sqrt(base * (1 - base) + better * (1 - better))
+    return math.ceil(((noise + signal) / (better - base)) ** 2)
+
+
+def smallest_lift(base, people, alpha, power):
+    """The smallest lift that `people` per variant can show, or None."""
+    low, high = 0.0, 1 / base - 1
+    if people_needed(base, base * (1 + high) - 1e-12, alpha, power) > people:
+        return None
+    for _ in range(60):
+        middle = (low + high) / 2
+        if people_needed(base, base * (1 + middle), alpha, power) > people:
+            low = middle
+        else:
+            high = middle
+    return high
+
+
+def size(args):
+    if args.variants < 2:
+        sys.exit("size: a test needs at least 2 variants")
+    alpha = args.alpha / pairs(args.variants) / args.looks
+    setting = (f"{args.variants} variants, {args.looks} look(s), "
+               f"{percent(args.alpha)} false alarms, {percent(args.power)} power")
+    if args.people:
+        per_variant = args.people // args.variants
+    elif args.budget:
+        if not args.cost:
+            sys.exit("size: --budget needs --cost, the price of one person entering the test")
+        per_variant = int(args.budget / args.cost) // args.variants
+    else:
+        if not args.lift:
+            sys.exit("size: give --lift, or --people, or --budget with --cost")
+        better = args.base * (1 + args.lift)
+        if better >= 1:
+            sys.exit(f"size: a lift of {percent(args.lift)} on {percent(args.base)} is above 100%")
+        per_variant = people_needed(args.base, better, alpha, args.power)
+        total = per_variant * args.variants
+        print(f"{per_variant} people per variant, {total} in all, to see "
+              f"{percent(args.base)} become {percent(better)} ({setting})")
+        if args.cost:
+            print(f"cost: {total * args.cost:.0f} at {args.cost:g} per person")
+        if args.per_day:
+            days = math.ceil(total / args.per_day)
+            print(f"time: {days} days at {args.per_day:g} people a day; plan whole weeks, "
+                  f"so {max(1, math.ceil(days / 7))} week(s)")
+        return
+    if per_variant < 1:
+        sys.exit("size: less than one person per variant")
+    found = smallest_lift(args.base, per_variant, alpha, args.power)
+    shown = (f"the smallest lift it can show is {percent(found)} "
+             f"({percent(args.base)} to {percent(args.base * (1 + found))})"
+             if found else "it cannot show any lift: measure an earlier step or ask people instead")
+    print(f"{per_variant} people per variant: {shown} ({setting})")
+
+
+def interval(results, people):
+    """Wilson 95% interval of a share."""
+    z = NORMAL.inv_cdf(0.975)
+    rate = results / people
+    scale = 1 + z * z / people
+    middle = (rate + z * z / (2 * people)) / scale
+    half = z * math.sqrt(rate * (1 - rate) / people + z * z / (4 * people * people)) / scale
+    return max(0.0, middle - half), min(1.0, middle + half)
+
+
+def fisher(a, n, b, m):
+    """Two-sided Fisher exact test: how often equal variants differ at least this much."""
+    def log_choose(top, bottom):
+        return math.lgamma(top + 1) - math.lgamma(bottom + 1) - math.lgamma(top - bottom + 1)
+
+    total = a + b
+    whole_set = log_choose(n + m, total)
+    chances = {x: math.exp(log_choose(n, x) + log_choose(m, total - x) - whole_set)
+               for x in range(max(0, total - m), min(n, total) + 1)}
+    seen = chances[a]
+    return min(1.0, math.fsum(chance for chance in chances.values() if chance <= seen * (1 + 1e-7)))
+
+
+def uneven(people):
+    """How likely an equal split gives groups this uneven (chi-square, any number of groups)."""
+    expected = sum(people) / len(people)
+    x = sum((n - expected) ** 2 for n in people) / expected
+    k = len(people) - 1
+    if x == 0:
+        return 1.0
+    # Upper tail by recurrence: k = 1 and k = 2 have closed forms, each step adds 2.
+    if k % 2:
+        tail, step = math.erfc(math.sqrt(x / 2)), 1
+    else:
+        tail, step = math.exp(-x / 2), 2
+    while step < k:
+        tail += math.exp((step / 2) * math.log(x / 2) - x / 2 - math.lgamma(step / 2 + 1))
+        step += 2
+    return min(1.0, tail)
+
+
+def read(args):
+    variants = args.variants
+    if len(variants) < 2 or len({name for name, _, _ in variants}) != len(variants):
+        sys.exit("read: give at least 2 variants with different names")
+    for name, results, people in variants:
+        low, high = interval(results, people)
+        print(f"{name}: {results} of {people} = {percent(results / people)}, "
+              f"likely {percent(low)} to {percent(high)}")
+    if args.split == "equal":
+        chance = uneven([people for _, _, people in variants])
+        if chance < 0.001:
+            print("BROKEN: the groups are too uneven for an equal split; find the bug in the "
+                  "assignment or the tracking before reading anything else")
+            return
+    short = [name for name, _, people in variants if people < args.planned]
+    if short and args.looks == 1:
+        print(f"NOT FINISHED: {', '.join(short)} below the planned {args.planned} people; "
+              "no winner may be named yet")
+        return
+    limit = args.alpha / args.looks
+    compared = sorted((fisher(a[1], a[2], b[1], b[2]), a, b) for a, b in combinations(variants, 2))
+    adjusted, proven = 0.0, 0
+    for index, (chance, a, b) in enumerate(compared):
+        adjusted = max(adjusted, min(1.0, chance * (len(compared) - index)))  # Holm
+        better, worse = (a, b) if a[1] / a[2] >= b[1] / b[2] else (b, a)
+        real = adjusted <= limit
+        proven += real
+        verdict = f"{better[0]} beats {worse[0]}" if real else f"{a[0]} and {b[0]}: no proven difference"
+        print(f"{verdict} (p {adjusted:.3g}, limit {limit:.3g})")
+    if short and not proven:
+        print(f"NOT FINISHED: go on to the planned {args.planned} people")
+    elif not proven:
+        print("FINISHED WITHOUT A WINNER: do not extend the test; take the cheaper variant or "
+              "test a bigger difference")
+    else:
+        print("The winner's rate is usually a little lucky: expect less when it runs alone.")
+
+
+def few_or_less(results, expected):
+    """Chance of at most `results` when `expected` were due (Poisson)."""
+    return math.fsum(math.exp(k * math.log(expected) - expected - math.lgamma(k + 1))
+                     for k in range(results + 1))
+
+
+def stop(args):
+    due = args.spent / args.target
+    chance = few_or_less(args.results, due)
+    print(f"{args.spent:g} spent, {args.results} result(s); an ad that meets the target of "
+          f"{args.target:g} has {due:.3g} by now and this few in {percent(chance)} of cases")
+    if chance <= args.risk:
+        print("STOP: too few to be on target")
+        return
+    low, high = due, due + 10 * (args.results + 3)
+    for _ in range(60):
+        middle = (low + high) / 2
+        low, high = (middle, high) if few_or_less(args.results, middle) > args.risk else (low, middle)
+    print(f"GO ON: with no further result, stop at {high * args.target:.0f} spent")
+
+
+def trend(args):
+    before = args.before
+    if len(before) < 6:
+        sys.exit("trend: give at least 6 weeks before the release")
+    middle = sum(before) / len(before)
+    moves = [abs(b - a) for a, b in zip(before, before[1:])]
+    reach = 2.66 * sum(moves) / len(moves)  # limits of a process behaviour (XmR) chart
+    low, high = middle - reach, middle + reach
+    print(f"before: average {middle:.4g}, normal weeks lie between {low:.4g} and {high:.4g}")
+    outside = [value for value in args.after if not low <= value <= high]
+    for number, value in enumerate(args.after, 1):
+        place = "above normal" if value > high else "below normal" if value < low else "normal"
+        print(f"week {number} after: {value:g}, {place}")
+    print("CHANGED: something moved it; the release is one candidate, check what else happened"
+          if outside else "NO VISIBLE CHANGE: the weeks after look like the weeks before")
+
+
+def price(args):
+    if not 0 <= args.brings < 1:
+        sys.exit("price: --brings must be from 0 to below 1; a loop above 1 does not last, take a cautious value")
+    together = 1 / (1 - args.brings)
+    worth = args.margin * args.real * together
+    print(f"one arrival becomes {together:.3g} arrivals with the people it brings and is worth {worth:.4g}")
+    print(f"the most one arrival may cost: {worth * args.give:.4g}")
+    print(f"the most one real user may cost: {args.margin * args.give:.4g}, counted together with the invited ones")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest="command", required=True)
+
+    def command(name, run, text):
+        added = commands.add_parser(name, help=text, description=text)
+        added.set_defaults(run=run)
+        return added
+
+    def common(added):
+        added.add_argument("--alpha", type=share, default=0.05, help="false alarms accepted, default 5%%")
+        added.add_argument("--looks", type=whole, default=1,
+                           help="how many times the result will be read, the last one included")
+
+    one = command("size", size, "How many people a test needs, or what a budget can detect")
+    one.add_argument("--base", type=share, required=True, help="today's share of people who do it")
+    one.add_argument("--lift", type=lift, help="the smallest relative gain worth finding, e.g. 30%%")
+    one.add_argument("--variants", type=whole, default=2)
+    one.add_argument("--power", type=share, default=0.8)
+    one.add_argument("--cost", type=positive, help="price of one person entering the test")
+    one.add_argument("--per-day", type=positive, help="people entering the test a day, all variants")
+    limit = one.add_mutually_exclusive_group()
+    limit.add_argument("--budget", type=positive, help="instead of --lift: what this money can show")
+    limit.add_argument("--people", type=whole, help="instead of --lift: what this many people can show")
+    common(one)
+
+    one = command("read", read, "Compare the variants of a test")
+    one.add_argument("variants", nargs="+", type=variant, metavar="NAME=RESULTS/PEOPLE")
+    one.add_argument("--planned", type=whole, required=True, help="people per variant fixed before the start")
+    one.add_argument("--split", choices=["equal", "platform"], default="equal",
+                     help="platform: an ad platform chose who saw what")
+    common(one)
+
+    one = command("stop", stop, "May an ad with too few results be switched off")
+    one.add_argument("--spent", type=positive, required=True)
+    one.add_argument("--target", type=positive, required=True, help="highest acceptable cost of one result")
+    one.add_argument("--results", type=count, required=True)
+    one.add_argument("--risk", type=share, default=0.05, help="chance of stopping a good ad, default 5%%")
+
+    one = command("trend", trend, "Is a week after a change outside the normal range")
+    one.add_argument("--before", type=numbers, required=True, help="weekly values, oldest first: 12,14,13")
+    one.add_argument("--after", type=numbers, required=True)
+
+    one = command("price", price, "The most one arrival may cost")
+    one.add_argument("--margin", type=positive, required=True,
+                     help="what one real user leaves after fees and running costs, over a stated time")
+    one.add_argument("--real", type=share, required=True, help="share of arrivals who become real users")
+    one.add_argument("--brings", type=float, default=0.0,
+                     help="further arrivals one arrival brings by invitations (K), default 0")
+    one.add_argument("--give", type=lift, default=1.0,
+                     help="share of that worth we are ready to spend, default 100%%")
+
+    args = parser.parse_args()
+    args.run(args)
+
+
+if __name__ == "__main__":
+    main()
