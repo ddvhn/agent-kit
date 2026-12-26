@@ -51,8 +51,8 @@ States: `idea` → `approved` → `running` → `decided`. Ideas are ordered by 
 ## 4. Reading it
 
 1. Counts from the project's own data; the platform's own numbers only beside them.
-2. `read` with the planned size and the same `--looks` and `--alpha` as in `size`. It refuses to name a winner in an unfinished test and in one with uneven groups.
-3. Then the numbers that must not get worse, and the size of the gain with its range: is it worth keeping?
+2. `read` with the planned size and the same `--looks` and `--alpha` as in `size`. Nobody fixed a size before the start → leave `--planned` out: it gives ranges only, and the answer is "we cannot name a winner, here is what is still possible and the test that would tell"; never invent a plan afterwards. It says which rate is higher, not which is better: for complaints or refunds higher is worse. It refuses to name a winner in an unfinished test and in one with uneven groups.
+3. Then the numbers that must not get worse, and the gain with its likely range (`read` prints it per pair): is the low end worth keeping?
 4. Groups inside the result (country, device, channel) that were not on the card are ideas for the next test, never a result.
 5. Write the decision and the lesson, also for losers. Most tests do not win; a log without losers is not honest.
 
@@ -64,6 +64,6 @@ The winner becomes A. Make two variants of it, each changing one thing (the prom
 
 - Tests "won" three times in a row by ever smaller things while the main metric stands still: the tests are about the wrong step. Take the step of the funnel that loses the most people.
 - The variant with the most clicks often brings the people who leave first: read the deeper step too, even when it is only a count.
-- "No proven difference" is not "they are equal": give the range that is still possible.
+- "No proven difference" is not "they are equal": give the likely range of the difference.
 - Two tests on the same people and the same step disturb each other: one at a time there.
 - In a product used in groups, split by group, not by person, and count groups: friends talk, and members of one group see each other's version.

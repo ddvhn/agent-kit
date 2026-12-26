@@ -7,8 +7,6 @@ description: "Growth plan: positioning, what a user may cost, channels, ad budge
 
 For a new product, a launch, or "how do we grow?". Before it: the weakest step (`auditing-growth`) and the portrait (`researching-users`); when they do not exist, make their short version first. The metric list: `measuring-growth`. Tests: `running-growth-tests`.
 
-Rules of a platform (formats, limits, minimum budget, what may be advertised, prices) change: read its current official page every time and note the date. Numbers from blogs and agencies are only a reason to test.
-
 ## The plan
 
 At most 150 lines; the user decides from the first page.

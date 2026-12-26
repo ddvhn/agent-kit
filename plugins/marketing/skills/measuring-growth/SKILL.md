@@ -46,7 +46,7 @@ From strongest to weakest; use the strongest the project can afford and name it 
 1. **A split**: the feature behind a flag, shown to half (`running-growth-tests`).
 2. **A staged rollout**: compare those who have it with those who do not yet, in the same days.
 3. **Cohorts**: people who came in the weeks after against the weeks before, the same number of days each.
-4. **The trend**: `experiment.py trend` (`running-growth-tests`) with at least six weeks before. A week inside the normal range says nothing changed that can be seen.
+4. **The trend**: `experiment.py trend` (`running-growth-tests`) with at least six weeks before, eight or more if they exist, and at most half as many after. It carries the path of those weeks on, growth included, and asks whether the weeks after left it. Fix the number of weeks after in advance and give them all in one call; repeating it every week brings false alarms. "No visible change" means only that the effect is smaller than the range.
 
 - The release log gives date and version; every chart and report marks them. Before the release write down which metric should move, in which direction, and when it will be read; a search through all metrics afterwards always finds one that moved.
 - Before/after never proves the cause. List what else happened: season, holidays, ads, price, other releases, a change in the tracking itself.

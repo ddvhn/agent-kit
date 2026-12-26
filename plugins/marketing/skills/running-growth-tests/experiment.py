@@ -4,7 +4,7 @@
   size   how many people each variant needs, or what a budget can detect
   read   the result of an A/B/C test: is there a difference
   stop   may an ad with too few results be switched off already
-  trend  is a week after a release outside the normal ups and downs
+  trend  did the weeks after a release leave the path of the weeks before
   price  the most one arrival may cost
 
 Run `experiment.py <command> --help`. Percentages are written 3% or 0.03.
@@ -27,9 +27,13 @@ def share(text):
 
 def lift(text):
     value = float(text[:-1]) / 100 if text.endswith("%") else float(text)
-    if value <= 0:
+    if not 0 < value < math.inf:
         raise argparse.ArgumentTypeError(f"{text}: expected a lift above 0")
     return value
+
+
+def portion(text):
+    return 1.0 if text in ("100%", "1", "1.0") else share(text)
 
 
 def positive(text):
@@ -72,6 +76,13 @@ def variant(text):
     return name, results, people
 
 
+def money(value):
+    """Two decimals below 100, always rounded up; tiny prices keep two digits."""
+    digits = max(0, 2 if value < 100 else 0, 1 - math.floor(math.log10(value)))
+    scale = 10 ** digits
+    return f"{math.ceil(value * scale - 1e-6) / scale:.{digits}f}"
+
+
 def percent(value):
     return f"{value * 100:.3g}%"
 
@@ -105,6 +116,8 @@ def smallest_lift(base, people, alpha, power):
 def size(args):
     if args.variants < 2:
         sys.exit("size: a test needs at least 2 variants")
+    if args.lift and (args.people or args.budget):
+        sys.exit("size: give either --lift, or --people, or --budget")
     alpha = args.alpha / pairs(args.variants) / args.looks
     setting = (f"{args.variants} variants, {args.looks} look(s), "
                f"{percent(args.alpha)} false alarms, {percent(args.power)} power")
@@ -125,7 +138,7 @@ def size(args):
         print(f"{per_variant} people per variant, {total} in all, to see "
               f"{percent(args.base)} become {percent(better)} ({setting})")
         if args.cost:
-            print(f"cost: {total * args.cost:.0f} at {args.cost:g} per person")
+            print(f"cost: {money(total * args.cost)} at {args.cost:g} per person")
         if args.per_day:
             days = math.ceil(total / args.per_day)
             print(f"time: {days} days at {args.per_day:g} people a day; plan whole weeks, "
@@ -134,6 +147,11 @@ def size(args):
     if per_variant < 1:
         sys.exit("size: less than one person per variant")
     found = smallest_lift(args.base, per_variant, alpha, args.power)
+    if found and found > 1:  # nothing to plan with: few changes more than double a step
+        print(f"{per_variant} people per variant: too few; only a step that grows {1 + found:.2g} times "
+              f"({percent(args.base)} to {percent(args.base * (1 + found))}) would show. Measure an earlier "
+              f"step or ask people instead ({setting})")
+        return
     shown = (f"the smallest lift it can show is {percent(found)} "
              f"({percent(args.base)} to {percent(args.base * (1 + found))})"
              if found else "it cannot show any lift: measure an earlier step or ask people instead")
@@ -148,6 +166,15 @@ def interval(results, people):
     middle = (rate + z * z / (2 * people)) / scale
     half = z * math.sqrt(rate * (1 - rate) / people + z * z / (4 * people * people)) / scale
     return max(0.0, middle - half), min(1.0, middle + half)
+
+
+def difference(a, n, b, m):
+    """Newcombe 95% interval of the difference b/m - a/n."""
+    rate_a, rate_b = a / n, b / m
+    (low_a, high_a), (low_b, high_b) = interval(a, n), interval(b, m)
+    gap = rate_b - rate_a
+    return (gap - math.hypot(rate_b - low_b, high_a - rate_a),
+            gap + math.hypot(high_b - rate_b, rate_a - low_a))
 
 
 def fisher(a, n, b, m):
@@ -181,6 +208,12 @@ def uneven(people):
     return min(1.0, tail)
 
 
+def gap_text(a, b):
+    low, high = difference(a[1], a[2], b[1], b[2])
+    return (f"{(b[1] / b[2] - a[1] / a[2]) * 100:+.3g} points, "
+            f"likely {low * 100:+.3g} to {high * 100:+.3g}")
+
+
 def read(args):
     variants = args.variants
     if len(variants) < 2 or len({name for name, _, _ in variants}) != len(variants):
@@ -195,6 +228,12 @@ def read(args):
             print("BROKEN: the groups are too uneven for an equal split; find the bug in the "
                   "assignment or the tracking before reading anything else")
             return
+    if args.planned is None:
+        for a, b in combinations(variants, 2):
+            print(f"{b[0]} minus {a[0]}: {gap_text(a, b)}")
+        print("NO PLAN: no size was fixed before the start, so no winner may be named; the ranges show what is "
+              "still possible. Plan the next test with `size`")
+        return
     short = [name for name, _, people in variants if people < args.planned]
     if short and args.looks == 1:
         print(f"NOT FINISHED: {', '.join(short)} below the planned {args.planned} people; "
@@ -208,15 +247,17 @@ def read(args):
         better, worse = (a, b) if a[1] / a[2] >= b[1] / b[2] else (b, a)
         real = adjusted <= limit
         proven += real
-        verdict = f"{better[0]} beats {worse[0]}" if real else f"{a[0]} and {b[0]}: no proven difference"
-        print(f"{verdict} (p {adjusted:.3g}, limit {limit:.3g})")
+        verdict = (f"{better[0]} is higher than {worse[0]}" if real
+                   else f"{better[0]} and {worse[0]}: no proven difference")
+        print(f"{verdict} (p {adjusted:.3g}, limit {limit:.3g}); {better[0]} minus {worse[0]}: "
+              f"{gap_text(worse, better)}")
     if short and not proven:
         print(f"NOT FINISHED: go on to the planned {args.planned} people")
     elif not proven:
-        print("FINISHED WITHOUT A WINNER: do not extend the test; take the cheaper variant or "
+        print("FINISHED, NO DIFFERENCE PROVEN: do not extend the test; take the cheaper variant or "
               "test a bigger difference")
     else:
-        print("The winner's rate is usually a little lucky: expect less when it runs alone.")
+        print("The best rate is usually a little lucky: expect less when it runs alone.")
 
 
 def few_or_less(results, expected):
@@ -237,24 +278,83 @@ def stop(args):
     for _ in range(60):
         middle = (low + high) / 2
         low, high = (middle, high) if few_or_less(args.results, middle) > args.risk else (low, middle)
-    print(f"GO ON: with no further result, stop at {high * args.target:.0f} spent")
+    print(f"GO ON: with no further result, stop at {money(high * args.target)} spent")
+
+
+def student(chance, freedom):
+    """The value a Student t variable stays below with this chance (above 0.5)."""
+    front = math.exp(math.lgamma((freedom + 1) / 2) - math.lgamma(freedom / 2)) / math.sqrt(freedom * math.pi)
+
+    def below(t, steps=400):  # Simpson's rule after t = sqrt(freedom) * tan(angle)
+        end = math.atan(t / math.sqrt(freedom))
+        width = end / steps
+        heights = [math.cos(i * width) ** (freedom - 1) for i in range(steps + 1)]
+        area = heights[0] + heights[-1] + 4 * sum(heights[1:-1:2]) + 2 * sum(heights[2:-1:2])
+        return 0.5 + front * math.sqrt(freedom) * area * width / 3
+
+    low, high = 0.0, 1.0
+    while below(high) < chance:
+        high *= 2
+    for _ in range(60):
+        middle = (low + high) / 2
+        low, high = (middle, high) if below(middle) < chance else (low, middle)
+    return high
+
+
+def line(values):
+    """Least squares line through weekly values: start, slope, typical miss."""
+    n = len(values)
+    mean_x, mean_y = (n - 1) / 2, sum(values) / n
+    spread = (n * n - 1) * n / 12
+    slope = sum((x - mean_x) * (y - mean_y) for x, y in enumerate(values)) / spread
+    start = mean_y - slope * mean_x
+    misses = sum((y - start - slope * x) ** 2 for x, y in enumerate(values))
+    return start, slope, math.sqrt(misses / (n - 2))
 
 
 def trend(args):
-    before = args.before
-    if len(before) < 6:
+    before, after = args.before, args.after
+    n = len(before)
+    if n < 6:
         sys.exit("trend: give at least 6 weeks before the release")
-    middle = sum(before) / len(before)
-    moves = [abs(b - a) for a, b in zip(before, before[1:])]
-    reach = 2.66 * sum(moves) / len(moves)  # limits of a process behaviour (XmR) chart
-    low, high = middle - reach, middle + reach
-    print(f"before: average {middle:.4g}, normal weeks lie between {low:.4g} and {high:.4g}")
-    outside = [value for value in args.after if not low <= value <= high]
-    for number, value in enumerate(args.after, 1):
+    if len(after) > n / 2:
+        sys.exit("trend: a path can be carried on for at most half as many weeks as it was seen; "
+                 "give more weeks before or fewer after")
+    same = lambda value: value
+    shapes = [(before, same)]
+    if min(before) > 0:  # steady growth in percent is a line in logarithms
+        shapes.append(([math.log(value) for value in before], math.exp))
+
+    def total_miss(shape):
+        start, slope, _ = line(shape[0])
+        return sum((value - shape[1](start + slope * x)) ** 2 for x, value in enumerate(before))
+
+    shapes.sort(key=total_miss)
+    values, back = shapes[0]
+    start, slope, miss = line(values)
+    if miss <= 1e-9 * max(1.0, max(abs(value) for value in values)):
+        sys.exit("trend: the weeks before show no ups and downs at all, so a normal range is unknown; "
+                 "check the data or give more weeks")
+    print(f"the path of the weeks before goes on from {back(start + slope * (n - 1)):.4g}, "
+          + (f"{(math.exp(slope) - 1) * 100:+.2g}% a week" if back is math.exp else f"{slope:+.3g} a week"))
+    # Range for a new week around the path; the false alarms are shared by the weeks after.
+    # Few weeks cannot tell a line from steady percent growth, so a week must leave both.
+    limit = student(1 - args.alpha / len(after) / 2, n - 2)
+    outside = 0
+    for number, value in enumerate(after, 1):
+        x = n - 1 + number
+        reach = limit * math.sqrt(1 + 1 / n + 12 * (x - (n - 1) / 2) ** 2 / (n * (n * n - 1)))
+        ends = []
+        for shape, unscaled in shapes:
+            start, slope, miss = line(shape)
+            ends += [unscaled(start + slope * x - reach * miss), unscaled(start + slope * x + reach * miss)]
+        low, high = min(ends), max(ends)
         place = "above normal" if value > high else "below normal" if value < low else "normal"
-        print(f"week {number} after: {value:g}, {place}")
-    print("CHANGED: something moved it; the release is one candidate, check what else happened"
-          if outside else "NO VISIBLE CHANGE: the weeks after look like the weeks before")
+        outside += place != "normal"
+        print(f"week {number} after: {value:g}, {place} ({low:.4g} to {high:.4g})")
+    print(f"CHANGED: {outside} of {len(after)} week(s) left the path; the release is one candidate, "
+          "check what else happened" if outside else
+          "NO VISIBLE CHANGE: a smaller effect than these ranges cannot be seen this way")
 
 
 def price(args):
@@ -295,7 +395,8 @@ def main():
 
     one = command("read", read, "Compare the variants of a test")
     one.add_argument("variants", nargs="+", type=variant, metavar="NAME=RESULTS/PEOPLE")
-    one.add_argument("--planned", type=whole, required=True, help="people per variant fixed before the start")
+    one.add_argument("--planned", type=whole,
+                     help="people per variant fixed before the start; leave out when nobody fixed it")
     one.add_argument("--split", choices=["equal", "platform"], default="equal",
                      help="platform: an ad platform chose who saw what")
     common(one)
@@ -306,9 +407,12 @@ def main():
     one.add_argument("--results", type=count, required=True)
     one.add_argument("--risk", type=share, default=0.05, help="chance of stopping a good ad, default 5%%")
 
-    one = command("trend", trend, "Is a week after a change outside the normal range")
+    one = command("trend", trend, "Did the weeks after a change leave the path of the weeks before")
     one.add_argument("--before", type=numbers, required=True, help="weekly values, oldest first: 12,14,13")
-    one.add_argument("--after", type=numbers, required=True)
+    one.add_argument("--after", type=numbers, required=True,
+                     help="every whole week since, their number fixed before the change")
+    one.add_argument("--alpha", type=share, default=0.05,
+                     help="false alarms accepted for all weeks after together, default 5%%")
 
     one = command("price", price, "The most one arrival may cost")
     one.add_argument("--margin", type=positive, required=True,
@@ -316,7 +420,7 @@ def main():
     one.add_argument("--real", type=share, required=True, help="share of arrivals who become real users")
     one.add_argument("--brings", type=float, default=0.0,
                      help="further arrivals one arrival brings by invitations (K), default 0")
-    one.add_argument("--give", type=lift, default=1.0,
+    one.add_argument("--give", type=portion, default=1.0,
                      help="share of that worth we are ready to spend, default 100%%")
 
     args = parser.parse_args()
