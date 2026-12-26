@@ -2,6 +2,13 @@
 
 The working agreement → Communication says when it is posted. This file says how it looks and where its numbers come from.
 
+## Form
+
+- **Dashboard** (default): a private page at one link that is updated every hour, and one or two lines in the chat with the link, what changed, and what is needed from the user. How to keep it: `dashboard.md`; read it before the first update.
+- **Text**: the message in Format below. Also the fallback by itself when the environment cannot publish artifacts.
+- The user chooses: `CLAUDE.md` → Project facts → Hourly status (`dashboard` or `text`), or the user's word, which wins and is then written there. Asked for "the status" in the chat → the same form, updated first.
+- When, how things are counted, and where the numbers come from are the same for both.
+
 ## When
 
 - At the start of every hour (`:00`) in the user's current time zone while work runs: an agent, review, check, or deploy in progress, or work that needs nothing from the user. The zone comes from the session context or the user's messages, never from the server clock; it follows the user when they travel. Unknown zone → ask once, UTC meanwhile.
@@ -10,11 +17,11 @@ The working agreement → Communication says when it is posted. This file says h
 - All work finished, paused, or waiting on the user → say so once, with what is needed, and stop; start again when work resumes. With the project's `also while waiting` setting, keep posting every hour while unfinished work waits on the user.
 - Nothing new in the hour → still post, with the reason in one line under the header.
 - A blocker, a finished task, or a question does not wait for the hour.
-- Off or another interval: `CLAUDE.md` → Project facts → Hourly status (`off`, `every 2 hours`, `also while waiting`), or the user's word.
+- Off or another interval: `CLAUDE.md` → Project facts → Hourly status (`text`, `off`, `every 2 hours`, `also while waiting`), or the user's word.
 
 ## Format
 
-In the user's language, plain words, readable on a phone: short lines, no tables, no nested lists.
+The look of the text form; the rules for the counters, steps, and times below hold for the dashboard's fields too. In the user's language, plain words, readable on a phone: short lines, no tables, no nested lists.
 
 ```
 **Status 14:00 (Lisbon)**
@@ -69,7 +76,7 @@ In the user's language, plain words, readable on a phone: short lines, no tables
 
 Never from memory or a guess. The poster reads the epics' status files; it does not ask the leads and wait.
 
-**Each lead keeps one status file per epic**: the title line, the counter line, and the checklist with one line per step as above, each task's own counters included, ready to paste, plus the time of the last update. Each step also has its **start and end time in UTC** (and its pauses), written at the moment the step starts, pauses, and ends, never afterwards from memory; the poster computes every ⏱ from them at the time of posting. Its place: `CLAUDE.md` → Project facts → Status files; default `status/<epic>.md` in the folder the project's sessions share. A single session that also posts the status keeps the same lines in its scratch folder.
+**Each lead keeps one status file per epic**: the title line, the counter line, and the checklist with one line per step as above, each task's own counters included, ready to paste, plus the time of the last update. For the dashboard it also names the epic's thread, branches, the epic it merges after, and what the estimate covers when that is only a part. Each step also has its **start and end time in UTC** (and its pauses), written at the moment the step starts, pauses, and ends, never afterwards from memory; the poster computes every ⏱ from them at the time of posting. Its place: `CLAUDE.md` → Project facts → Status files; default `status/<epic>.md` in the folder the project's sessions share. A single session that also posts the status keeps the same lines in its scratch folder.
 
 - **Write before launching**: update the file first (the new 🤖 count, the tasks as ⏳), then start the agents. A lead that waits on agents cannot answer, so the file must already be right.
 - Update it at once when an agent ends, a review round finishes, a finding is closed, a decision is made, the plan changes, or the epic starts or stops waiting on the user; not only when asked.

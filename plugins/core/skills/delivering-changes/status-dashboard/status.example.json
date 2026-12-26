@@ -1,0 +1,81 @@
+{
+ "title": "Foos, status of the work",
+ "language": "en",
+ "timeZone": "Europe/Lisbon",
+ "zoneName": "Lisbon",
+ "repositories": [
+  {"name": "owner/foo-app", "label": "app"},
+  {"name": "owner/foo-backend", "label": "server"}
+ ],
+ "integrationBranches": ["develop", "main"],
+ "decisionsLog": "docs/decisions.md",
+ "updateEveryHours": 1,
+ "updatedAt": "2030-01-31T14:00:00Z",
+ "hoursLeft": 3.5,
+ "hoursNote": "Ready means merged into develop; the deploy is not included.",
+ "fromYou": [
+  {"text": "Should the export include deleted foos? Recommended: no.", "url": "https://example.com/mockup", "linkText": "Mockup", "note": "The import waits for it."},
+  {"text": "Two test accounts for the manual check.", "when": "later"}
+ ],
+ "news": [
+  {"text": "The export endpoint is merged.", "url": "https://example.com/pull/12", "linkText": "PR 12"}
+ ],
+ "epics": [
+  {
+   "id": "export",
+   "name": "Export of foos",
+   "url": "https://example.com/thread",
+   "state": "running",
+   "agents": 2,
+   "spent": 2,
+   "left": [2, 3],
+   "sourceAt": "2030-01-31T13:55:00Z",
+   "counters": {"commits": 18, "prs": 3, "rounds": 3, "blockersOpen": 1, "blockersFound": 3, "findings": 4, "decisions": 2},
+   "steps": [
+    {"state": "done", "name": "Export endpoint", "who": "developer (Haiku → Sonnet)", "spent": 90, "rounds": 2, "url": "https://example.com/pull/12"},
+    {"state": "now", "name": "Export button, fixing what the review found", "who": "developer (Sonnet)", "spent": 40, "left": [10, 20], "blockers": 1},
+    {"state": "now", "name": "Empty state, error state, retry button", "who": "developer (Sonnet)", "spent": 15, "left": [20, 30]},
+    {"state": "next", "name": "Review of the states", "who": "reviewer (Opus)", "left": [15, 20]},
+    {"state": "next", "name": "Full test run and merge", "who": "project (Opus)", "left": [20, 30]}
+   ]
+  },
+  {
+   "id": "import",
+   "name": "Import of foos",
+   "state": "waiting",
+   "agents": 0,
+   "spent": 1,
+   "left": [2, 3.5],
+   "after": "export",
+   "note": "Waits for your answer about deleted foos.",
+   "sourceAt": "2030-01-31T12:30:00Z",
+   "counters": {"commits": "7+", "prs": 1, "rounds": 1, "blockersOpen": 0, "blockersFound": 0, "findings": 0, "decisions": null},
+   "steps": [
+    {"state": "done", "name": "Import endpoint", "who": "developer (Opus)", "spent": 60},
+    {"state": "next", "name": "Import screen", "who": "developer (Sonnet)", "left": [40, 60]}
+   ]
+  },
+  {
+   "id": "tags",
+   "name": "Quick tags for foos",
+   "state": "running",
+   "agents": 1,
+   "spent": null,
+   "left": [0.5, 1],
+   "scope": "the mockup",
+   "sourceAt": "2030-01-31T13:50:00Z",
+   "counters": {"commits": 0, "prs": 0, "rounds": 0, "blockersOpen": 0, "blockersFound": 0, "findings": 0, "decisions": 0},
+   "steps": [
+    {"state": "now", "name": "Mockup and copy", "who": "ux-designer (Opus)", "spent": 20, "left": [30, 60]},
+    {"state": "next", "name": "Plan and build, after your yes", "who": "architect (Opus), developer (Sonnet)", "left": null}
+   ]
+  },
+  {
+   "id": "search",
+   "name": "Search in foos",
+   "url": "https://example.com/thread",
+   "state": "done",
+   "note": "Merged, took 3 hours."
+  }
+ ]
+}
