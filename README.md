@@ -120,7 +120,7 @@ Ask the project to create a weekly scheduled task that starts a new session, run
 
 ### Weekly growth pass in a claude.ai project
 
-With the `marketing` plugin: once real users arrive, ask the project for a second weekly scheduled task that starts a new session, runs the growth pass (`running-growth-loop`) with `marketing:marketer`, and brings its report to the project chat. The session needs read access to the product's numbers and to the growth log.
+With the `marketing` plugin: once real users arrive, ask the project for a second weekly scheduled task that starts a new session, runs the growth pass (`running-growth-loop`) with `marketing:marketer`, and brings its report to the project chat. The session needs read access to the product's numbers and a growth log that outlives it (a shared project folder or the repository).
 
 ## One-time setup per machine
 

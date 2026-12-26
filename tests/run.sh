@@ -368,7 +368,13 @@ if command -v python3 >/dev/null 2>&1; then
   calculates "WARNING: worse than the goal (2%)" watch --goal 2% --bad high --weeks 12/200
   silent "WARNING" watch --goal 2% --bad high --weeks 0/200
   calculates "give --goal, or --before" watch --weeks 3/20
-  calculates "no usual share" watch --before 0/30 --weeks 3/20
+  calculates "WARNING: worse than the weeks before (0%)" watch --before 0/500 --goal 1% --bad high --weeks 12/200
+  calculates "WARNING: worse than the goal (1%)" watch --before 0/500 --goal 1% --bad high --weeks 12/200
+  calculates "a share of 0 or 100%" watch --before 0/500 --bad high --weeks 0/200
+  calculates "give a smaller --change" watch --goal 80% --bad high --weeks 2/3
+  calculates "last week: nobody came" watch --goal 20% --weeks 3/20,0/0
+  calculates "last 2 weeks: 3 of 20" watch --goal 20% --weeks 3/20,0/0
+  calculates "nobody came in these weeks" watch --goal 20% --weeks 0/0
   calculates "at most the last 4 weeks" watch --goal 20% --weeks 1/9,1/9,1/9,1/9,1/9
   calculates "between 0 and people" watch --goal 20% --weeks 9/3
   calculates "the most one arrival may cost: 0.2" price --margin 1.2 --real 25% --brings 0.25 --give 50%

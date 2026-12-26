@@ -77,7 +77,9 @@ def counted(text):
 
 
 def weeks(text):
-    values = [counted(part) for part in text.split(",")]
+    values = [(0, 0) if part == "0/0" else counted(part) for part in text.split(",")]
+    if not any(people for _, people in values):
+        raise argparse.ArgumentTypeError(f"{text}: nobody came in these weeks, so there is no share to read")
     if len(values) > 4:
         raise argparse.ArgumentTypeError(f"{text}: at most the last 4 weeks; older ones go into --before")
     return values
@@ -406,6 +408,9 @@ def watch(args):
     windows = [("last week", args.weeks[-1])]
     if len(args.weeks) > 1:
         windows.append((f"last {len(args.weeks)} weeks", tuple(map(sum, zip(*args.weeks)))))
+    if not args.weeks[-1][1]:
+        print("last week: nobody came, so only the weeks together are read")
+        windows = windows[1:]
     alpha = args.alpha / len(windows)
     for name, (results, people) in windows:
         print(f"{name}: {results} of {people} = {percent(results / people)}")
@@ -413,8 +418,6 @@ def watch(args):
     if args.goal is not None:
         references.append(("the goal", args.goal, None))
     if args.before is not None:
-        if args.before[0] in (0, args.before[1]):
-            sys.exit("watch: the earlier weeks hold nobody or everybody, so there is no usual share to compare with")
         references.append(("the weeks before", args.before[0] / args.before[1], args.before))
     people = windows[-1][1][1]
     for name, usual, before in references:
@@ -432,8 +435,11 @@ def watch(args):
         if alarms:
             print(f"WARNING: worse than {text}: {'; '.join(alarms)}")
             continue
+        if usual in (0, 1):
+            print(f"TOO FEW against {text}: a share of 0 or 100% cannot say how large a change would have shown")
+            continue
         if worse >= 1:
-            print(f"QUIET against {text}")
+            print(f"TOO FEW against {text}: worse by {percent(args.change)} is above 100%; give a smaller --change")
             continue
         usual, worse = (1 - usual, 1 - worse) if args.bad == "high" else (usual, worse)
         seen = before[1] if before else math.inf

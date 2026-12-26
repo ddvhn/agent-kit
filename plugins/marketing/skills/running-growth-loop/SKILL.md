@@ -38,18 +38,19 @@ python3 experiment.py watch --goal 20% --before 420/2100 --weeks 41/210,30/195
 | --- | --- | --- |
 | **BROKEN** | events stopped, doubled, or lost their source | told at once; repaired before anything is decided |
 | **WARNING** | `watch` says so | told at once, not at the next report: cause, what it costs per week, one proposal |
-| **BEHIND** | under the goal, but `watch` is quiet or has too few people | a fact, no alarm; four weeks in a row → the goal or the plan is wrong, a question for the user |
-| **TOO FEW** | a fall of a third would not be seen yet | counts instead of percent, how many weeks until it can be seen, and what users say in talks |
-| **FINE** | `watch` is quiet and a fall of a third would have shown | nothing |
+| **BEHIND** | under the goal, and `watch` is QUIET | a fact, no alarm; four weeks in a row → the goal or the plan is wrong, a question for the user |
+| **TOO FEW** | `watch` says so: a fall of a third would not be seen yet, whether the number stands above or under the goal | counts instead of percent, how many weeks until it can be seen, and what users say in talks |
+| **FINE** | at or above the goal, and `watch` is QUIET | nothing |
 
-- **Rule of thumb**: to see 20% fall by a third takes about 330 people, 5% about 1,600 (against a goal; more against a short past). With fewer, watch an earlier step of the funnel or a longer time; do not lower the bar.
-- A warning fires falsely in at most 1% of readings. Ten numbers read weekly still give about one false one in ten weeks: watch **at most five** numbers for warnings, the main metric and its weakest steps first.
-- **Counts** (real users per week) have no "out of": against the earlier weeks use `trend --alpha 1%` with the last week as `--after`, from the seventh week on. Before that a count is only compared with the goal, without an alarm.
+- Two comparisons in one call: a WARNING in either one counts; otherwise the goal decides the level, and the earlier weeks only when there is no goal.
+- **Rule of thumb**: to see 20% fall by a third against a goal takes about 330 people in one week or 400 over several, 5% about 1,600 or 1,800; against a short past more. With fewer, watch an earlier step of the funnel or a longer time; do not lower the bar.
+- A warning fires falsely in at most 1% of comparisons. Ten numbers read weekly still give about one false one in ten weeks: watch **at most five** numbers for warnings, the main metric and its weakest steps first.
+- **Counts** (real users per week) have no "out of": against the earlier weeks use `trend --alpha 1%` with the last week as `--after`, from the seventh week on. "Below normal" is a WARNING; "above normal" is not. "Normal" is FINE only when the low end of the printed range is at least two thirds of the path; otherwise it is TOO FEW, which is the usual case below about a hundred a week. Before the seventh week a count is compared with the goal only, without an alarm. A count of zero where every earlier week had several is BROKEN until somebody has explained it.
 - First goals are guesses. Set them again after the first real weeks, once, in the open: the old goal and the reason stay in the log. Never move a goal to make a report look better.
 
 ## The growth log is the memory
 
-`CLAUDE.md` → Project facts → Growth; default `docs/growth-log.md`. Add and update rows, never delete one.
+`CLAUDE.md` → Project facts → Growth; default `docs/growth-log.md`. Add and update rows; hypotheses and readings are never deleted. **The next pass runs in a new session and knows only what was saved**: the lead keeps the log where every session of the project finds it (a folder they share, or the repository by a small `docs/` branch and the project's merge policy) and saves it before the report goes out. A pass that finds no earlier log says so in its first line.
 
 - **Hypotheses**, tests and orders alike, with the card's fields and the states of `running-growth-tests` → The card; a decided one also holds confirmed, refuted, or not decidable.
 - **Readings**: one row per pass: week, main metric against goal, signals, what was proposed, what was done.
