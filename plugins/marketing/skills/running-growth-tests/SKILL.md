@@ -15,6 +15,7 @@ python3 experiment.py size --base 5% --variants 3 --budget 150 --cost 0.40
 python3 experiment.py read A=100/1000 B=140/1000 C=105/1000 --planned 1000
 python3 experiment.py stop --spent 45 --target 15 --results 0
 python3 experiment.py trend --before 12,14,13,11,13,12 --after 13,19
+python3 experiment.py watch --goal 20% --before 420/2100 --weeks 41/210,30/195
 python3 experiment.py price --margin 1.20 --real 25% --brings 0.2 --give 50%
 ```
 
@@ -64,6 +65,7 @@ The winner becomes A. Make two variants of it, each changing one thing (the prom
 
 - Tests "won" three times in a row by ever smaller things while the main metric stands still: the tests are about the wrong step. Take the step of the funnel that loses the most people.
 - The variant with the most clicks often brings the people who leave first: read the deeper step too, even when it is only a count.
+- People, not views: one person who saw an ad five times is one. Counted in views the result looks surer than it is; when only views are known, say so.
 - "No proven difference" is not "they are equal": give the likely range of the difference.
 - Two tests on the same people and the same step disturb each other: one at a time there.
 - In a product used in groups, split by group, not by person, and count groups: friends talk, and members of one group see each other's version.

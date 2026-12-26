@@ -14,6 +14,7 @@ One list per project (`CLAUDE.md` → Project facts → Growth; default `docs/gr
 - **Guards**: what must not be sold for growth (complaints, refunds, deletions, load time, cost per active user).
 - **Natural rhythm**: "came back" is measured in the rhythm of the need. A product for trips or taxes is judged by the next trip or the next year, not by daily visits.
 - **Cohorts**: compare people by the week they came and give each the same time to act. Somebody who still has days left is "too early", not "lost".
+- **What judges what**: the product by the main metric; a channel or an ad by the deepest step its size can show, named on its card, with the steps after it watched.
 - One metric without a decision behind it leaves the list.
 
 ## Questions before events

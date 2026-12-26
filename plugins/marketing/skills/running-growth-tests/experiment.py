@@ -5,6 +5,7 @@
   read   the result of an A/B/C test: is there a difference
   stop   may an ad with too few results be switched off already
   trend  did the weeks after a release leave the path of the weeks before
+  watch  is a share falling, and are there enough people to see it
   price  the most one arrival may cost
 
 Run `experiment.py <command> --help`. Percentages are written 3% or 0.03.
@@ -61,6 +62,24 @@ def numbers(text):
     values = [float(part) for part in text.split(",")]
     if not all(math.isfinite(value) for value in values):
         raise argparse.ArgumentTypeError(f"{text}: expected numbers")
+    return values
+
+
+def counted(text):
+    results, _, people = text.partition("/")
+    try:
+        results, people = int(results), int(people)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"{text}: expected RESULTS/PEOPLE")
+    if people < 1 or not 0 <= results <= people:
+        raise argparse.ArgumentTypeError(f"{text}: results must be between 0 and people")
+    return results, people
+
+
+def weeks(text):
+    values = [counted(part) for part in text.split(",")]
+    if len(values) > 4:
+        raise argparse.ArgumentTypeError(f"{text}: at most the last 4 weeks; older ones go into --before")
     return values
 
 
@@ -357,6 +376,82 @@ def trend(args):
           "NO VISIBLE CHANGE: a smaller effect than these ranges cannot be seen this way")
 
 
+def choose(n, k):
+    return math.lgamma(n + 1) - math.lgamma(k + 1) - math.lgamma(n - k + 1)
+
+
+def this_low(results, people, usual, before):
+    """Chance of at most `results` if nothing changed: exact, against a goal or earlier people."""
+    if before is None:
+        return math.fsum(math.exp(choose(people, k) + k * math.log(usual) + (people - k) * math.log1p(-usual))
+                         for k in range(results + 1))
+    done, seen = before
+    total = done + results
+    first = max(0, total - seen)
+    return math.fsum(math.exp(choose(people, k) + choose(seen, total - k) - choose(people + seen, total))
+                     for k in range(first, results + 1))
+
+
+def fall_shows(people, usual, fallen, seen, alpha):
+    """Would `people` show this fall in 80% of cases? `seen`: people behind `usual`, inf for a goal."""
+    middle = usual if seen == math.inf else (usual * seen + fallen * people) / (seen + people)
+    unchanged = math.sqrt(middle * (1 - middle) * (1 / people + 1 / seen))
+    changed = math.sqrt(fallen * (1 - fallen) / people + usual * (1 - usual) / seen)
+    return usual - fallen >= NORMAL.inv_cdf(1 - alpha) * unchanged + NORMAL.inv_cdf(0.8) * changed
+
+
+def watch(args):
+    if args.goal is None and args.before is None:
+        sys.exit("watch: give --goal, or --before, or both")
+    windows = [("last week", args.weeks[-1])]
+    if len(args.weeks) > 1:
+        windows.append((f"last {len(args.weeks)} weeks", tuple(map(sum, zip(*args.weeks)))))
+    alpha = args.alpha / len(windows)
+    for name, (results, people) in windows:
+        print(f"{name}: {results} of {people} = {percent(results / people)}")
+    references = []
+    if args.goal is not None:
+        references.append(("the goal", args.goal, None))
+    if args.before is not None:
+        if args.before[0] in (0, args.before[1]):
+            sys.exit("watch: the earlier weeks hold nobody or everybody, so there is no usual share to compare with")
+        references.append(("the weeks before", args.before[0] / args.before[1], args.before))
+    people = windows[-1][1][1]
+    for name, usual, before in references:
+        worse = usual * (1 + args.change if args.bad == "high" else 1 - args.change)
+        text = f"{name} ({percent(usual)})"
+        alarms = []
+        for window, (results, size_now) in windows:
+            if args.bad == "high":  # a rise of the bad is a fall of the good
+                past = before and (before[1] - before[0], before[1])
+                chance = this_low(size_now - results, size_now, 1 - usual, past)
+            else:
+                chance = this_low(results, size_now, usual, before)
+            if chance <= alpha:
+                alarms.append(f"{window}, chance {percent(chance)}")
+        if alarms:
+            print(f"WARNING: worse than {text}: {'; '.join(alarms)}")
+            continue
+        if worse >= 1:
+            print(f"QUIET against {text}")
+            continue
+        usual, worse = (1 - usual, 1 - worse) if args.bad == "high" else (usual, worse)
+        seen = before[1] if before else math.inf
+        if fall_shows(people, usual, worse, seen, alpha):
+            print(f"QUIET against {text}: a change for the worse by {percent(args.change)} would most likely have shown")
+            continue
+        most = 10 ** 9
+        if not fall_shows(most, usual, worse, seen, alpha):
+            print(f"TOO FEW against {text}: the weeks before hold too few people to compare with")
+            continue
+        low, high = people, most
+        while high - low > 1:
+            middle = (low + high) // 2
+            low, high = (low, middle) if fall_shows(middle, usual, worse, seen, alpha) else (middle, high)
+        print(f"TOO FEW against {text}: silence means nothing yet; a change for the worse by "
+              f"{percent(args.change)} needs about {high} people, there are {people}")
+
+
 def price(args):
     if not 0 <= args.brings < 1:
         sys.exit("price: --brings must be from 0 to below 1; a loop above 1 does not last, take a cautious value")
@@ -413,6 +508,17 @@ def main():
                      help="every whole week since, their number fixed before the change")
     one.add_argument("--alpha", type=share, default=0.05,
                      help="false alarms accepted for all weeks after together, default 5%%")
+
+    one = command("watch", watch, "Early warning: is a share worse than its goal or than before")
+    one.add_argument("--weeks", type=weeks, required=True,
+                     help="the last whole weeks, oldest first, at most 4: RESULTS/PEOPLE,RESULTS/PEOPLE")
+    one.add_argument("--goal", type=share, help="the share we want")
+    one.add_argument("--before", type=counted, help="the weeks before --weeks, added up: RESULTS/PEOPLE")
+    one.add_argument("--bad", choices=["low", "high"], default="low", help="high: more is worse (complaints)")
+    one.add_argument("--change", type=share, default=1 / 3,
+                     help="the relative change for the worse that must not be missed, default a third")
+    one.add_argument("--alpha", type=share, default=0.01,
+                     help="false warnings accepted per reading and comparison, default 1%%")
 
     one = command("price", price, "The most one arrival may cost")
     one.add_argument("--margin", type=positive, required=True,

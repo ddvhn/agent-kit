@@ -9,7 +9,7 @@ Where does the product lose people and money today, and what do we not see? Read
 
 ## Go through, in this order
 
-A fault higher up explains the ones below it.
+A fault higher up explains the ones below it. Look at what is being built as well as at what is live: every finding says **missing**, **in progress** (where), or **done but not released**.
 
 1. **Can the numbers be trusted?** For each step of the funnel (`measuring-growth` → The metric list): is it recorded, where in the code, once per real event, with the source of the user, without test accounts? Compare one count with the database.
 2. **The funnel**: people and share per step, by source and by week of arrival, each group with the same time to act. Fewer than about 30 people in a step → counts only, no percentages compared. No data yet → list the steps with "not measured", and judge the path from the walk (point 4).
@@ -19,6 +19,16 @@ A fault higher up explains the ones below it.
 6. **Bringing others**: where does ordinary use show the product to a new person, what does that person see, does the link keep its source?
 7. **Paying**: every place where an offer appears: who sees it, at which moment, how many go on, what fails; is there anything sold that nobody can find?
 8. **Channels and campaigns so far**: money and hours spent, real users brought, what the log says was learned.
+
+## Before the first users
+
+There is no data, so the weakest step is an inference from the code and the walk, and is called so. Check instead:
+
+- Can a stranger say after the first screen what this is and why to use it?
+- Does the source survive every way in (direct link, invitation, reinstall, a second device), and are our own people and test accounts marked?
+- Do the defaults fit the market: language, currency, time zone, region, formats?
+- Does each funnel step have an event or a database count that has been seen arriving?
+- Who owns the metric list? Use its names; gaps and contradictions with the server's own definitions are findings. Never start a second list.
 
 ## Findings
 

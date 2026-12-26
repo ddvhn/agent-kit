@@ -1,6 +1,6 @@
 ---
 name: researching-users
-description: "User portrait from evidence: situations, alternatives, their words, where they are, interviews. Use for a target audience, a persona, competitors' reviews, or who would pay."
+description: "User portrait from evidence, alternatives, and how similar products grew. Use for a target audience, a persona, competitors, their funnels and growth, or who would pay."
 ---
 
 # Researching users
@@ -42,6 +42,17 @@ When the important points are guesses. Five to eight talks per group; stop when 
 ## The alternatives
 
 A table of three to seven, "doing nothing" included: for whom, promise in their own words, price (official page, date), what users praise, what they complain about, how they get users as far as it can be seen (search, invitations, ad libraries of the platforms). Then one sentence: which complaint can we honestly solve?
+
+## How they grew
+
+Three to seven products with the same need, the same kind of user, or the same place (a chat, a browser, a store), a failed one among them if one can be found:
+
+| Product, period | What brought the users | Number, source, date | Funnel and first page | Fits us? | What we take |
+| --- | --- | --- | --- | --- | --- |
+
+- Best sources: founders' own reports and talks, company filings, archived versions of their pages, ad libraries, store pages. An article that retells them is weaker; a number without a source is left out.
+- **Funnel and first page**: walk what is public: the link → the first page (promise, proof, button) → what is asked before the first result → where an invitation or a price appears.
+- **Fits us?** names the condition that made it work there (a network of friends, a price that pays for ads, luck with the press) and whether we have it. Winners are the ones who get written about: a copied tactic is a hypothesis with a test, never a plan.
 
 ## Gotchas
 

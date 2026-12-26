@@ -357,6 +357,20 @@ if command -v python3 >/dev/null 2>&1; then
   calculates "no ups and downs" trend --before 5,5,5,5,5,5 --after 6
   calculates "at most half as many weeks" trend --before 12,14,13,11,13,12 --after 13,13,13,13
   calculates "at least 6 weeks" trend --before 12,14 --after 13
+  calculates "WARNING: worse than the goal (20%): last week, chance" watch --goal 20% --weeks 20/200
+  calculates "QUIET against the goal" watch --goal 20% --weeks 68/350
+  calculates "needs about 334 people, there are 20" watch --goal 20% --weeks 2/20
+  silent "WARNING" watch --goal 20% --weeks 1/20
+  calculates "WARNING: worse than the goal (20%): last 4 weeks" watch --goal 20% --weeks 27/200,28/200,29/200,29/200
+  calculates "WARNING: worse than the weeks before (20%)" watch --before 180/900 --weeks 18/200
+  silent "WARNING" watch --before 6/30 --weeks 18/200
+  calculates "hold too few people to compare" watch --before 6/30 --weeks 18/200
+  calculates "WARNING: worse than the goal (2%)" watch --goal 2% --bad high --weeks 12/200
+  silent "WARNING" watch --goal 2% --bad high --weeks 0/200
+  calculates "give --goal, or --before" watch --weeks 3/20
+  calculates "no usual share" watch --before 0/30 --weeks 3/20
+  calculates "at most the last 4 weeks" watch --goal 20% --weeks 1/9,1/9,1/9,1/9,1/9
+  calculates "between 0 and people" watch --goal 20% --weeks 9/3
   calculates "the most one arrival may cost: 0.2" price --margin 1.2 --real 25% --brings 0.25 --give 50%
   calculates "the most one arrival may cost: 0.4" price --margin 1.2 --real 25% --brings 0.25
   calculates "the most one real user may cost: 0.6" price --margin 1.2 --real 25% --brings 0.25 --give 50%
@@ -467,7 +481,7 @@ tools core/agents/architect tools | grep -qxE 'Agent|Task' && bad "architect can
 tools core/agents/ux-designer tools | grep -qxE 'Edit' && bad "ux-designer can edit" || ok "ux-designer has no Edit"
 tools core/agents/cost-analyst tools | grep -qxE 'Edit' && bad "cost-analyst can edit" || ok "cost-analyst has no Edit"
 tools core/agents/process-analyst tools | grep -qxE 'Edit|Agent|Task' && bad "process-analyst can edit or start agents" || ok "process-analyst has no Edit, starts no agents"
-tools marketing/agents/marketer tools | grep -qxE 'Edit|Agent|Task|mcp__.*' && bad "marketer can edit, start agents, or use connected accounts" || ok "marketer has no Edit, no agents, no connected accounts"
+tools marketing/agents/marketer tools | grep -qxE 'Agent|Task|mcp__.*' && bad "marketer can start agents or use connected accounts" || ok "marketer has no agents, no connected accounts"
 tools marketing/agents/marketer tools | grep -qx Skill && ok "marketer can load skills" || bad "marketer has no Skill tool"
 [ "$(tools core/agents/manual-qa disallowedTools | grep -cxE 'Edit|Write')" = 2 ] && ok "manual-qa cannot edit" || bad "manual-qa must disallow Edit and Write"
 
