@@ -93,10 +93,10 @@ The working agreement's Token discipline applies. In this workflow: subagents ge
 
 **Short sessions.** Each step sends the session's whole history again, so the same step costs more in an old session than in a new one, with no gain in quality.
 
-- **New work → a new session**: the next feature or epic, a standalone fix, a follow-up on work that is already merged. That the old session "knows the code" is no reason to go on in it: the code, the plan, and the rules are in files.
-- **Unfinished work stays in its session**: its remaining subtasks, review rounds, fixes from QA or the user, the merge. So does a question about it.
+- **New work → a new session**: the next feature or epic, a standalone fix, a follow-up on work that already landed in `develop`. That the old session "knows the code" is no reason to go on in it: the code, the plan, and the rules are in files.
+- **Unfinished work stays in its session** until it lands in `develop` and is handed off: an epic's remaining tasks, review rounds, audit and QA fixes, the merge, its process metrics. So does a question about it. Exception: a part the plan or the orchestrator gives its own session (`shipping-feature-branch` → Per task, step 9).
 - **Hand over in writing**: the brief for the new session names the goal, the branch, the plan file, the decisions made, and the traps found, by link where a file holds them. What the next session would have to ask again goes to the plan or project memory before the old one ends.
-- The orchestrator starts the new session where the environment allows it. Otherwise the lead gives the user the brief and suggests a new session in one line; if the user wants to go on here, go on.
+- The orchestrator keeps its own session and starts the new one where the environment allows it. Otherwise the lead gives the user the brief and suggests a new session in one line, without waiting: no answer or "go on here" → go on.
 
 ## Gotchas
 
