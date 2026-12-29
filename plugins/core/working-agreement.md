@@ -49,10 +49,10 @@ Shared by every repository that enables the `agent-kit` plugins. Repository spec
 
 ## Token discipline
 
-- Work fast without losing quality: finish open work before starting new, run in parallel only what touches different areas, fix findings in batches, small ones in one pass at the end, and match review and test depth to the risk (`delivery` rule).
-- One task per session; `/clear` between unrelated tasks.
-- Read with grep and line ranges; never read generated files.
-- Command output: failing lines only (`| tail`, quiet reporters). The full suite only right before `develop`.
+- Fast, same quality (`delivery` rule): finish open work before new, parallel only in different areas, fix findings in batches, review and test as deep as the risk.
+- One task per session: each step re-reads its history. New work starts in a new session (or after `/clear`); unfinished work stays in its own (`delivering-changes` → Token discipline).
+- Read with grep and line ranges; never generated files.
+- Command output: failing lines only (`| tail`, quiet reporters).
 - Briefs to subagents carry what you already read so they do not re-explore.
 
 ## Where configuration lives

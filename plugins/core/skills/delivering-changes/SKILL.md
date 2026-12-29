@@ -91,6 +91,13 @@ A change is done when every line holds (the PR states each):
 
 The working agreement's Token discipline applies. In this workflow: subagents get the brief, not the conversation, so the brief carries what you already read; the full suite runs only right before the merge into `develop`.
 
+**Short sessions.** Each step sends the session's whole history again, so the same step costs more in an old session than in a new one, with no gain in quality.
+
+- **New work → a new session**: the next feature or epic, a standalone fix, a follow-up on work that is already merged. That the old session "knows the code" is no reason to go on in it: the code, the plan, and the rules are in files.
+- **Unfinished work stays in its session**: its remaining subtasks, review rounds, fixes from QA or the user, the merge. So does a question about it.
+- **Hand over in writing**: the brief for the new session names the goal, the branch, the plan file, the decisions made, and the traps found, by link where a file holds them. What the next session would have to ask again goes to the plan or project memory before the old one ends.
+- The orchestrator starts the new session where the environment allows it. Otherwise the lead gives the user the brief and suggests a new session in one line; if the user wants to go on here, go on.
+
 ## Gotchas
 
 - A subagent brief that tells it to merge its own PR is refused by permission checks and surfaces a confusing prompt to the user. A subagent never merges: push, PR, and merge follow the Merge policy (`delivery` rule), and under the default policy they wait for the user.
