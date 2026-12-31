@@ -254,6 +254,9 @@ CREATE ROLE app_system   LOGIN PASSWORD :'system_password' BYPASSRLS; -- global 
 ALTER ROLE app_runtime SET lock_timeout = '5s';                        -- one stuck query never stops the rest
 ALTER ROLE app_runtime SET statement_timeout = '15s';                  -- a longer job sets its own (SET LOCAL)
 ALTER ROLE app_runtime SET idle_in_transaction_session_timeout = '30s';
+ALTER ROLE app_system  SET lock_timeout = '5s';
+ALTER ROLE app_system  SET statement_timeout = '5min';                 -- global jobs work in batches
+ALTER ROLE app_system  SET idle_in_transaction_session_timeout = '30s';
 CREATE DATABASE app OWNER app_migrator;
 ```
 

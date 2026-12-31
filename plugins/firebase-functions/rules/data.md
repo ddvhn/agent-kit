@@ -6,7 +6,7 @@ paths:
 
 # Firebase Functions data
 
-Firestore realization of the `backend-data` rule (store-independent parts: ids, instants, money, closed enums, append-only records, retention, time, idempotent background work). Owner of repositories, the DB registry, versioned entities, and transactions. Templates: `creating-firestore-repositories`; access patterns, multi-document consistency, size and cost: `working-with-firestore`.
+Firestore realization of the `backend-data` rule (store-independent parts: ids, instants, money, closed enums, append-only records, consistency without its lock and isolation parts, retention, time, idempotent background work). Owner of repositories, the DB registry, versioned entities, and transactions. Templates: `creating-firestore-repositories`; access patterns, multi-document consistency, size and cost: `working-with-firestore`.
 
 ## Repositories
 
