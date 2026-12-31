@@ -23,7 +23,7 @@ How-to: `designing-api-contracts`; client sync: `designing-client-sync`. The con
 ## Retries
 
 - Writes a client may retry take an `Idempotency-Key`, scoped to the user, the acting tenant, and the route: the first successful result is replayed and a refused call is evaluated again; the same key with a different payload → `422`; still running → a bounded wait, then `409` with `Retry-After`; a failed call never leaves the key stuck.
-- State transitions are guarded in the database (conditional update or row lock).
+- State transitions are guarded in the database (conditional update or row lock); an edit that replaces what a user saw carries the version it started from, and a stale one gets `409` (`backend-data` rule → Consistency).
 
 ## Tenant context
 

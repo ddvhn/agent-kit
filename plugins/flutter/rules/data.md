@@ -22,6 +22,8 @@ Data **stores** talk to one source each; **repositories** combine them and retur
 - One `CachePolicy` enum in domain (`cache`, `network`, `networkIfNotCached`, `refresh`); caching reads take it, with an in-memory TTL provider in front of the database that also shares concurrent requests (semantics: `persisting-with-isar` → Cache policies).
 - A network result is saved before it is mapped to domain. Signed media URLs are never persisted or logged. Cached data belongs to one user: a user change clears user-scoped collections before the next user's first read.
 - Online writes go to the network and update the local copy from the response; queued writes exist only where the project declared them (`architecture` rule → Offline and sync). Paged lists cache only page one.
+- A late answer never replaces a newer one: a read started before a write or before a newer read of the same entity is dropped, or compared by the server's version.
+- A timeout does not mean the write failed: a repeat of the same action sends the same idempotency key, a new action a new one. An edit sends the version it started from; on the conflict code the user's input stays, the fresh copy is loaded, and the user decides, never an automatic resend.
 
 ## Repositories
 

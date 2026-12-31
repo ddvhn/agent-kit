@@ -23,7 +23,7 @@ Applies core `architecture-principles` → Test-Driven Development. Patterns, th
 - Every API response is validated against the contract; an undocumented status or an extra field fails.
 - Every declared error code has a test that provokes it.
 - Route census: every route has a policy and an RBAC test. When multi-tenant, a cross-tenant census: every read with another tenant's ids → `404`.
-- Retried writes: same key twice, concurrently, and after a timeout → one effect. Concurrent actions on one aggregate run real transactions; the loser gets a stable code.
+- Retried writes: same key twice, concurrently, and after a timeout → one effect. Concurrent actions on one aggregate run real transactions; the loser gets a stable code. Two edits from one version → the second is refused, and nothing of the first is lost.
 - Every behavior has a test that fails when it breaks. A coverage gate is the project's choice (recommended: 100% of handwritten code with a closed exclusion list); coverage never drops.
 - The contract is fuzzed from its schema (no `5xx`, no contract violation, no leaked internals, foreign ids → `404`) on contract or request-handling changes and at the feature audit; every client release from the minimum supported version still works against the new server (`testing-backends` → Old clients against the new server).
 - A migration that touches an existing table is tested on realistic seeded data: nothing lost, and the previous release's code still works on the upgraded schema.

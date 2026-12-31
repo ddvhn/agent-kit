@@ -208,7 +208,37 @@ func InSnapshotTx(ctx context.Context, pool *pgxpool.Pool, s Scope, fn func(pgx.
 	return run(ctx, pool, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly}, s, fn)
 }
 
+const maxAttempts = 3
+
+// run retries the whole transaction on a deadlock or serialization failure, so fn may run more
+// than once and must have no effect outside tx. A connection lost during COMMIT is not retried:
+// it may have committed, and the caller's idempotency key decides.
 func run(ctx context.Context, pool *pgxpool.Pool, opts pgx.TxOptions, s Scope, fn func(pgx.Tx) error) error {
+	for attempt := 1; ; attempt++ {
+		err := runOnce(ctx, pool, opts, s, fn)
+		if err == nil || !isRetryable(err) {
+			return err
+		}
+		if attempt == maxAttempts {
+			return fmt.Errorf("%w: %w", ErrBusy, err)
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(rand.N(time.Duration(attempt) * 50 * time.Millisecond)):
+		}
+	}
+}
+
+// ErrBusy: every attempt met a conflict; 503 with Retry-After.
+var ErrBusy = &apperr.Error{Kind: apperr.Unavailable, Code: "busy", Message: "try again", RetryAfter: time.Second}
+
+func isRetryable(err error) bool {
+	var pgErr *pgconn.PgError
+	return errors.As(err, &pgErr) && (pgErr.Code == "40001" || pgErr.Code == "40P01")
+}
+
+func runOnce(ctx context.Context, pool *pgxpool.Pool, opts pgx.TxOptions, s Scope, fn func(pgx.Tx) error) error {
 	tx, err := pool.BeginTx(ctx, opts)
 	if err != nil {
 		return fmt.Errorf("begin: %w", err)

@@ -251,6 +251,9 @@ CMD ["api"]
 CREATE ROLE app_migrator LOGIN PASSWORD :'migrator_password';
 CREATE ROLE app_runtime  LOGIN PASSWORD :'app_password' NOBYPASSRLS;
 CREATE ROLE app_system   LOGIN PASSWORD :'system_password' BYPASSRLS; -- global jobs only, own pool
+ALTER ROLE app_runtime SET lock_timeout = '5s';                        -- one stuck query never stops the rest
+ALTER ROLE app_runtime SET statement_timeout = '15s';                  -- a longer job sets its own (SET LOCAL)
+ALTER ROLE app_runtime SET idle_in_transaction_session_timeout = '30s';
 CREATE DATABASE app OWNER app_migrator;
 ```
 

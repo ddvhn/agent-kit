@@ -66,6 +66,8 @@ func (uc *PublishFoo) Run(ctx context.Context, in PublishFooInput) (PublishFooOu
 - The struct holds ports only (Transactor, clock, provider ports, ids generator if injected); never another use case, never a `*pgxpool.Pool` directly.
 - Order inside the transaction: load (with `ForUpdate` when the action races), authorize on the loaded resource, decide with a pure domain function, persist, audit, change hint, enqueue jobs. All reads before writes where possible.
 - Decisions are pure domain functions or methods taking `now` (`foo.Publish(now)`); they get the table-driven tests. The use case only orchestrates.
+- The callback may run again after a deadlock: it assigns its outputs anew and appends to nothing outside.
+- An edit of what the user saw earlier takes the version it started from; a stale one is a typed conflict (`keeping-data-consistent` → Version check).
 - No provider calls inside the transaction: enqueue a job (`tx.Jobs().Enqueue`) or call after commit, idempotently.
 - Errors: return typed `apperr` errors from the domain or repository unchanged; wrap only unexpected ones with context (`fmt.Errorf("publish foo %s: %w", id, err)`), which surface as `500`.
 - A read-only use case still runs in a transaction with the tenant scope (RLS needs it); use the snapshot variant when several reads must agree.
