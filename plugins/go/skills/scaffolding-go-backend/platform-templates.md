@@ -216,7 +216,10 @@ const maxAttempts = 3
 func run(ctx context.Context, pool *pgxpool.Pool, opts pgx.TxOptions, s Scope, fn func(pgx.Tx) error) error {
 	for attempt := 1; ; attempt++ {
 		err := runOnce(ctx, pool, opts, s, fn)
-		if err == nil || !isRetryable(err) {
+		if hasState(err, "55P03", "57014") && ctx.Err() == nil { // lock or statement timeout
+			return fmt.Errorf("%w: %w", ErrBusy, err)
+		}
+		if !hasState(err, "40001", "40P01") {
 			return err
 		}
 		if attempt == maxAttempts {
@@ -230,12 +233,12 @@ func run(ctx context.Context, pool *pgxpool.Pool, opts pgx.TxOptions, s Scope, f
 	}
 }
 
-// ErrBusy: every attempt met a conflict; 503 with Retry-After.
+// ErrBusy: every attempt met a conflict, or a timeout; 503 with Retry-After.
 var ErrBusy = &apperr.Error{Kind: apperr.Unavailable, Code: "busy", Message: "try again", RetryAfter: time.Second}
 
-func isRetryable(err error) bool {
+func hasState(err error, codes ...string) bool {
 	var pgErr *pgconn.PgError
-	return errors.As(err, &pgErr) && (pgErr.Code == "40001" || pgErr.Code == "40P01")
+	return errors.As(err, &pgErr) && slices.Contains(codes, pgErr.Code)
 }
 
 func runOnce(ctx context.Context, pool *pgxpool.Pool, opts pgx.TxOptions, s Scope, fn func(pgx.Tx) error) error {

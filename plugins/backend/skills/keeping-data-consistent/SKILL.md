@@ -20,7 +20,7 @@ Then take the first row that fits:
 | Situation | Protection |
 | --- | --- |
 | The rule fits a constraint | `UNIQUE` (partial too), foreign key, `CHECK`, `EXCLUDE` for overlaps; the violation maps to a typed error. A `SELECT` before the `INSERT` only makes the message nicer |
-| A number changes by an amount | One statement: `SET stock = stock - $n WHERE id = $id AND stock >= $n`; money is a new ledger row instead |
+| A number changes by an amount | One statement: `SET stock = stock - $n WHERE id = $id AND stock >= $n`; money is a new ledger row instead, and a rule on the balance (never below zero) also locks the account row before the sum and the insert |
 | A status moves | Conditional update `WHERE status = $old`; zero rows → typed conflict |
 | Read, decide, write on one aggregate | `SELECT … FOR UPDATE` on its root row, then decide |
 | A person edits what they saw earlier | Version check (below): a lock cannot span their thinking time |
@@ -31,7 +31,7 @@ Then take the first row that fits:
 
 Two people open the same form; the second save silently erases the first. A row lock does not help: each save is alone in its transaction.
 
-- The read returns an opaque `version`; the edit sends back the one it started from as `baseVersion` (or `ETag` / `If-Match`; one style per API).
+- The read returns an opaque `version`; the edit sends back the one it started from as `baseVersion` (an API that already uses `ETag` / `If-Match` keeps it, and answers its standard `412`; one style per API).
 - Check and write are one step:
 
 ```sql
@@ -65,16 +65,16 @@ A level above the default is named in the PR with its reason.
 ## Timeouts
 
 - Runtime roles have `statement_timeout`, `lock_timeout` (shorter), and `idle_in_transaction_session_timeout`; jobs with long queries set their own. A timeout is a typed failure, not a retry loop.
-- Provider call: a timeout means **unknown**, not "failed". Repeat with the same provider idempotency key, or ask the provider for the state first.
+- Provider call: a timeout means **unknown**, not "failed". Repeat with the same provider idempotency key only while the provider still keeps it (often about a day, less than a job's full retry schedule); later, or without a key, ask the provider for the state first, never call blindly.
 
 ## Steps with undo (saga)
 
 For a change that includes a system outside the database (a payment, a booking, another service), where no common transaction exists:
 
 1. Store the process as a row with an explicit status (`pending` → `charged` → `done`; `cancelling` → `cancelled`) and enqueue the first step in the same transaction.
-2. Each step is a job: call the provider with an idempotency key made from the process id and the step, then store the result, move the status, and enqueue the next step in one transaction.
+2. Each step is a job: call the provider with an idempotency key made from the process id and the step, then store the result, move the status, and enqueue the next step in one transaction. Every status move is conditional (`WHERE status = $expected`).
 3. Every step before the last has its undo (charge → refund, reserve → release), also idempotent. Order the steps so that what cannot be undone comes last.
-4. A permanent failure runs the undo steps backwards. A failed undo is retried, then alerts a person; it is never dropped.
+4. A permanent failure runs the undo steps backwards. A step with an unknown outcome is settled with the provider first; a success that arrives after `cancelling` is stored and undone too, never dropped. A failed undo is retried, then alerts a person; it is never dropped.
 5. A periodic job finds processes stuck in a middle status, asks the provider for the truth, and continues or undoes them.
 
 The user sees the real status ("payment is being confirmed"), never a success the process has not reached. Prefer a design with one outside call: it needs only the outbox and an idempotency key.
@@ -83,7 +83,7 @@ The user sees the real status ("payment is being confirmed"), never a success th
 
 Constraints and tests miss some errors, so whatever is stored twice is compared on a schedule: a cached balance with the sum of its entries, a counter with its rows, our payments with the provider's report, file rows with stored files.
 
-- A nightly job, per tenant, reading a snapshot; it compares only what is settled (older than the longest step), so work in flight raises no alarm.
+- A nightly job, per tenant, reading a snapshot; copies changed in one transaction (a balance and its entries) are compared in full; data that arrives later (provider reports, files, async copies) only once older than the longest step, so work in flight raises no alarm.
 - It reports ids and the difference, and alerts. It never fixes money by itself: the cause is found first, then a tested forward repair (`backend-operations` rule → Rollback and repair). A cache that can be rebuilt may repair itself, and still counts the drift.
 
 ## Replicas, caches, jobs on several servers
@@ -91,7 +91,7 @@ Constraints and tests miss some errors, so whatever is stored twice is compared 
 - A read that a write depends on, and a user's read of what they just wrote, go to the primary: a replica lags.
 - A cache is never the source of truth: name who clears it and how long it may be stale. Permissions and money are not decided from it.
 - Several instances: a scheduled job is started by one leader or a unique job key, and is idempotent anyway.
-- A lock with an expiry (a lease) can end while its holder still works. The holder gets a growing number with the lease, and the write refuses a smaller one (`WHERE lease_no <= $n`): a fencing token. A row lock in the same transaction needs none of this; prefer it.
+- A lock with an expiry (a lease) can end while its holder still works. The holder gets a growing number with the lease, and every write stores it and refuses a smaller one (`UPDATE … SET …, lease_no = $n WHERE id = $id AND lease_no <= $n`): a fencing token. A row lock in the same transaction needs none of this; prefer it.
 
 ## Tests
 

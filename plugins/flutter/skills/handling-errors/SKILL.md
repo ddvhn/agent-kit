@@ -104,6 +104,8 @@ Future<T> sendApiRequest<T>(
 | callable `aborted`, `cancelled`, `unimplemented` (HTTP 501), `internal` (HTTP 500), `data-loss` | the code of the same name |
 | JSON that does not parse or match the model | `invalidResponse` |
 
+A stale edit is recognized by the server's own code (`foo.versionConflict`), never by the bare HTTP 409: the repository maps it to a domain exception (`FooChangedMeanwhileException`), and the screen keeps the input and offers the fresh copy (`data` rule → Caching).
+
 The table covers every HttpsError code the backend emits (its domain errors map to them in one backend table); a new backend code is a new row here and, if callers branch on it, a new `AppException`. The backend's error **message** is never shown and never branched on; a code the client must act on is a code, agreed with the backend (`CLAUDE.md` → Related repositories). Callable specifics: `calling-cloud-functions`.
 
 Database stores let engine errors through to the repository guard; a cache miss under `CachePolicy.cache` is `NotFoundException`, thrown by the repository.

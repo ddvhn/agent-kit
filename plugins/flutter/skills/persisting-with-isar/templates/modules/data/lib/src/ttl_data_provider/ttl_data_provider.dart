@@ -16,6 +16,10 @@ final class TtlDataProvider<T> {
   /// Bumped by [clear]: a request that started before it is not remembered.
   var _generation = 0;
 
+  /// Bumped by [evict]: an answer to a request that started before it is
+  /// older than the write that evicted, so it is fetched again.
+  final _evictions = <String, int>{};
+
   Future<T> fetch<Dto>({
     String key = '',
     required CachePolicy cachePolicy,
@@ -30,27 +34,42 @@ final class TtlDataProvider<T> {
       if (fresh || cachePolicy != .network) return memory.value;
     }
     if (cachePolicy case .cache || .networkIfNotCached) {
+      final generation = _generation;
+      final evictions = _evictions[key];
       final stored = await fetchFromDatabase();
       if (stored != null) {
-        return _remember(key, toDomain(stored.dto), stored.dbTimestamp);
+        final value = toDomain(stored.dto);
+        final current =
+            generation == _generation && evictions == _evictions[key];
+        return current ? _remember(key, value, stored.dbTimestamp) : value;
       }
       if (cachePolicy == .cache) throw const NotFoundException();
     }
     // Stored before anything can complete, removed when it completes. The
     // callback has a block body: an arrow would return the removed future,
     // and the whenComplete future would wait on itself.
-    return _inFlight[key] ??=
+    final running = _inFlight[key];
+    if (running != null) return running;
+    late final Future<T> request;
+    request =
         _fetchAndSave(
           key: key,
           fetchFromNetwork: fetchFromNetwork,
           saveToDatabase: saveToDatabase,
           toDomain: toDomain,
         ).whenComplete(() {
-          _inFlight.remove(key);
+          // After an evict or a clear the key may hold a newer request.
+          if (identical(_inFlight[key], request)) _inFlight.remove(key);
         });
+    return _inFlight[key] = request;
   }
 
-  void evict({String key = ''}) => _records.remove(key);
+  /// Forgets the record after a write, and the answers still on their way.
+  void evict({String key = ''}) {
+    _evictions[key] = (_evictions[key] ?? 0) + 1;
+    _records.remove(key);
+    _inFlight.remove(key);
+  }
 
   /// Forgets every record; the owning repository calls it when the signed-in
   /// user changes (`data` rule → Caching).
@@ -67,14 +86,21 @@ final class TtlDataProvider<T> {
     required T Function(Dto dto) toDomain,
   }) async {
     final generation = _generation;
-    final record = DbRecord(
-      dto: await fetchFromNetwork(),
-      dbTimestamp: DateTime.now(),
-    );
-    final value = toDomain(record.dto);
-    if (generation != _generation) return value; // the user changed meanwhile
-    await saveToDatabase(record);
-    return _remember(key, value, record.dbTimestamp);
+    while (true) {
+      final evictions = _evictions[key];
+      final record = DbRecord(
+        dto: await fetchFromNetwork(),
+        dbTimestamp: DateTime.now(),
+      );
+      final value = toDomain(record.dto);
+      if (generation != _generation) return value; // the user changed meanwhile
+      if (evictions != _evictions[key]) continue;
+      await saveToDatabase(record);
+      if (generation != _generation) return value;
+      // Evicted during the save: the next answer replaces what it stored.
+      if (evictions != _evictions[key]) continue;
+      return _remember(key, value, record.dbTimestamp);
+    }
   }
 
   T _remember(String key, T value, DateTime timestamp) {
