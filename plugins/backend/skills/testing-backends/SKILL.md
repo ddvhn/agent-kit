@@ -71,6 +71,7 @@ Released apps stay installed for months, so the server keeps every client versio
 
 - Same idempotency key twice in a row, twice concurrently, after a timeout of the first call → one row, one side effect; a different payload → `422`; a refused call retried → evaluated again.
 - Two deciders on one item, a write racing a timer, a write racing a period close: real transactions, one winner, a stable code for the loser.
+- Stale edits, forced deadlocks, multi-step processes stopped halfway, reconciliation: the list in `keeping-data-consistent` → Tests.
 - Jobs: a second delivery changes nothing; a job for an item that changed since scheduling does nothing.
 
 ## Coverage gate

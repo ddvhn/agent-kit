@@ -39,7 +39,7 @@ The callback may run several times under contention: it only reads, decides, and
 
 Any change that reads or writes more than one document names all three during planning:
 
-1. **Races.** Who else writes these documents (another instance, a client, a worker, a trigger)? Which interleavings are legal? The emulator does not show them (the `testing` rule → Emulator ≠ production concurrency).
+1. **Races.** Who else writes these documents (another instance, a client, a worker, a trigger)? Which interleavings are legal? The emulator does not show them (the `testing` rule → Emulator ≠ production concurrency). A transaction does not protect a form opened minutes ago: the edit sends the version it started from, and the transaction refuses a stale one.
 2. **Invariants.** What must stay true together (parent + children, ids that point at existing documents)? If the payload cannot fit one transaction (Size limits), split **and** say what may lag or orphan, and how the final commit detects a stale snapshot: re-read and compare the copied source ids (the media, blobs, or fields you copied), then abort or restart. `updatedAt` alone is not a join key — other writers (triggers, denormalized-field updates) bump it without changing those sources. Never attach copies from snapshot A onto entity state B.
 3. **Idempotency.** What does a retry or a second caller do with the same inputs? Prefer deterministic document ids so `create` fails on the duplicate; a status compare-and-set inside the transaction so a second run is a no-op. Partial success must be safe to resume (fill missing, never duplicate, never clobber a successor).
 

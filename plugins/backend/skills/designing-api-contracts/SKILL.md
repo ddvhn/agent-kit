@@ -68,6 +68,7 @@ A draft operation may still change shape, but once a client builds on it (`core:
 
 - Tenant operation has the membership header; identity operations do not.
 - Retryable write has `Idempotency-Key`; the conventions page states its replay behavior.
+- An edit that replaces what a user saw returns `version` and takes `baseVersion`, with its `409` code (`keeping-data-consistent` → Version check).
 - Every declared error has a test planned; `404` is used for forbidden and missing alike.
 - No personal data beyond what the caller may see; no internal ids of other tenants; no signed URL that outlives its use.
 - Response size bounded (page size, no nested unbounded arrays); the Load section of the PR covers the new request pattern (`planning-backend-load`).
