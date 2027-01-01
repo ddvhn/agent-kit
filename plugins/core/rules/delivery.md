@@ -4,24 +4,25 @@ description: Delivery rule — branches and merge styles, slice size, visible te
 
 # Delivery
 
-How work reaches `develop` and `main`. Project values come from `CLAUDE.md` → Project facts and Verification. Procedures: `delivering-changes`, `shipping-feature-branch` (task PRs, final audit, release, hotfix), `running-review-loop`.
+Project values: `CLAUDE.md` → Project facts and Verification. Procedures: `delivering-changes`, `shipping-feature-branch`, `running-review-loop`.
 
 ## Branches
 
-Default: `develop` is the integration branch everything is cut from and lands in; `main` holds releases only and production deploys from it (GitFlow without release branches). A project may rename both in `CLAUDE.md` → Project facts → Integration branch (older: "Main branch") and Release branch, or go trunk-based (one branch, no release merge, tags on it); the kit's `develop` and `main` then mean those.
+Default: everything is cut from and lands in `develop`, the integration branch; `main` holds releases only and production deploys from it (GitFlow without release branches). A project may rename both in `CLAUDE.md` → Project facts → Integration branch (older: "Main branch") and Release branch, or go trunk-based (one branch, no release merge, tags on it); the kit's `develop` and `main` then mean those.
 
 | Branch | Cut from | Lands in | Merge |
 | --- | --- | --- | --- |
 | `feature/<verb>-<what>` — a large feature | `develop` | `develop`, after the final audit and the manual QA gate | squash |
 | `task/<verb>-<what>` — one task of a feature, or a small standalone one | the feature branch, or `develop` | where it was cut from | squash |
 | `fix/<verb>-<what>`, `docs/<verb>-<what>` — a standalone change | `develop` | `develop` | squash |
-| `develop` (a release) | — | `main`, tagged `vX.Y.Z` | merge commit, never squash |
+| `develop` (a release) | — | `main`, tagged `vX.Y.0` | merge commit, never squash |
 | `hotfix/<verb>-<what>` — an urgent production fix | `main` | `main` with a patch tag; then `main` → `develop` next | squash; `main` → `develop` merge commit |
 
-- Names are imperative, lowercase, kebab-case English naming the action (`task/show-foo-list`); no ids, dates, or personal names. A name assigned by the agent environment is used as given.
+- Names: an imperative in lowercase kebab-case English (`task/show-foo-list`); no ids, dates, or personal names. A name the environment assigns stays.
 - A feature spanning backend and client uses one branch name in both repositories: its contract merges first, then backend and client tasks run in parallel (`shipping-feature-branch` → Backend and client).
-- Keep a feature branch fresh: merge `develop` into it whenever `develop` moves and before the final audit (never rebase or force-push a shared branch). It lives 1–2 weeks; a longer feature is split.
+- Keep a feature branch fresh: merge `develop` into it whenever `develop` moves and before the final audit (never rebase or force-push a shared branch). It lives 1–2 weeks; longer → split it.
 - Never commit to `develop` or `main` directly.
+- **Versions**: `develop` always takes the next minor, fixes too (`1.56.0` → `1.57.0`); the third number is for `main` hotfixes only.
 
 ## Slices
 
