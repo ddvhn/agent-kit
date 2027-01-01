@@ -53,7 +53,8 @@ Name its job in one word: answer, place (where it came from and went), state, so
 7. **A gesture the system took away** (a call, a scroll, a second finger) returns to rest and does nothing.
 8. **A sheet with a list**: pulled down at the list's top, the sheet goes; anywhere else, the list scrolls. It must close from its content, not only from its handle.
 9. **A hidden gesture is never the only way**: a swipe or a long press has a visible twin.
-10. **Hold to confirm** fills evenly (linear, slow) and empties fast on release.
+10. **A sheet with a stop at half the screen** has rules and numbers of its own: [half-open-sheet.md](half-open-sheet.md).
+11. **Hold to confirm** fills evenly (linear, slow) and empties fast on release.
 
 ## 4. Keyboard and fields
 
@@ -95,6 +96,7 @@ What gives a page away, the sign first. Style sheet names are for pages made of 
 
 ## 7. Check it
 
+0. **Let numbers speak first** where the project has the checks (Flutter: `feel_check.dart` of `writing-widget-tests`): the time to the pressed look, a caught and thrown sheet, what a late banner pushes.
 1. **Frames**: record each opening, closing, press, and drag at 20–40 ms a frame, and play slowly. Look for a jump in the first and last frame, two parts out of step, words that double.
 2. **Interrupt everything**: tap again in the middle, back in the middle, catch it, throw it back, a second finger, turn the phone.
 3. **Slow**: processor ÷ 4, slow network, cold cache. Then the worst data: `auditing-design` → `worst-case.md`.

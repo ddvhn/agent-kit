@@ -1,6 +1,11 @@
-# Flow, clarity, and small touches
+---
+name: shaping-ux-flows
+description: "UX of a flow: first result, clear states and words, small touches. Use when designing or auditing a flow."
+---
 
-What the lenses of the audit and the designer's checklist do not say. Use it for a new flow, a first launch, a form, and when somebody asks for «something nice».
+# Shaping a flow
+
+What the lenses of the audit and the designer's checklist do not say. Layout is in `laying-out-screens`, the hand in `polishing-mobile-feel`.
 
 ## 1. The way to the first result
 

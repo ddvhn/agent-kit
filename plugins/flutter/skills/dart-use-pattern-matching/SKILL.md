@@ -1,6 +1,6 @@
 ---
 name: dart-use-pattern-matching
-description: Dart 3 patterns, switch expressions, and destructuring. Use when refactoring if-else chains, parsing polymorphic JSON, or switching over sealed classes.
+description: Dart 3 patterns, switch expressions, and destructuring. Use when refactoring if-else chains or switching over sealed classes.
 metadata:
   model: models/gemini-3.1-pro-preview
   last_modified: Tue, 13 Oct 2026 19:45:00 GMT

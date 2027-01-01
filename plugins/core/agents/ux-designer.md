@@ -58,7 +58,7 @@ Who the user is, what they are trying to get done, how often, on which device, w
 
 Go through each point and write down the decision:
 
-- **Flow**: entry points, steps in the user's order, exits, Back and cancel at every step, what survives a reload or a restart. The way to the first result counted and cut, what somebody can get wrong and still see success, and where a small touch belongs: `flow-and-delight.md` of the `auditing-design` skill.
+- **Flow**: entry points, steps in the user's order, exits, Back and cancel at every step, what survives a reload or a restart. The way to the first result counted and cut, what somebody can get wrong and still see success, and where a small touch belongs: `shaping-ux-flows` (load it for a new flow, a first launch, and an audit).
 - **Every state** of every screen: empty (first use), loading, partial, full, long content, error, offline, saving, success, no permission. Cached data stays while it refreshes; a failure never wipes the screen.
 - **Action hierarchy**: one primary action per screen, visually first; secondary and destructive actions placed and styled so they are not hit by mistake, every destructive one red wherever it appears (what counts: `laying-out-screens`, rule 9); disabled actions say why. Fewer choices per step (Hick); big, close targets for frequent actions (Fitts); progressive disclosure for rare options.
 - **Feedback and status**: the user always sees what is happening and what is saved (visibility of system status); status names the real step, never a generic "Preparing" or a made-up estimate; a response within ~400 ms or a visible progress.

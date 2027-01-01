@@ -1,6 +1,6 @@
 ---
 name: writing-widget-tests
-description: "Widget and golden tests for a screen: every control in every state, surfaces agree after actions, goldens. Use when adding or changing a screen, its state, a shared widget, or a bloc."
+description: "Widget and golden tests for a screen: every control in every state, surfaces agree, goldens, layout and feel in numbers. Use when changing a screen, a shared widget, or a bloc."
 ---
 
 # Writing widget tests
@@ -137,8 +137,37 @@ Plus no overflow at `textScale: 1.3` and `2.0` with `size: Size(360, 640)` (`exp
 - One stress golden per screen: dark, the longest locale, text scale 1.3 and 2.0, 360 wide, the longest strings and maximum data.
 - `Adaptive*` widgets and platform-specific screens: one golden per `UiPlatform` (`building-adaptive-widgets`).
 - Update with `flutter test --update-goldens <file>`, then open every changed PNG before committing; a golden nobody looked at is a silenced check.
-- **Layout check beside the goldens** (core `laying-out-screens` → Measure it): a `GoldenFileComparator` set in `flutter_test_config.dart` sees every screen a golden shows, so it can also walk the render tree at that moment (`RenderParagraph.getBoxesForSelection`, decorated boxes, `localToGlobal`) and fail on a left edge off the project's keylines or a gap off its steps. Tap targets: `meetsGuideline(iOSTapTargetGuideline)` (44 × 44) in the screen's test.
 - Goldens rendered on one OS: when the team mixes macOS and Linux, render them in one place (the project says where) or set a small tolerance through a custom `GoldenFileComparator`.
+
+## Numbers beside the goldens
+
+A golden proves that the picture is the saved one, not that it is straight or answers the finger. Copy `templates/modules/ui/test/helpers/` (`layout_check.dart`, `feel_check.dart`, and their tests) into the project's test helpers.
+
+**Layout**, for every screen that has a golden, with no test of its own (core `laying-out-screens` → Measure it). In `flutter_test_config.dart`, with the project's own numbers:
+
+```dart
+goldenFileComparator = LayoutCheckingComparator(
+  goldenFileComparator,
+  const LayoutRules(keylines: [16, 32, 88], steps: [4, 8, 12, 16, 24, 32], drawnControl: 44),
+  measures: (golden) => !golden.path.contains('_stress'),
+);
+```
+
+It finds: a line on no keyline that is not centered either, a gap that is no step, less air outside a block than inside, a heading as near to the foreign block as to its own, a word broken inside, an input out of its column, a button drawn too low, a long number in one run. It fails the golden's test, but not a run with `--update-goldens`.
+
+- An existing app first passes `onFaults` that writes the list to a file: fix it from the shared widgets down, then let it fail. What is right as it is (a toast, a scaled preview) is left out in `measures` with the reason, never by widening the rules.
+- It does not see words on pictures, the meaning of a color, or whether the order makes sense. Those stay with the designer.
+
+**Feel**, once per shared control, sheet, and page that loads late (core `polishing-mobile-feel`):
+
+```dart
+await expectAnswersAtOnce(tester, find.byKey(keys.foo.row)); // in a scrolling list, as on the screen
+expect(await findSheetFaults(tester, open: open, reset: reset, sheet: sheet, handle: handle), isEmpty);
+await expectNothingShifts(tester, () async { answer.completeError(offline); await tester.pumpAndSettle(); });
+expectSmooth(await recordTravel(tester, find.byKey(keys.foo.card)));
+```
+
+`restsAfter` tells where a sheet with several stops comes to rest. The frame rate of a phone is not here: only a real device shows it.
 
 ## Unknown values
 

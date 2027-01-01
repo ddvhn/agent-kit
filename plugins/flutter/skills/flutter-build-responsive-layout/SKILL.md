@@ -1,6 +1,6 @@
 ---
 name: flutter-build-responsive-layout
-description: Responsive layouts with LayoutBuilder, MediaQuery, Expanded. Use when a UI must adapt to phone, tablet, and desktop sizes.
+description: Responsive layouts with LayoutBuilder, MediaQuery, Expanded. Use when a UI must fit phone, tablet, and desktop.
 metadata:
   model: models/gemini-3.1-pro-preview
   last_modified: Tue, 21 Apr 2026 20:17:40 GMT
