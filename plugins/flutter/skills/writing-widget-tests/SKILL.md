@@ -137,6 +137,7 @@ Plus no overflow at `textScale: 1.3` and `2.0` with `size: Size(360, 640)` (`exp
 - One stress golden per screen: dark, the longest locale, text scale 1.3 and 2.0, 360 wide, the longest strings and maximum data.
 - `Adaptive*` widgets and platform-specific screens: one golden per `UiPlatform` (`building-adaptive-widgets`).
 - Update with `flutter test --update-goldens <file>`, then open every changed PNG before committing; a golden nobody looked at is a silenced check.
+- **Layout check beside the goldens** (core `laying-out-screens` → Measure it): a `GoldenFileComparator` set in `flutter_test_config.dart` sees every screen a golden shows, so it can also walk the render tree at that moment (`RenderParagraph.getBoxesForSelection`, decorated boxes, `localToGlobal`) and fail on a left edge off the project's keylines or a gap off its steps. Tap targets: `meetsGuideline(iOSTapTargetGuideline)` (44 × 44) in the screen's test.
 - Goldens rendered on one OS: when the team mixes macOS and Linux, render them in one place (the project says where) or set a small tolerance through a custom `GoldenFileComparator`.
 
 ## Unknown values

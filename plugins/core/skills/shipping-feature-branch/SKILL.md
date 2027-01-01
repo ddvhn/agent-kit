@@ -99,6 +99,7 @@ A feature that spans a backend and a client does not wait for the backend: the c
 
 ## Checks
 - `<command>` (commit <sha>) — pass, one line per suite the diff reaches, browser and end-to-end included
+- Layout, when a screen changed: the measured left edges, gaps, and smallest target, before → after (`laying-out-screens` → Measure it)
 
 ## Decisions
 - <choice> — <why> (ADR: <link>, when lasting)

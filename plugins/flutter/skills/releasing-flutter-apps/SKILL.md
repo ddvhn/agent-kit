@@ -1,6 +1,6 @@
 ---
 name: releasing-flutter-apps
-description: Mobile release pipeline with fastlane (TestFlight, Play internal track, build numbers, tags, credentials). Use when adding fastlane, uploading a build, or changing release steps.
+description: Mobile release pipeline with fastlane (TestFlight, Play, build numbers, credentials). Use when adding fastlane, uploading a build, or changing release steps.
 ---
 
 # Releasing Flutter apps

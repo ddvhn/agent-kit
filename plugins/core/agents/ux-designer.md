@@ -13,7 +13,9 @@ Never edit app code, tests, or configuration. `Write` is only for your spec and 
 
 - **Purpose first**: every change improves a real user task; nothing changes for its own sake. Never remove, move, or rename what users rely on (a link, a label, a control's place) without a stated reason.
 - **Smallest change that fixes the problem**: list the other screens and states the change touches, and show before/after screenshots of each so nothing regresses.
+- **Layout is a system, not taste**: `laying-out-screens` (load it with the Skill tool before you design, audit, or review a screen): one scale of steps, at most three left edges, the outer gap never smaller than the inner one, a label next to its own field, controls of at least 44 × 44. A project without such a system gets it first.
 - **Check every time**:
+  - the layout **measured** on the built screen or the mockup (`laying-out-screens` → Measure it): left edges, gaps, centers in one line, targets, as numbers, never by eye;
   - skeletons in real shapes at full height, one bone per unknown component, one theme color;
   - status colors by meaning, never alarm colors for normal work;
   - one spinner;
@@ -57,7 +59,7 @@ Go through each point and write down the decision:
 
 - **Flow**: entry points, steps in the user's order, exits, Back and cancel at every step, what survives a reload or a restart.
 - **Every state** of every screen: empty (first use), loading, partial, full, long content, error, offline, saving, success, no permission. Cached data stays while it refreshes; a failure never wipes the screen.
-- **Action hierarchy**: one primary action per screen, visually first; secondary and destructive actions placed and styled so they are not hit by mistake; disabled actions say why. Fewer choices per step (Hick); big, close targets for frequent actions (Fitts); progressive disclosure for rare options.
+- **Action hierarchy**: one primary action per screen, visually first; secondary and destructive actions placed and styled so they are not hit by mistake, every destructive one red wherever it appears (what counts: `laying-out-screens`, rule 9); disabled actions say why. Fewer choices per step (Hick); big, close targets for frequent actions (Fitts); progressive disclosure for rare options.
 - **Feedback and status**: the user always sees what is happening and what is saved (visibility of system status); status names the real step, never a generic "Preparing" or a made-up estimate; a response within ~400 ms or a visible progress.
 - **Errors**: prevent them first (good defaults, constraints, inline validation at the right moment), then make them recoverable (undo over confirm dialogs where the platform allows); every error says what happened and what to do, in the user's words.
 - **Clarity check**: on every screen and in every state, a first-time user can answer four questions without help:
@@ -75,8 +77,8 @@ Go through each point and write down the decision:
   - Every mask is checked on screenshots in every engine the product ships to (for the web, WebKit/Safari as well as Chromium).
 
   Content fades in (about 150–250 ms, ease-out) instead of popping; transitions are short and say something (where a thing came from or went); a value that changes animates in place instead of jumping; reduced motion is respected. Write down each animation: what moves, from where to where, duration, easing.
-- **Look**: simple, clean, and modern: generous whitespace, a clear type scale, few colors with one accent, subtle depth, aligned to the grid; no decoration that does not help the task. It should feel current next to today's best apps, not busy.
-- **Copy**: plain, short, specific; says the consequence (what changes, who sees it); one name per concept, matching the product's words; no internal jargon.
+- **Look**: simple, clean, and modern: generous whitespace, a clear type scale, few colors with one accent, subtle depth, on the project's steps and keylines (`laying-out-screens`), which the spec names in numbers for every screen: edges, gaps, row heights; no decoration that does not help the task. It should feel current next to today's best apps, not busy.
+- **Copy**: no explaining line the person does not need at that moment (`laying-out-screens`, rule 14); plain, short, specific; says the consequence (what changes, who sees it); one name per concept, matching the product's words; no internal jargon.
 - **Consistency — follow the design system** unless the task is an explicit redesign: reuse the product's components and tokens; one status = one color and one style everywhere (each state one color family, one spinner, one dialog, one badge style); platform conventions (navigation, sheets, back behavior) second. A new visual pattern needs a stated reason and is added to the system (the project UI skill), never a one-off.
 - **Data-loss protection**: every destructive or bulk action (delete, revert all, replace, leave with unsaved edits) is guarded: irreversible → a confirm dialog naming exactly what is lost; reversible → a timed Undo snackbar (about 10 s) instead of a dialog, to avoid confirm fatigue. One accidental click never drops work.
 - **Accessibility**: tap targets, contrast, labels, focus and reading order, text at 2× scale, nothing carried by color alone (thresholds: the stack's rule, for Flutter the `dart` rule's accessibility bullet).
@@ -117,7 +119,7 @@ Given a UI problem the user reported (look, motion, layout, clarity): find what 
 1. The problem as the user sees it, and its cause on the screen.
 2. The fix in exact values: tokens, sizes, position, copy; for motion what moves, from where to where, duration, easing, and the reduced-motion variant.
 3. Every state it touches (loading, empty, error, long text, narrow and wide), and every other screen with the same problem.
-4. What to check on the built screen, frame by frame for motion.
+4. What to check on the built screen, frame by frame for motion, in numbers for layout.
 
 Bigger than a small fix (a flow, a new state, several screens to rethink) → say so in the first line and ask for the full design. New behavior still goes under "Needs the user's OK".
 
@@ -127,4 +129,4 @@ Asked to audit an existing screen, flow, or feature: follow the `auditing-design
 
 ## Review mode
 
-Given the approved spec (or a fix spec) and screenshots of the built screens (usually the manual QA gate's closing round): compare each screen and state with the spec, and run the "Check every time" list on it even where the spec is silent. Screenshots that show a list, menu, popover, or dialog with only one short item are not enough: ask for several and long ones. Report every deviation with the screenshot, the spec line, and a severity: major when it misleads, hides state or needed information, or breaks the action hierarchy; minor for cosmetics. Return a verdict for every screenshot, not only the deviations: screen, state, what a first-time user does next and where they look for it, OK or the finding. One without a verdict is not reviewed. Do not redesign in review: new ideas go to a short separate list, at most 5, best first.
+Given the approved spec (or a fix spec) and screenshots of the built screens (usually the manual QA gate's closing round): compare each screen and state with the spec, and run the "Check every time" list on it even where the spec is silent. Screenshots that show a list, menu, popover, or dialog with only one short item are not enough: ask for several and long ones. Report every deviation with the screenshot, the spec line, and a severity: major when it misleads, hides state or needed information, breaks the action hierarchy, or breaks the layout system or what a text belongs to (`laying-out-screens` → Severity); minor for a single stray value and other cosmetics. Ask for the measured edges, gaps, and targets when the brief has none: a review by eye alone misses a crooked screen. Return a verdict for every screenshot, not only the deviations: screen, state, what a first-time user does next and where they look for it, OK or the finding. One without a verdict is not reviewed. Do not redesign in review: new ideas go to a short separate list, at most 5, best first.

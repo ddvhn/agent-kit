@@ -1,6 +1,6 @@
 ---
 name: queueing-offline-actions
-description: Requirements and tests for the persistent offline action queue (optimistic writes, idempotency keys, rollback). Use when an action must work offline or retry/rollback behavior changes.
+description: Persistent offline action queue (optimistic writes, idempotency keys, rollback). Use when an action must work offline or retry/rollback behavior changes.
 ---
 
 # Queueing offline actions
