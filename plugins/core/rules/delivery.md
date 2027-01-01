@@ -37,19 +37,19 @@ Default: `develop` is the integration branch everything is cut from and lands in
 
 ## Checks
 
-- No CI is assumed or added without the user's go-ahead: checks run locally (`CLAUDE.md` → Verification) and in git hooks; the PR states commands and results.
-- **When tests run** (`shipping-feature-branch` → When tests run): the author runs the touched parts' tests and diff mutation once, before review; the reviewer only what proves a finding (critical zones: all); a fix, its own tests. Every suite, all end-to-end files included, runs before `develop`, on the exact code it gets (`develop` moved → a new run), not after; again on a release commit.
+- No CI is assumed or added without the user's go-ahead: checks run locally (`CLAUDE.md` → Verification) and in git hooks; the PR states them.
+- **When tests run** (`shipping-feature-branch` → When tests run): the author runs the touched parts' tests and diff mutation once, before review; the reviewer only what proves a finding (critical zones: all); a fix, its own tests. Every suite, end-to-end too, runs before `develop` (cosmetic PRs: none), on the exact code it gets (`develop` moved → a new run); again on a release.
 - No `--no-verify`.
 - No test calls a paid or metered provider: suites use doubles; real providers only in the manual live smoke (`shipping-feature-branch` → Release).
-- A flaky test is a defect: its cause is fixed at once; never skipped or rerun until green.
-- Silencing a check (ignore comment, skipped test, loosened lint, unreviewed golden) needs a reason comment on the spot and a PR mention; never to get green.
+- A flaky test is a defect: fixed at once; never skipped or rerun until green.
+- Silencing a check (ignore comment, skipped test, loosened lint, unreviewed golden) needs a reason comment and a PR mention; never to get green.
 
 ## Review loop
 
 A PR (without one: the finished branch, record in the reply) is reviewed by a fresh `core:reviewer` each round (`running-review-loop`), as deep as its risk. It runs on its own; only "ask first" items (working agreement) go to the user.
 
 - **Severity**: P0 (failing check, bug, data loss, security, unmet acceptance criterion), P1 (missing or weak test for changed behavior, a rule violation, a returned finding), P2 (everything else: clarity, naming, polish).
-- **Task and standalone PRs**: *cosmetic* (looks only) → tests, no review. *Normal* → one round: P0 fixed with a test, then merged; P1 and P2 go to known issues. *Critical zone* (`CLAUDE.md` → Project facts → Critical zones; default money, paid spend, auth, access, security, data loss) → rounds until one finds nothing new, all fixed in the PR.
+- **Task and standalone PRs**: *cosmetic* (small fix of looks) → tests of its screens, a measurement; no review or full suite. *Normal* → one round: P0 fixed with a test, then merged; P1 and P2 go to known issues. *Critical zone* (`CLAUDE.md` → Project facts → Critical zones; default money, paid spend, auth, access, security, data loss) → rounds until one finds nothing new, all fixed in the PR.
 - **Feature audits**: small findings wait and are fixed in one pass once the big work is merged; then round 1 full, later rounds only the fixes, no cap: P0/P1 fixed, P2 if cheap (else known issues); until a round has no new P0/P1 (wrong PR text: the lead fixes it) and verifies every thread. No drop after round 3 → design problem: rework.
 - Each finding is one labeled thread at `file:line` (in the reply without a PR). A round's findings are fixed as one batch: one push, one check run, one next round. The author replies with the commit or an answer; where rounds repeat, only threads the next reviewer verified are resolved. A finding that returns after its fix is fixed next by a stronger model or the lead, with a test that pins it.
 - **Known issues**: one list per repository (`CLAUDE.md` → Project facts → Tech-debt list). A weekly triage takes the oldest rows: still real → fixed in the next pass, with tests; the code moved on → closed "obsolete since <sha>" (`running-review-loop` → Known issues).

@@ -13,10 +13,30 @@ Decide from the whole diff before round 1, and write it in the «Review» sectio
 
 | PR | Review |
 | --- | --- |
-| **Cosmetic**: changes only how something looks (a skeleton, spacing, a color, an icon, a wording fix that keeps the meaning); no logic, data, navigation, permission, contract, or dependency change; outside critical zones | None: the tests and local checks pass, the lead reads the diff, merge |
+| **Cosmetic**: a small fix of how existing things look (Cosmetic changes below) | None, and no full suite: the short path below |
 | **Normal**: every other task or standalone PR outside critical zones | One full round. P0 fixed, each bug with a failing test first; the lead verifies the fixes and merges without a second round. P1 and P2 → known issues |
 | **Critical zone** (`CLAUDE.md` → Project facts → Critical zones; default money, billing, and payments, paid-service spend, sign-in and access, security, and code that can lose user data: deleting, overwriting, migrating, or syncing it) | Rounds until one has no new finding and verifies every thread; everything is fixed in the PR. Round 1 is full, later rounds are light (section 2); money and security code stay full in every round |
 | **Feature audit** (feature → `develop`) | Section 6, unchanged by the rows above |
+
+### Cosmetic changes
+
+Moving a button, making it bigger, or fixing a gap takes minutes, not a full run. A PR is cosmetic when every line holds:
+
+- it changes only the look of what is already on the screen: size, spacing, alignment, a color, a font style, an icon, a skeleton, or a wording fix that keeps the meaning;
+- up to about 50 handwritten lines (golden files and translations not counted); several such fixes reported together go in one PR;
+- nothing is added, removed, or reordered, and what a tap does, when a thing shows, and how it moves stay the same;
+- no logic, data, navigation, permission, contract, or dependency change; outside critical zones (the wording of a consent, a price, or a payment counts as inside).
+
+Anything else, a whole screen's new look or a pass over many screens included, is a normal PR.
+
+**The short path**, done by the lead alone:
+
+1. Make the change with the project's tokens. Its golden or snapshot is its test: no red-tests commit, no mutation run.
+2. Run the static checks and the tests of the changed screens. A shared widget or a theme token changed → the whole golden and widget suite of the UI package, since it shows everywhere. A wording changed → also the tests that look for the old words, end-to-end files included.
+3. **Measure, don't eyeball**: take before and after screenshots of each changed screen, look at every changed golden, and check the new gaps, sizes, and alignment edges as numbers against the project's grid and the minimum tap target. This replaces the review, so it is never skipped: a golden only proves that the picture is the one saved, not that it is straight.
+4. Read the diff against the list above, then merge it per the Merge policy, without the full suite, a batch, or a wait for the turn (`shipping-feature-branch` → When tests run). The PR has one line for each of: what changed, the commands with their results, the measured numbers.
+
+A red test outside the changed look, or a second attempt that still looks wrong, means the change was not cosmetic: it goes on as a normal PR.
 
 A fix that enters a critical zone moves the PR to the critical row. In the pass of small fixes (section 7) it leaves the pass instead.
 
@@ -113,7 +133,7 @@ The loop is autonomous: the lead unsticks it and does not ask the user, except f
 ## 5. Merging
 
 - Never merge while any thread is unresolved: each one is resolved by a reviewer's verification or by the lead where section 2 allows it (step 6: a normal task PR; step 3: a record-only finding of an audit).
-- The loop ended and the checks pass (into `develop`: the full suite too, on the code `develop` will hold, `shipping-feature-branch` → When tests run): under the default policy, report and wait for the user; under a project Merge policy, merge yourself unless the PR is one of the project's critical changes. Release and hotfix merges into `main` need the Merge policy to name them explicitly; otherwise the user merges them.
+- The loop ended and the checks pass (into `develop`, unless cosmetic: the full suite too, on the code `develop` will hold, `shipping-feature-branch` → When tests run): under the default policy, report and wait for the user; under a project Merge policy, merge yourself unless the PR is one of the project's critical changes. Release and hotfix merges into `main` need the Merge policy to name them explicitly; otherwise the user merges them.
 - Task, standalone, hotfix, and feature → `develop` PRs: squash (one commit per feature on `develop`). `develop` → `main` (a release) and `main` → `develop` after a hotfix: merge commit, never squash.
 - Never skip hooks or bypass branch protection to merge.
 

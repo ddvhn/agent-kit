@@ -15,7 +15,7 @@ The lead sizes the request to decide whether it needs grooming; the architect co
 
 | Size | Criteria | Who takes part |
 | --- | --- | --- |
-| **S** | One small behavior, fix, or copy change, or a question; up to ~50 handwritten lines (tests, translations, and generated files not counted); no new state or screen; no contract or stored-data change; outside critical zones | Lead alone (a UI problem the user reported: `core:ux-designer` in fix mode first, Plan below; other UI changes follow the project's UI skill or the neighboring screens). A bug fix still starts with a test that reproduces it where a suite exists (TDD). Verify with the edit hook and the relevant tests. No plan, no commit unless asked; if the change becomes a PR, `running-review-loop` → How much review applies. |
+| **S** | One small behavior, fix, or copy change, or a question; up to ~50 handwritten lines (tests, translations, and generated files not counted); no new state or screen; no contract or stored-data change; outside critical zones | Lead alone (a UI problem the user reported: `core:ux-designer` in fix mode first, Plan below; other UI changes follow the project's UI skill or the neighboring screens). A bug fix still starts with a test that reproduces it where a suite exists (TDD). Verify with the edit hook and the relevant tests. No plan, no commit unless asked; if the change becomes a PR, `running-review-loop` → How much review applies. Only the look changes (a button moved or bigger, a gap fixed) → the short path: `running-review-loop` → Cosmetic changes. |
 | **M** (default) | One PR within the slice size (`delivery` rule → Slices); one user-visible behavior on at most one screen or one operation; clear design; no contract or persisted-schema change used by another repository, except one additive optional field with one consumer (one PR per repository, with Compatibility and rollout) | Lead + `core:architect` (one short pass) + `core:developer`. Per-subtask `core:reviewer` only in a review zone and only when the PR has several subtasks; the PR gets the review its risk needs (`running-review-loop` → How much review). One `core:manual-qa` pass at the end if UI changed. One branch (`task/…` into a feature branch or `develop`, or `fix/…` / `docs/…` into `develop`), one PR. |
 | **L** | Any of: more than one PR of work; more than one user flow or screen; a contract, persisted schema, or stored-data change (beyond the M exception); a rewrite of behavior users already rely on in several places; more than one repository with real work in each | As M, plus an independent critic of the plan. A feature branch with one task PR per task, user journeys in the plan, a final audit, and the manual QA gate: `shipping-feature-branch`. |
 | **XL** | Genuinely large system-wide work: several user flows across the backend, clients, and shared libraries together with a contract or persisted-schema change that needs a migration. Touching several repositories alone does not make it XL: a small change across repositories stays M or L | As L, run as several coordinated L features (`shipping-feature-branch` → Size XL).
@@ -41,8 +41,8 @@ The lead sizes the request to decide whether it needs grooming; the architect co
 - **Small fix** → the designer's *fix mode*: a short spec, no mockup and no technical round. Brief it with the user's words, screenshots or a recording of the problem, the screen's code, and the project's UI skill; put several reports about one area into one brief.
 - The designer says it is bigger than a fix (a flow, a new state, several screens) → the full design (`planning.md` → Specialists).
 - The developer builds from the spec; the designer checks the result on screenshots (frames for motion) before the PR merges.
-- **The user found what a check should have caught** (QA, a design audit, a review): find out why it was missed (never looked at, looked at without a verdict, no rule), add the missing rule to that check in the kit or the repository in the same turn, and look for the same kind of problem on every other screen, not only the reported one. Tell the user the reason in a sentence.
-- Skip the designer only when nothing is left to decide: the user named the exact result ("make it 16", "write X"), or the approved spec already defines it and the code does not match.
+- **The user found what a check should have caught** (QA, a design audit, a review): find out why it was missed (never looked at, looked at without a verdict, no rule), add the missing rule to that check in the kit or the repository in the same turn, and look for the same kind of problem on every other screen, not only the reported one. A cosmetic fix does not wait for this: it ships first, the rest follows as its own work. Tell the user the reason in a sentence.
+- Skip the designer only when nothing is left to decide: the user named the exact result ("make it 16", "write X"), or what to change ("bigger", "move it left", "these gaps differ") and the project's grid and tokens leave one sensible value, or the approved spec already defines it and the code does not match.
 
 ## 2. Per subtask
 
@@ -81,7 +81,7 @@ A change is done when every line holds (the PR states each):
 
 - Requirement IDs named (when the project uses them); every acceptance criterion covered by a test that failed first (the red run); every new screen state has its golden or snapshot where the stack uses them.
 - Edge cases, boundaries, and odd combinations tested (`architecture-principles` → Test-Driven Development); coverage at the project gate and never lower than the base; mutation runs covering every changed logic line up to the pushed head, every survivor on a changed line killed, excluded as noise, or recorded with its reason, every changed logic file in an area (`running-mutation-tests` → Scope).
-- Generated code in sync with its inputs (the contract, schemas, translations); the touched parts' tests passed before review and, for a merge into `develop`, the full suite once before it, each stated with its command and commit (`shipping-feature-branch` → When tests run).
+- Generated code in sync with its inputs (the contract, schemas, translations); the touched parts' tests passed before review and, for a merge into `develop`, the full suite once before it (not for a cosmetic PR), each stated with its command and commit (`shipping-feature-branch` → When tests run).
 - Every section in `CLAUDE.md` → Project facts → Required PR sections filled (or "no change"); concerns there agreed with the user before implementation.
 - The review loop ended (`running-review-loop`): no unresolved thread.
 - The repository's rules, specs, and README updated in the same PR; docs outside the repository that need the same change listed.
@@ -89,7 +89,7 @@ A change is done when every line holds (the PR states each):
 
 ## Token discipline
 
-The working agreement's Token discipline applies. In this workflow: subagents get the brief, not the conversation, so the brief carries what you already read; the full suite runs only right before the merge into `develop`.
+The working agreement's Token discipline applies. In this workflow: subagents get the brief, not the conversation, so the brief carries what you already read; the full suite runs only right before the merge into `develop`, and not for a cosmetic PR.
 
 **Short sessions.** Each step sends the session's whole history again, so the same step costs more in an old session than in a new one, with no gain in quality.
 
