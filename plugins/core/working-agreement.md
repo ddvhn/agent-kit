@@ -28,9 +28,9 @@ Shared by every repository that enables the `agent-kit` plugins. Repository spec
 ## When to ask first
 
 - Security boundary, a public API contract (endpoint or function name, region, request, response, error semantics), persistence schema, transaction ownership, a shared-module contract used by another repository, plus anything in `CLAUDE.md` → Project nuances.
-- A new or changed third-party / external integration: how its double replaces it in each suite. Recommend a default; tests never call a paid or metered provider (`delivery` rule → Checks). A new provider or SDK that receives personal data needs the user's go-ahead.
+- A paid service, or a new provider or SDK that receives personal data. Other integrations you decide (`minimal-change`), test double included.
 - Product behavior the request, spec, or mockup does not define, even where the spec is silent (`minimal-change` → No unrequested product behavior): propose it and wait; build the rest meanwhile.
-- An architecture change: a new pattern, package, or layer, or a departure from the stack's architecture rule (state management, DI, navigation, storage). Propose it in the reply or an ADR and wait.
+- An architecture change: a new pattern, module, or layer, or a departure from the stack's architecture rule (state management, DI, navigation, storage). Propose it in the reply or an ADR and wait.
 - A performance trade-off (a slower query accepted, a new hot path, a raised limit, a new cache).
 - A new standing rule that conflicts with existing rules or skills.
 - Several plausible designs where the wrong one is expensive to reverse.
@@ -44,7 +44,7 @@ Shared by every repository that enables the `agent-kit` plugins. Repository spec
 
 ## Verification
 
-- Narrowest useful check first; report what ran and what failed. Commands are in `CLAUDE.md` → Verification.
+- Narrowest useful check first; before "done", run the change over all real data at hand (every recording, file, case), not a sample: a verdict for each. Report what ran and what failed. Commands are in `CLAUDE.md` → Verification.
 - Grinding to green: `grinding-until-pass`.
 
 ## Token discipline
