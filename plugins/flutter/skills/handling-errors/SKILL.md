@@ -1,6 +1,6 @@
 ---
 name: handling-errors
-description: "Errors end to end: transport errors → sealed domain exceptions → bloc states → localized copy, crash handlers, logging. Use when adding a failure case, error UI, or when raw errors leak."
+description: "Errors end to end: transport → domain exceptions → bloc states → copy, crash handlers, logging. Use when adding a failure case, error UI, or when raw errors leak."
 ---
 
 # Handling errors

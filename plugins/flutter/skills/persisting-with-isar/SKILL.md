@@ -1,6 +1,6 @@
 ---
 name: persisting-with-isar
-description: Local persistence with Isar (DatabaseClient, Db models, cache-then-network, schema changes, tests). Use when adding offline caching or a persisted entity, or changing a Db model.
+description: Local persistence with Isar (DatabaseClient, Db models, caching, schema changes). Use when adding offline caching or a persisted entity, or changing a Db model.
 ---
 
 # Persisting with Isar

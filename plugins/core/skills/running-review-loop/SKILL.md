@@ -33,7 +33,7 @@ Anything else, a whole screen's new look or a pass over many screens included, i
 
 1. Make the change with the project's tokens. Its golden or snapshot is its test: no red-tests commit, no mutation run.
 2. Run the static checks and the tests of the changed screens. A shared widget or a theme token changed → the whole golden and widget suite of the UI package, since it shows everywhere. A wording changed → also the tests that look for the old words, end-to-end files included.
-3. **Measure, don't eyeball**: take before and after screenshots of each changed screen, look at every changed golden, and check the new gaps, sizes, and alignment edges as numbers against the project's grid and the minimum tap target. This replaces the review, so it is never skipped: a golden only proves that the picture is the one saved, not that it is straight.
+3. **Measure, don't eyeball**: take before and after screenshots of each changed screen, look at every changed golden, and check the new gaps, sizes, and alignment edges as numbers against the project's grid and the minimum tap target (how: `laying-out-screens` → Measure it). This replaces the review, so it is never skipped: a golden only proves that the picture is the one saved, not that it is straight.
 4. Read the diff against the list above, then merge it per the Merge policy, without the full suite, a batch, or a wait for the turn (`shipping-feature-branch` → When tests run). The PR has one line for each of: what changed, the commands with their results, the measured numbers.
 
 A red test outside the changed look, or a second attempt that still looks wrong, means the change was not cosmetic: it goes on as a normal PR.

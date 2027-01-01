@@ -11,7 +11,7 @@ Policy: the `ui` rule → Look and theme, Widgets; platform detection: the `arch
 ## Platform look
 
 - Apple Human Interface Guidelines quality on every screen: hierarchy, navigation, sheets, alerts, lists, controls, and gestures behave the way users of the platform expect; the same structure maps to Material on Android. Invent nothing: standard platform components and patterns first. A custom component exists only when no standard one fits, and it is added to the project UI skill before it spreads.
-- Everything sits on a 4 px grid: spacing, radii, and sizes come from tokens; the same element has the same padding on every screen. No one-off values.
+- Everything sits on a 4 px grid: spacing, radii, and sizes come from tokens; the same element has the same padding on every screen. No one-off values. Steps, keylines, and the outer ≥ inner rule: core `laying-out-screens`.
 - iOS gets Cupertino page transitions, edge swipe back, sheets, alerts and action sheets, switches, pickers, bouncing scroll, and the activity indicator; Android gets Material transitions, predictive back, dialogs, bottom sheets, `RefreshIndicator`, and the circular indicator; web gets no page transitions, mouse cursors and hover states on everything clickable, visible focus, and keyboard navigation. Brand look (colors, type, radii) is the same everywhere.
 - Accessibility thresholds: the `dart` rule (this rule does not repeat them).
 

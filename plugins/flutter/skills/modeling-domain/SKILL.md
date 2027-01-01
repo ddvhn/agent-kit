@@ -1,6 +1,6 @@
 ---
 name: modeling-domain
-description: Model a feature in the pure-Dart domain package (entities, value objects, sealed exceptions, calculators, repository contracts). Use when adding a concept or rule, or moving logic into domain.
+description: Model a feature in the pure-Dart domain package (entities, value objects, exceptions, contracts). Use when adding a concept or rule, or moving logic into domain.
 ---
 
 # Modeling the domain

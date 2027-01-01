@@ -37,9 +37,10 @@ Go through each lens and note what fails:
   Severity: a status or error that misleads about what happened, what is saved, published, or paid, or who sees it, is **P0**. A state that leaves the user asking "what now?" (no next step, a dead end, a raw error, a disabled action without a reason) is **P1**. Weak but correct wording is P2.
 6. **Copy**: plain, specific, says the consequence and who sees a change, one name per concept.
 7. **Consistency with the design system**: the product's tokens, components, and patterns (one status = one color and style everywhere, one spinner, dialog, and badge style); a one-off pattern without a reason is P1; platform conventions (Apple HIG, Material 3, web).
-8. **Motion and polish**: content fades in instead of popping, no layout shift, transitions short and purposeful, reduced motion respected; spacing, alignment, and type scale clean.
-9. **Accessibility**: WCAG 2.2 AA and the stack's thresholds: contrast, targets, labels, focus and reading order, 2× text.
-10. **Heuristics pass**: Nielsen's ten heuristics and the Laws of UX as a final sweep.
+8. **Motion and polish**: content fades in instead of popping, no layout shift, transitions short and purposeful, reduced motion respected.
+9. **Layout**: measured, never by eye (`laying-out-screens` → Measure it): the distinct left edges, gaps, row heights, and target sizes of **all** audited screens together in one table, then per screen. First question: is there a system at all? Many edges and gap values are one P1 about the missing system, with the shared widgets to fix, not twenty small findings.
+10. **Accessibility**: WCAG 2.2 AA and the stack's thresholds: contrast, targets, labels, focus and reading order, 2× text.
+11. **Heuristics pass**: Nielsen's ten heuristics and the Laws of UX as a final sweep.
 
 Benchmark against 2–3 strong products doing the same job (links): the bar is the market today.
 
@@ -48,8 +49,8 @@ Benchmark against 2–3 strong products doing the same job (links): the bar is t
 | Severity | Means | Fix |
 | --- | --- | --- |
 | **P0** | Blocks a job, loses or corrupts data, misleads about what is saved, published, paid, or visible to others, an accessibility blocker, or a production call from a test setup | Now; blocks the merge or the release |
-| **P1** | The screen misleads or confuses: a wrong or stale status, flicker or a jump that hides state, a broken action hierarchy, a missing state, copy that says the wrong thing | In the current feature or the next task |
-| **P2** | Polish: spacing, alignment, wording that is correct but weak, motion | The «Later» list, batched |
+| **P1** | The screen misleads or confuses: a wrong or stale status, flicker or a jump that hides state, a broken action hierarchy, a missing state, copy that says the wrong thing; a layout without a system, a text that seems to belong to its neighbor, a control under the minimum target (`laying-out-screens` → Severity) | In the current feature or the next task |
+| **P2** | Polish: a single stray gap or edge, wording that is correct but weak, motion | The «Later» list, batched |
 
 - Doubtful findings (is it a bug or intended?) get a check against the spec and the docs; still unclear → a `core:reviewer` second opinion before it ranks as P0 or P1.
 - **Ideas** that are not defects get their own block after the findings: at most 5, best first, one line each on what the user gains. The lead passes them to the user.

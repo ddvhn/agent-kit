@@ -11,7 +11,7 @@ The app's design language: the project UI skill or `.claude/rules/` (`CLAUDE.md`
 
 ## Look and theme
 
-- Platform quality on every screen: standard components and gestures first (Cupertino feel on iOS, Material on Android, hover, cursors, and focus on web); a custom component only when none fits, added to the project UI skill. Spacing, radii, and sizes from tokens on a 4 px grid.
+- Platform quality on every screen: standard components and gestures first (Cupertino feel on iOS, Material on Android, hover, cursors, and focus on web); a custom component only when none fits, added to the project UI skill. Spacing, radii, and sizes from tokens on a 4 px grid; edges, gaps, and what a text belongs to: core `laying-out-screens`, checked in numbers.
 - One root everywhere: `MaterialApp.router`, never `CupertinoApp`. One factory `makeTheme(platform:, brightness:)` builds the `ThemeData` from tokens; the platform it carries (`AppThemeX.platform`) is what widgets, tests, and goldens read.
 - Tokens are the single source of values; when the design keeps a token file, the Dart (and CSS) tokens are generated from it.
 - Each screen and shared component reads its own `AppThemeX` entry once per `build`; never raw tokens, hex values, `Colors.*`, or ad-hoc `TextStyle`s. Light and dark ship unless the design is light-only.

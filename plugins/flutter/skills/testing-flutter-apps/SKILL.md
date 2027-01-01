@@ -1,6 +1,6 @@
 ---
 name: testing-flutter-apps
-description: "Write, run, and debug Flutter tests: owning suite, scripts, coverage gate, offline chaos, old app versions, live smoke. Use when adding tests, running suites, or changing test infrastructure."
+description: "Write, run, and debug Flutter tests: owning suite, scripts, coverage gate, chaos, live smoke. Use when adding tests, running suites, or changing test infrastructure."
 ---
 
 # Testing

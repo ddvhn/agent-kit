@@ -1,6 +1,6 @@
 ---
 name: driving-flutter-app
-description: "Launch and drive the debug app (simulator, emulator, web) through Marionette: hot reload, flows, logs, screenshots, frame captures. Use for a live check, manual QA, or debugging."
+description: "Launch and drive the debug app (simulator, emulator, web) through Marionette: flows, logs, screenshots, frames. Use for a live check, manual QA, or debugging."
 ---
 
 # Driving the Flutter app

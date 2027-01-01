@@ -1,6 +1,6 @@
 ---
 name: writing-load-blocs
-description: "Load blocs (LoadFooBloc): configure/reload lifecycle, cache-then-refresh, pull-to-refresh, states. Use when a screen or region loads data, or fixing skeletons, errors, or lost data on refresh."
+description: "Load blocs (LoadFooBloc): lifecycle, cache-then-refresh, states. Use when a screen or region loads data, or fixing skeletons, errors, or lost data on refresh."
 ---
 
 # Writing load blocs
