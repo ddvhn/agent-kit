@@ -108,6 +108,14 @@ If the kit is missing in a new session, check two things:
 - Whether the project has the environment selected. Without one, sessions run on the default environment and the script never runs.
 - Whether the script was skipped. A new session can resume from a cached container; `/tmp/env-manager.log` then says "Fast resume … Skipping initialization script", and `~/agent-kit-setup.log` is missing. Any edit to the setup script invalidates the cache, so the next session runs it.
 
+### Rules in a claude.ai project chat
+
+The project chat does not load plugins. Its rules are in `plugins/core/project-chat.md`; paste this line once into each project's instructions, and later changes happen only in the kit:
+
+```
+At the start of your work, and again each day, read https://raw.githubusercontent.com/ddvhn/agent-kit/main/plugins/core/project-chat.md and follow it as my standing rules.
+```
+
 ### Hourly status in a claude.ai project
 
 The project chat does not load plugins, so it does not know the hourly status rule. Add a line to the project's instructions: while work runs, post the hourly status described in `https://raw.githubusercontent.com/ddvhn/agent-kit/main/plugins/core/skills/delivering-changes/hourly-status.md`, and read that file before each one. Keep that path stable: projects link to it, and to `dashboard.md` and `status-dashboard/` beside it.
