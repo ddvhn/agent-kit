@@ -43,6 +43,7 @@ The run plan names: how the backend starts (emulators, containers, or the stagin
   - a counter matches what is listed ("1 change" over two changes is a finding);
   - it stays inside the window, scrolls when long, and its actions stay reachable.
 - **Feel**: on a phone screen walk `polishing-mobile-feel` → 7 (interrupt every motion, catch and throw back every sheet, the keyboard), in a browser with a mouse `polishing-web-interfaces` → 7; enter the worst real data from `auditing-design` → `worst-case.md`.
+- **The lazy way**: on every screen press the main button at once, with nothing filled in or chosen. Where it refuses, ask what would break without the answer; nothing, or the app knows it itself → a finding (`shaping-ux-flows` → 1).
 - **As somebody else**: walk the main journey once more as the two people of `shaping-ux-flows` → 2 who fit the product best, and report what ends wrong while the screen says it worked.
 - **States**: loading, empty, error, success, saving; nothing blank, no raw exception text. Neighbors: screens that share the changed widgets, state, or data.
 
