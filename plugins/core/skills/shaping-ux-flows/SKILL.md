@@ -14,6 +14,17 @@ Steps for designing a flow and walking it. A plain look at a screen finds the pl
 3. Without this step, is the first result impossible right now? If not: drop it, fill it in (shown, easy to change), or ask **after** the result.
 4. Count again, and count the steps of a repeat, which must be fewer. The numbers go into the spec. No tour unless people were seen to fail without it.
 
+### Never demand what the app can do without
+
+On **every** screen, not only on the way to the first result: for each required field, choice, tap, confirmation, and screen, ask **what breaks if it is skipped**.
+
+- **Nothing breaks** → it is optional or gone, and the main button works without it. A problem report goes out with one tap when the log goes along; words are welcome, not demanded. An expense is saved without a second person when it can stand alone.
+- **The app knows or can work it out** (the log, the last choice, the date, a likely default) → it fills it in, shown and easy to change.
+- **Something does break** → ask, as late as possible, and say why.
+- A disabled main button with «fill in …» beside it is the sign to look for: each one must name what would break.
+
+Stays a question: what can't be undone, moves money, or shares somebody's data. There a guess may be filled in, never carried out.
+
 ## 2. Walk it as somebody else
 
 Take the two or three that fit the product.
