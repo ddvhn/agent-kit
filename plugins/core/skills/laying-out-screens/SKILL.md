@@ -35,11 +35,14 @@ Write it into the project's design system (UI skill or design doc) and its token
 6. **Targets**: every control answers on at least 44 × 44 (48 × 48 on Material). A main control in a bar is also drawn that big; a bigger hit area may reach into a gap but never over another control.
 7. **A text field holds text**, nothing that looks like a button: no arrow, no unexplained icon. What fills it stands beside or under it, with a word on it.
 8. **One fact, one place.** A row is a label on the left, one short value on the right, and at most one quiet line under them saying only what the value does not. The same fact in three places or four styles in one row is a defect.
-9. **Color has one job**: the accent marks what can be pressed, never a value; red marks what deletes and what is wrong. An action that deletes is always red and last.
+9. **Color has one job**: the accent marks what can be pressed, never a value; red marks what is destructive and what is wrong. **Destructive** is every action that takes something away from a person, also when it can be undone or asks first: delete, disable or close an account, leave, remove a person, reset a link, disconnect, discard what was typed. It is red from the first place it is seen (the row or button that opens it, not only the confirmation), stands last, and is apart from ordinary rows. Archiving, signing out, and «cancel» that loses nothing are not destructive.
 10. **One way to one action on a screen**: two buttons for the same thing confuse unless one appears only when the other is out of sight. What people look for (settings, archive, delete) is visible where they expect it, not behind a decoration.
 11. **No empty frames**: a card, a window, or a page ends one step after its last content; an empty footer, a loader's place, or a hidden row leaves no strip.
 12. **A thing lifted over the page is isolated**: a preview, a menu, or a sheet dims what is behind it enough that the eye goes to it, in dark mode too (there dimming needs more, or an edge). Blur only what stands still.
 13. **Large text and narrow screens keep the keylines**: only the middle stretches; what stood at a row's end goes under its words, on the same line. Heights are minimums.
+
+14. **No text nobody needs now.** A line of explanation stays only if without it the person would do the wrong thing at this moment; else it goes, or moves to the step where it matters (the confirmation, the error, the next screen). How the product works inside, what it does not ask for, and a hint about another screen's action are never on the page. Test: cover the line; if nobody would act differently, delete it.
+15. **Service information is at the very bottom**: version, build, legal small print stand alone as the last line, pinned to the bottom of a page that is shorter than the screen, quiet, never between content.
 
 ## 3. Build
 
@@ -57,13 +60,14 @@ The eye forgives 6 px and the next person does not. A screen is "aligned" only w
 3. **Gaps**: for neighbors on one axis, the space between them, text to text or box to box. Not on the scale → finding. Smaller than the padding of either box → finding (rule 1). A label nearer to the neighbor than to its own field → finding (rule 2).
 4. **Centers**: things in one line, difference of centers or baselines ≤ 1.
 5. **Targets**: every control under 44 × 44, and every pair of overlapping hit areas.
-6. **Several widths and both ends of the text scale**: the narrowest width and a common one, text × 1 and × 2, the longest language.
+6. **Actions and words**: list every control with its color, and every explaining line. A destructive one that is not red, or a line that fails rule 14 → finding.
+7. **Several widths and both ends of the text scale**: the narrowest width and a common one, text × 1 and × 2, the longest language.
 
 Report it as a table: screen, what, measured, expected. A pass over many screens starts with the list of distinct edges and gaps of **all** of them together: 20 gap values and 7 edges is one finding about the missing system, and shared widgets fix most of it. Once the system stands, keep the check as a test over the screens that goldens or snapshots already cover, so that a stray number fails by itself.
 
 ## 5. Severity
 
-- **P1** (major): a broken system or a broken binding. Edges or gaps without a system on a screen; outer gap smaller than inner; a label that seems to belong to the neighbor; a control under the minimum; things in one line visibly off; a destructive action not marked. Users read it as "unfinished", and it is never a batch of polish for later.
+- **P1** (major): a broken system or a broken binding. Edges or gaps without a system on a screen; outer gap smaller than inner; a label that seems to belong to the neighbor; a control under the minimum; things in one line visibly off; a destructive action that is not red. Users read it as "unfinished", and it is never a batch of polish for later.
 - **P2** (minor): one stray value on one screen that changes neither reading nor grouping.
 
 ## Gotchas
