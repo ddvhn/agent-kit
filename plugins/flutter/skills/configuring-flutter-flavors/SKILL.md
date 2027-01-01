@@ -1,6 +1,6 @@
 ---
 name: configuring-flutter-flavors
-description: Add or change build flavors and dart-defines end to end (Android, iOS, Firebase config, launch configs). Use for flavors, bundle ids, app name or icon, or gating prod services.
+description: Add or change build flavors and dart-defines (Android, iOS, Firebase, launch configs). Use for flavors, bundle ids, app name or icon, or gating prod services.
 ---
 
 # Configuring Flutter flavors

@@ -1,6 +1,6 @@
 ---
 name: generating-api-clients
-description: Generate the Flutter REST client from the backend's OpenAPI contract and wrap it (headers, error codes, unknown enums, fixtures). Use when adding the API layer or after a contract change.
+description: Generate the Flutter REST client from the OpenAPI contract and wrap it (headers, errors, enums, fixtures). Use when adding the API layer or after a contract change.
 ---
 
 # Generating API clients

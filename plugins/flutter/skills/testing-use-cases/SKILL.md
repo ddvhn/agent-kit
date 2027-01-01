@@ -1,6 +1,6 @@
 ---
 name: testing-use-cases
-description: "Test-drive domain logic: use cases, entities, calculators with dart test and mocktail doubles. Use when adding or changing a use case or domain rule, or reproducing a domain bug."
+description: "Test-drive domain logic: use cases, entities, calculators. Use when adding or changing a use case or domain rule, or reproducing a domain bug."
 ---
 
 # Testing use cases

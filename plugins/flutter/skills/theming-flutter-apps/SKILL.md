@@ -1,6 +1,6 @@
 ---
 name: theming-flutter-apps
-description: Theme tokens and component themes (ThemeColors, AppThemeX, makeTheme), dark mode. Use when styling a screen or widget, adding a color token, or removing hardcoded colors and styles.
+description: Theme tokens, component themes, dark mode. Use when styling a screen or widget, adding a color token, or removing hardcoded colors and styles.
 ---
 
 # Theming Flutter apps

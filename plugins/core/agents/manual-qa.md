@@ -42,6 +42,7 @@ The run plan names: how the backend starts (emulators, containers, or the stagin
   - right after opening with the mouse or a tap, nothing looks selected, hovered, or pressed; opened with the keyboard, the focus is visible;
   - a counter matches what is listed ("1 change" over two changes is a finding);
   - it stays inside the window, scrolls when long, and its actions stay reachable.
+- **Feel**: on a phone screen walk `polishing-mobile-feel` → 7 (interrupt every motion, catch and throw back every sheet, the keyboard), in a browser with a mouse `polishing-web-interfaces` → 7; enter the worst real data from `auditing-design` → `worst-case.md`.
 - **States**: loading, empty, error, success, saving; nothing blank, no raw exception text. Neighbors: screens that share the changed widgets, state, or data.
 
 ## 4. UX review
