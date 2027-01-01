@@ -53,7 +53,7 @@ Benchmark against 2–3 strong products doing the same job (links): the bar is t
 | **P2** | Polish: a single stray gap or edge, wording that is correct but weak, motion | The «Later» list, batched |
 
 - Doubtful findings (is it a bug or intended?) get a check against the spec and the docs; still unclear → a `core:reviewer` second opinion before it ranks as P0 or P1.
-- **Ideas** that are not defects get their own block after the findings: at most 5, best first, one line each on what the user gains. Small touches pass the test of `shaping-ux-flows` → 6 first. The lead passes them to the user.
+- **Ideas** that are not defects get their own block after the findings: at most 5, best first, one line each on what the user gains. Small touches pass the test of `shaping-ux-flows` → 5 first. The lead passes them to the user.
 - A fix that changes product behavior (a new state, rule, default, or flow) is marked "needs the user's OK" (`minimal-change` → No unrequested product behavior); everything else is a fix of the existing design.
 
 ## 5. Fix spec and clickable mockup
