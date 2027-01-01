@@ -66,7 +66,7 @@ The eye forgives 6 px and the next person does not. A screen is "aligned" only w
 6. **Actions and words**: list every control with its color, and every explaining line. A destructive one that is not red, or a line that fails rule 14 → finding.
 7. **Several widths and both ends of the text scale**: the narrowest width and a common one, text × 1 and × 2, the longest language.
 
-Report it as a table: screen, what, measured, expected. A pass over many screens starts with the list of distinct edges and gaps of **all** of them together: 20 gap values and 7 edges is one finding about the missing system, and shared widgets fix most of it. Once the system stands, keep the check as a test over the screens that goldens or snapshots already cover, so that a stray number fails by itself.
+Report it as a table: screen, what, measured, expected. A pass over many screens starts with the list of distinct edges and gaps of **all** of them together: 20 gap values and 7 edges is one finding about the missing system, and shared widgets fix most of it. Once the system stands, keep the check as a test over the screens that goldens or snapshots already cover, so that a stray number fails by itself (Flutter: `layout_check.dart` of `writing-widget-tests`).
 
 ## 5. Severity
 

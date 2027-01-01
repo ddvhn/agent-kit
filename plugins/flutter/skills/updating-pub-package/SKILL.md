@@ -1,6 +1,6 @@
 ---
 name: updating-pub-package
-description: "Update a pub package: check the latest version and release notes, migrate breaking changes. Use when asked to update, upgrade, or bump a Dart or Flutter package."
+description: "Update a pub package: latest version, release notes, breaking changes. Use when asked to update or bump a Dart or Flutter package."
 ---
 
 # Updating a pub package
