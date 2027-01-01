@@ -141,9 +141,15 @@ Plus no overflow at `textScale: 1.3` and `2.0` with `size: Size(360, 640)` (`exp
 
 ## Numbers beside the goldens
 
-A golden proves that the picture is the saved one, not that it is straight or answers the finger. Copy `templates/modules/ui/test/helpers/` (`layout_check.dart`, `feel_check.dart`, and their tests) into the project's test helpers.
+A golden proves that the picture is the saved one, not that it is straight or answers the finger. To switch the checks on in a project:
 
-**Layout**, for every screen that has a golden, with no test of its own (core `laying-out-screens` → Measure it). In `flutter_test_config.dart`, with the project's own numbers:
+1. Copy `templates/modules/ui/test/helpers/` (`layout_check.dart`, `feel_check.dart`, and their tests) into its test helpers.
+2. Take its left edges, gap steps, and least button height from its theme tokens or design system, never from the example below. None written down → the designer sets them first (core `laying-out-screens`).
+3. Wrap the golden comparator in `flutter_test_config.dart` as below and run the golden tests once: the faults are the first list to fix.
+4. Write one feel test per shared control and sheet.
+5. Name the checks in the project's `CLAUDE.md` → Verification, so that every session runs them.
+
+**Layout**, for every screen that has a golden, with no test of its own (core `laying-out-screens` → Measure it). The numbers here are an example:
 
 ```dart
 goldenFileComparator = LayoutCheckingComparator(
