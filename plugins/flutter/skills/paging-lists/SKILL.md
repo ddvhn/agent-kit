@@ -1,6 +1,6 @@
 ---
 name: paging-lists
-description: Paged and infinite lists (cursor contract, load-more states, refresh, dedupe). Use for "load more" lists, or fixing duplicate rows, endless spinners, or load-more errors.
+description: Paged and infinite lists (cursor, load-more states, dedupe). Use for "load more" lists, or fixing duplicate rows, endless spinners, or load-more errors.
 ---
 
 # Paging lists

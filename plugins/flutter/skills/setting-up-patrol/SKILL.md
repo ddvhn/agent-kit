@@ -1,6 +1,6 @@
 ---
 name: setting-up-patrol
-description: First-time Patrol setup in a Flutter app (Android, iOS, web wiring, harness skeleton). Use when adding Patrol, a platform, or fixing native Patrol wiring.
+description: First-time Patrol setup in a Flutter app (Android, iOS, web, harness). Use when adding Patrol, a platform, or fixing its wiring.
 ---
 
 # Setting up Patrol

@@ -1,6 +1,6 @@
 ---
 name: syncing-server-changes
-description: Requirements and tests for hint-then-delta sync into the local store (cursor, triggers, polling). Use when adding sync or a synced entity, polling, silent pushes, or fixing stale data.
+description: Hint-then-delta sync into the local store (cursor, triggers, polling). Use when adding sync or a synced entity, polling, silent pushes, or fixing stale data.
 ---
 
 # Syncing server changes

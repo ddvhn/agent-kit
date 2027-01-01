@@ -1,6 +1,6 @@
 ---
 name: writing-widget-tests
-description: "Widget and golden tests for a screen: every control in every state, surfaces agree after actions, goldens. Use when adding or changing a screen, a screen state, a shared widget, or a bloc."
+description: "Widget and golden tests for a screen: every control in every state, surfaces agree after actions, goldens. Use when adding or changing a screen, its state, a shared widget, or a bloc."
 ---
 
 # Writing widget tests

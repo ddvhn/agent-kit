@@ -1,6 +1,6 @@
 ---
 name: writing-action-blocs
-description: Action blocs for mutations and form submits (InProgress/Success/Failure, double-submit guard, one-shot effects). Use when adding a button or form that changes data or fixing double submits.
+description: Action blocs for mutations and form submits (states, double-submit guard, one-shot effects). Use when adding a button or form that changes data or fixing double submits.
 ---
 
 # Writing action blocs

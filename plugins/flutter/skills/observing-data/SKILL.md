@@ -1,6 +1,6 @@
 ---
 name: observing-data
-description: Keep screens in sync with data changed elsewhere (repository streams, observe use cases, ObserveFooBloc). Use when a value shows on several screens or must update after a change elsewhere.
+description: Keep screens in sync with data changed elsewhere (repository streams, ObserveFooBloc). Use when a value shows on several screens or must update after a change.
 ---
 
 # Observing data

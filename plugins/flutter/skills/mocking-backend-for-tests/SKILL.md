@@ -1,6 +1,6 @@
 ---
 name: mocking-backend-for-tests
-description: "Run the app without a backend: mock API package, fixtures, scripted errors, mock entry point. Use for Patrol flows, demos, or client work before the backend is ready."
+description: "Run the app without a backend: mock API package, fixtures, scripted errors. Use for Patrol flows, demos, or client work before the backend is ready."
 ---
 
 # Mocking the backend for tests

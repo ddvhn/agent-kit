@@ -1,6 +1,6 @@
 ---
 name: building-adaptive-widgets
-description: "Native look on iOS, Android, and web: per-platform theme, Adaptive* widgets, web hover and focus. Use when a component differs between Cupertino and Material or code branches on platform."
+description: "Native look on iOS, Android, and web: per-platform theme, Adaptive* widgets. Use when a component differs between Cupertino and Material or code branches on platform."
 ---
 
 # Building adaptive widgets
