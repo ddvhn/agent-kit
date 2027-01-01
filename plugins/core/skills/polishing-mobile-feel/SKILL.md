@@ -40,7 +40,7 @@ Name its job in one word: answer, place (where it came from and went), state, so
 - **Nothing grows out of zero**: from scale 0.9–0.97 and transparent. A menu grows from the control that opened it, a centered question from its center.
 - **Same way in and out.** What came from the bottom leaves through the bottom, and a swipe that closes it goes that way.
 - **One thing, one clock.** A sheet, its dim, its height, and its content finish as one; one slow part makes the whole feel broken.
-- **Reduced motion**: movement becomes a short fade; feedback stays; endless loops stop.
+- **Reduced motion**: movement becomes a short fade; feedback stays; endless loops stop. Check every path, also the way back after a drag that was let go.
 
 ## 3. What the finger holds
 

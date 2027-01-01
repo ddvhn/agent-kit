@@ -24,7 +24,7 @@ Run by `core:ux-designer` (or the lead when asked for a quick verdict). The resu
 
 Go through each lens and note what fails:
 
-1. **Task success**: can a first-time user finish each job without help? Where do they hesitate or go wrong?
+1. **Task success**: can a first-time user finish each job without help? Where do they hesitate or go wrong? Count the steps to the first result, walk it as somebody else, and look for who ends up wrong but sure: [flow-and-delight.md](flow-and-delight.md).
 2. **Truth on screen**: every surface showing the same fact agrees, after every action and after a reload; status names the real step; nothing flickers, jumps, or shows a stale value first.
 3. **Action hierarchy and data-loss protection**: one primary action per screen, visually first; every destructive or bulk action (delete, revert all, replace, leave with unsaved edits) is guarded (irreversible → a confirm naming what is lost; reversible → a timed Undo snackbar, about 10 s, instead of a dialog); one accidental click never drops work (P0 if it does); every destructive action is red wherever it appears, listed for all screens (`laying-out-screens`, rule 9); disabled actions say why; no dead ends.
 4. **States**: empty (the next step shown where the user acts, on the empty map, list, or canvas itself, not only in a side panel or behind a "?"; missing is P1), field errors (aligned with the label and unit, not red before the user did anything wrong), loading (a skeleton in the shape of the content, static chrome drawn at once; bones only for real content shapes, with no extra fills or accents and in one theme color; a wholly unknown component, such as a card, a tile, or a chart, is one bone, not a bone per part; neighboring parts that load together are grouped; checked in every shipped engine, WebKit included), partial, error, offline, saving, success; a failure never wipes the screen. Each list, name, and sum also with the worst real data: [worst-case.md](worst-case.md).
@@ -53,7 +53,7 @@ Benchmark against 2–3 strong products doing the same job (links): the bar is t
 | **P2** | Polish: a single stray gap or edge, wording that is correct but weak, motion | The «Later» list, batched |
 
 - Doubtful findings (is it a bug or intended?) get a check against the spec and the docs; still unclear → a `core:reviewer` second opinion before it ranks as P0 or P1.
-- **Ideas** that are not defects get their own block after the findings: at most 5, best first, one line each on what the user gains. The lead passes them to the user.
+- **Ideas** that are not defects get their own block after the findings: at most 5, best first, one line each on what the user gains. Small touches pass the test of `flow-and-delight.md` → 6 first. The lead passes them to the user.
 - A fix that changes product behavior (a new state, rule, default, or flow) is marked "needs the user's OK" (`minimal-change` → No unrequested product behavior); everything else is a fix of the existing design.
 
 ## 5. Fix spec and clickable mockup
@@ -77,5 +77,6 @@ The mockup is one self-contained HTML file in the output folder: the fixed scree
 ## Gotchas
 
 - An audit from code or saved data misses what the user sees: no finding without a screenshot or frame from a running build.
+- «Off center», «too small», «answers late» are guesses until measured: reviewers looking at pictures report straight things as crooked and pass over the crooked ones. No number, no finding.
 - A long list of P2 polish buries the one P0: rank first, and keep P2 to a short batched list.
 - "Make it like product X" is not a fix: say which pattern to take and why it fits these users.
