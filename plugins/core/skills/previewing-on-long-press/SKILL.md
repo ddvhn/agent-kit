@@ -17,7 +17,7 @@ The numbers are a set that was tuned in a real app on an iPhone and works togeth
 - **No** where a long press already means something (selecting several, dragging to reorder, selecting text): one meaning per item. On Android a long press in a list often selects; a list with selection keeps it.
 - **Everywhere or nowhere**: all rows of one kind have it, in every list.
 - **Never the only way.** Each action is on the page too; the preview is a shortcut nobody has to find.
-- A fully native iOS screen uses the system's context menu with a preview, and its motion; this set is for apps that draw their own (Flutter, web, a messenger's web view).
+- A fully native iOS screen uses the system's context menu with a preview, and its motion; this set is for apps that draw their own: Flutter on iOS and Android, the web, a messenger's web view.
 
 ## 2. What is on the screen
 
@@ -118,9 +118,20 @@ Corners on the way to the whole page: 26 → 44 by 30 % of it, → 0 in the last
 - The row is recorded as a picture at 420 ms, not drawn anew in every frame.
 - What the server answers during the way is shown after it.
 - **The same route as a tap**, which starts as a preview: back, deep links, and analytics need no second page.
-- **Inside another app's web view** its bars do not dim by themselves: give them the dimmed color in two steps (half at 25 % of the dim, whole at 75 %). The app's own fixed button there must not repeat an action of the preview; hide its words or make it «Close», and keep its height, or the page jumps.
+- **Only inside another app's web view**: its bars do not dim by themselves: give them the dimmed color in two steps (half at 25 % of the dim, whole at 75 %). The app's own fixed button there must not repeat an action of the preview; hide its words or make it «Close», and keep its height, or the page jumps.
 
-**On the web** three things break it at once:
+**In a Flutter app on the phone** sections 1–7 and the rules above hold as they are: the web is not needed for any of them. What differs there:
+
+| What | In a phone app |
+| --- | --- |
+| Haptics | `HapticFeedback`. Opening: iOS `mediumImpact`; Android `vibrate`, which there is the system's own long-press feedback (`mediumImpact` is only a key tap there, and `vibrate` on iOS is a long buzz). Actions and the closing line: `selectionClick` on both |
+| Hold | a recognizer of its own with 420 ms and 8 px; Flutter's default is a fixed 500 ms and does not read the phone's touch-and-hold setting. Once it has won, the list cannot scroll: no `touchmove` or click to swallow |
+| Back | Android's button or gesture closes the preview, not the page under it: a route of its own gets that by itself, an overlay entry needs a `PopScope`. Turn the iOS swipe from the left edge off until the window has become the page; from then on it is the page's |
+| Safe areas | «24 to the safe area» is counted from `MediaQuery.viewPaddingOf` (notch, home indicator, Android's bars), read on opening: under a `SafeArea` it is already 0. The dim goes under the system's bars; on a light page turn their icons light with it |
+| Put away | a call or the app switcher cancels the touch: nothing is chosen, nothing closes |
+| Ready-made | `CupertinoContextMenu` opens after 800 ms and shows the held widget enlarged, not its page; take it only if that is enough |
+
+**On the web only** (a messenger's web view too) three things break it at once:
 
 | Sign | Cure |
 | --- | --- |
@@ -153,4 +164,4 @@ Only a phone can tell: the haptics, the speed of drawing, and whether 420 ms fee
 
 ## Sources
 
-The numbers come from a real app, tuned on an iPhone; Android was not measured. The opening and closing are still being refined there, so expect small corrections. Checked against Apple's [Context menus](https://developer.apple.com/design/human-interface-guidelines/context-menus) (few and relevant items, each also in the main interface, unavailable ones hidden, destructive last) and Android's [ViewConfiguration](https://developer.android.com/reference/android/view/ViewConfiguration) (long press and touch slop). The window standing still under the opening finger is our own decision.
+The numbers come from a real app, tuned on an iPhone inside a web view; an app built for iOS or Android, and Android as such, were not measured. The Flutter facts are from the source of 3.47. The opening and closing are still being refined there, so expect small corrections. Checked against Apple's [Context menus](https://developer.apple.com/design/human-interface-guidelines/context-menus) (few and relevant items, each also in the main interface, unavailable ones hidden, destructive last) and Android's [ViewConfiguration](https://developer.android.com/reference/android/view/ViewConfiguration) (long press and touch slop). The window standing still under the opening finger is our own decision.
