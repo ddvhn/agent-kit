@@ -121,13 +121,14 @@ Corners on the way to the whole page: 26 → 44 by 30 % of it, → 0 in the last
 - **The same route as a tap**, which starts as a preview: back, deep links, and analytics need no second page.
 - **Only inside another app's web view**: its bars do not dim by themselves: tell the host the dimmed color once as the dim begins, and the old one once as it begins to go; it fades by itself. The app's own fixed button there must not repeat an action of the preview: no words, and the color of its bar, so that no grey pill is left; keep its height, or the page jumps. A bar the host will not repaint stays as it is.
 
-**In a Flutter app on the phone** sections 1–7 and the rules above hold as they are: the web is not needed for any of them. What differs there:
+**In a Flutter app on the phone** sections 1–7 and the rules above hold as they are: the web is not needed for any of them. [hold_preview.dart](hold_preview.dart) is the whole of it in one file without other packages: copy it and give it the project's look. What differs there:
 
 | What | In a phone app |
 | --- | --- |
 | Haptics | `HapticFeedback`. Opening: iOS `mediumImpact`; Android `vibrate`, which there is the system's own long-press feedback (`mediumImpact` is only a key tap there, and `vibrate` on iOS is a long buzz). Actions and the closing line: `selectionClick` on both |
 | Hold | a recognizer of its own with 420 ms and 8 px; Flutter's default is a fixed 500 ms and does not read the phone's touch-and-hold setting. Once it has won, the list cannot scroll: no `touchmove` or click to swallow |
-| Back | Android's button or gesture closes the preview, not the page under it: a route of its own gets that by itself, an overlay entry needs a `PopScope`. Turn the iOS swipe from the left edge off until the window has become the page; from then on it is the page's |
+| Back | Android's button or gesture closes the preview, not the page under it: an entry of the overlay with a `LocalHistoryEntry` on the page under it does that, and keeps the iOS swipe from the left edge off meanwhile. Grown, the same page moves by its `GlobalKey` into an ordinary route that comes with no motion, and has the platform's own way back |
+| The finger | `Navigator.push` cancels every touch, also the one that holds the row: then it can't slide to an action. Open an overlay entry instead |
 | Safe areas | «24 to the safe area» is counted from `MediaQuery.viewPaddingOf` (notch, home indicator, Android's bars), read on opening: under a `SafeArea` it is already 0. The dim goes under the system's bars; on a light page turn their icons light with it |
 | Put away | a call or the app switcher cancels the touch: nothing is chosen, nothing closes |
 | Ready-made | `CupertinoContextMenu` opens after 800 ms and shows the held widget enlarged, not its page; take it only if that is enough |
