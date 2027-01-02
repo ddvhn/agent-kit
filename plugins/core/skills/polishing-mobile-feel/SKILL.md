@@ -39,6 +39,7 @@ Name its job in one word: answer, place (where it came from and went), state, so
 - Never ease-in: it is slowest just when the person looks. Leaving is a little faster than coming.
 - **Nothing grows out of zero**: from scale 0.9–0.97 and transparent. A menu grows from the control that opened it, a centered question from its center.
 - **Same way in and out.** What came from the bottom leaves through the bottom, and a swipe that closes it goes that way.
+- **Undo moves too.** What left with a motion (a row deleted, archived, hidden) comes back with that motion reversed, into the same place: the others make room while it opens. Undo in the middle turns it round from where it is seen. The same when the server refuses and the app puts it back.
 - **One thing, one clock.** A sheet, its dim, its height, and its content finish as one; one slow part makes the whole feel broken.
 - **Reduced motion**: movement becomes a short fade; feedback stays; endless loops stop. Check every path, also the way back after a drag that was let go.
 
@@ -98,7 +99,7 @@ What gives a page away, the sign first. Style sheet names are for pages made of 
 ## 7. Check it
 
 0. **Let numbers speak first** where the project has the checks (Flutter: `feel_check.dart` of `writing-widget-tests`): the time to the pressed look, a caught and thrown sheet, what a late banner pushes.
-1. **Frames**: record each opening, closing, press, and drag at 20–40 ms a frame, and play slowly. Look for a jump in the first and last frame, two parts out of step, words that double.
+1. **Frames**: record each opening, closing, press, and drag at 20–40 ms a frame, and play slowly. Look for a jump in the first and last frame, two parts out of step, words that double. Each removal **with its undo**: the way back is filmed as well, pressed after the end and in the middle.
 2. **Interrupt everything**: tap again in the middle, back in the middle, catch it, throw it back, a second finger, turn the phone.
 3. **Slow**: processor ÷ 4, slow network, cold cache. Then the worst data: `auditing-design` → `worst-case.md`.
 4. **A weak phone first.** A blur, a big shadow, or a clip that moves costs frames; drop it before dropping smoothness.

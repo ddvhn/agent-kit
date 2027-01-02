@@ -104,6 +104,7 @@ Background: QA that checks only saved data passes while the screen shows a stale
 - **After every action**, in the same test: perform the action through the UI (tap, type, drag), let the fakes answer, then assert each surface of every fact the action touched — and the facts it must not touch. Actions: create, edit, rename, save, publish, revert, delete, reorder, settings changes, and their failure answers (the surfaces keep the last confirmed value, none shows the attempted one).
 - Assert surfaces against each other as well as against the data: read the value from one finder and expect the same value in the others, so a surface that kept an old copy fails.
 - **One source**: drive the fakes at the source the blocs observe (the fake repository stream or use case), never by pushing state into one bloc; a test that seeds two blocs separately cannot catch them disagreeing.
+- **Undo of a removal that moves** (`polishing-mobile-feel` → 2): tap undo, pump part of the way, and the row's height is between 0 and whole; at the end it stands at its old index. Again with undo tapped while it still leaves.
 - **Status copy**: assert the status text for each real step the source reports, and that no generic placeholder or time estimate appears.
 - Cross-screen paths (edit in a detail, back to the list; two tabs open) go into a Patrol flow with the same assertions.
 

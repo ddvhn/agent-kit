@@ -64,6 +64,7 @@ When and how long: `polishing-mobile-feel` → 2. Besides:
 
 - Name what changes; never `transition: all`. Move with `transform` and `opacity`; a width, height, or margin that animates pushes its neighbors.
 - What can be reversed in the middle is a transition or a spring, not keyframes.
+- What was removed with a motion comes back by undo with the reverse one, into the same place.
 - `prefers-reduced-motion` ships in the same change.
 
 ## 7. Check it
