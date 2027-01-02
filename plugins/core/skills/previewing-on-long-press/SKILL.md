@@ -41,20 +41,21 @@ The numbers are a set that was tuned in a real app on an iPhone and works togeth
 | --- | --- |
 | 0 | the normal pressed look. It can still be a tap, a scroll, or a swipe |
 | 80 ms | the row starts to give way: scale 1 → 0.965 in 320 ms, ease-out. A quick tap or a scroll never shows it |
+| 150 ms | the page begins to read what it shows, unseen. By then a scroll has moved and called it off |
 | **420 ms** | it opens, **while the finger is still down**: a medium haptic in the same frame. From here on it is no tap and no scroll |
-| + 75 ms | the window is half way, and the actions set out with it, in their final place: 220 ms, from 0.92 of their size, from their top left corner |
 | + 145 ms | the window has gone 90 % of its way |
+| + 180 ms | it is 4 px from its place, and the actions come in theirs: 220 ms, from 0.92 of their size, from their top left corner; seen through only from 30 to 60 % of that time, or their words and those under them are read at once |
 | + 250 ms | the window is 3 % too far and comes back: the only bounce, in its place only. Never in height: a window taller than its content shows a strip or light corners under it |
 
 - **Called off** by more than 8 px of movement before 420 ms, by a second finger, by a lift, or when the system takes the touch. The row then returns as from any press.
 - **One shape from row to window**: it starts as the row is seen at that moment, a little shrunk, with the row's corners. The row's place in the list is empty meanwhile (its height stays), so there is never a second copy.
 - **Two texts never overlap**: the row's words are gone in the first quarter of the way, over the row's color; that color is gone by 45 %, and only then is the page read.
 - The dim is a function of the same way, and whole at half of it.
-- **One motion, not three.** Window, words, and actions arrive together. A window that lands with placeholders, then gets its text, then moves to make room for the actions reads as a twitch, however smooth each step is. So:
-  - **read while the finger still holds**: start at 80 ms, which leaves 340 ms before anything is seen;
-  - the window goes **once to its final height and place**, with the room for the actions counted in before it starts;
+- **One motion, not three.** A window that lands with placeholders, then gets its text, then moves to make room for the actions reads as a twitch, however smooth each step is. So:
+  - **read while the finger still holds**: start at 150 ms, which leaves 270 ms before anything is seen. Called off, it is dropped; a tap hands it on to the page, or everything is asked twice;
+  - the window goes **once to its final height and place**, with the room for the actions counted in before it starts: for the most there can be, while it is not known which ones;
   - the words the row already said are there in the first frame, with no placeholder under them that fades away.
-- **The data is late all the same**: it still opens at 420 ms. What is missing keeps its room, in the size the row makes likely, and comes in its place without moving the window. The actions come all at once, when it is known which ones there are: one that comes late moves the others under the finger.
+- **The data is late all the same**: it still opens at 420 ms. What is missing keeps its room, in the size the row makes likely, and comes in its place. A new height is taken without a motion only in the first fifth of the way, where nobody sees it. The actions come all at once, when it is known which ones there are: one that comes late moves the others under the finger.
 
 ## 4. While it is open
 
@@ -85,7 +86,7 @@ The numbers are a set that was tuned in a real app on an iPhone and works togeth
 | Taps beside it, Back, Escape, pulls it down | it goes back into the row **as it is now**, faster than it came, with no bounce |
 | The row is gone (deleted, filtered, scrolled away) | it fades where it stands, 140 ms |
 
-On the way back the height is ahead of the rest (its part of the way is the third power of the window's), or the row's color fills a tall empty card. The color covers the page between 35 and 55 % of the way, the row's words come from 55 to 75 %: two texts are never seen together. In the frame the window is gone the row is in its place, and gives way once by about 1 %: it landed.
+**On the way back it folds first**: with `t` the part of the way still left, its height over the row's is `(max(0, t − 0.3) / 0.7)^1.5` of what it was, so it is as low as the row after 70 % of the way. Otherwise the row's color fills a tall empty card. The color covers the page from `t` = 0.64 to 0.50, the row's words come from 0.52 to 0.30: two texts are never seen together. In the frame the window is gone the row is in its place, and gives way once by about 1 %: it landed.
 
 An action is not run twice by a double tap, and nothing is heard once the preview has begun to leave.
 
@@ -113,12 +114,12 @@ Corners on the way to the whole page: 26 → 44 by 30 % of it, → 0 in the last
 
 ## 8. Build it so that it stays smooth
 
-- **The page is laid out once, at its full size**, and only a window over it moves: clip, place, one scale that stays the same from row to window. No layout, no reading, no new text size in any frame of the way.
+- **The page is laid out once, at its full size**, and only a window over it moves: clip, place, one scale that stays the same from row to window. No layout, no reading, no new text size in any frame of the way: while it grows to the page, scale the finished picture of it, not its letters.
 - No blur and no large soft shadow on what moves. One equal radius for all corners.
 - The row is recorded as a picture at 420 ms, not drawn anew in every frame.
 - What the server answers during the way is shown after it.
 - **The same route as a tap**, which starts as a preview: back, deep links, and analytics need no second page.
-- **Only inside another app's web view**: its bars do not dim by themselves: give them the dimmed color in two steps (half at 25 % of the dim, whole at 75 %). The app's own fixed button there must not repeat an action of the preview; hide its words or make it «Close», and keep its height, or the page jumps.
+- **Only inside another app's web view**: its bars do not dim by themselves: tell the host the dimmed color once as the dim begins, and the old one once as it begins to go; it fades by itself. The app's own fixed button there must not repeat an action of the preview: no words, and the color of its bar, so that no grey pill is left; keep its height, or the page jumps. A bar the host will not repaint stays as it is.
 
 **In a Flutter app on the phone** sections 1–7 and the rules above hold as they are: the web is not needed for any of them. What differs there:
 
@@ -160,8 +161,10 @@ Only a phone can tell: the haptics, the speed of drawing, and whether 420 ms fee
 - On lift, run only the action that was **seen marked**, not whatever has just come under the finger.
 - A list refreshed meanwhile builds the row again: find it by its id when going back, not by the old widget.
 - Buttons hidden in the window leave holes as it grows: fade them in from the start of the growth, in their own places.
-- A bar that belongs to the host app and does not dim stays as a bright strip with an empty button: give it one even color, no blank button.
+- A page that ends with its own ground shows light corners under it when its window swings in height too. If yours does, end it 3 % higher.
+- The row's picture must keep the row's own look (faded, archived, tinted), or it flashes in the first frame.
+- Film more than one row: the first and the last, a page with nothing, a little, and a lot, and a slow answer. Each has its own fault.
 
 ## Sources
 
-The numbers come from a real app, tuned on an iPhone inside a web view; an app built for iOS or Android, and Android as such, were not measured. The Flutter facts are from the source of 3.47. The opening and closing are still being refined there, so expect small corrections. Checked against Apple's [Context menus](https://developer.apple.com/design/human-interface-guidelines/context-menus) (few and relevant items, each also in the main interface, unavailable ones hidden, destructive last) and Android's [ViewConfiguration](https://developer.android.com/reference/android/view/ViewConfiguration) (long press and touch slop). The window standing still under the opening finger is our own decision.
+The numbers come from a real app, tuned on an iPhone inside a web view; an app built for iOS or Android, and Android as such, were not measured. The Flutter facts are from the source of 3.47. Checked against Apple's [Context menus](https://developer.apple.com/design/human-interface-guidelines/context-menus) (few and relevant items, each also in the main interface, unavailable ones hidden, destructive last) and Android's [ViewConfiguration](https://developer.android.com/reference/android/view/ViewConfiguration) (long press and touch slop). The window standing still under the opening finger is our own decision.
