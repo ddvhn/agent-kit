@@ -42,14 +42,19 @@ The numbers are a set that was tuned in a real app on an iPhone and works togeth
 | 0 | the normal pressed look. It can still be a tap, a scroll, or a swipe |
 | 80 ms | the row starts to give way: scale 1 → 0.965 in 320 ms, ease-out. A quick tap or a scroll never shows it |
 | **420 ms** | it opens, **while the finger is still down**: a medium haptic in the same frame. From here on it is no tap and no scroll |
-| + 145 ms | the window has gone 90 % of its way; the actions come when it is within 4 px of its place: 220 ms, from 0.92 of their size, from their top left corner |
-| + 250 ms | the window is 3 % too far and comes back: the only bounce, in place and height, never in width |
+| + 75 ms | the window is half way, and the actions set out with it, in their final place: 220 ms, from 0.92 of their size, from their top left corner |
+| + 145 ms | the window has gone 90 % of its way |
+| + 250 ms | the window is 3 % too far and comes back: the only bounce, in its place only. Never in height: a window taller than its content shows a strip or light corners under it |
 
 - **Called off** by more than 8 px of movement before 420 ms, by a second finger, by a lift, or when the system takes the touch. The row then returns as from any press.
 - **One shape from row to window**: it starts as the row is seen at that moment, a little shrunk, with the row's corners. The row's place in the list is empty meanwhile (its height stays), so there is never a second copy.
 - **Two texts never overlap**: the row's words are gone in the first quarter of the way, over the row's color; that color is gone by 45 %, and only then is the page read.
 - The dim is a function of the same way, and whole at half of it.
-- **The actions come all at once**, when it is known which ones there are: one that comes late moves the others under the finger. Waiting for data is no reason to hold the window back: it opens at 420 ms with what is there.
+- **One motion, not three.** Window, words, and actions arrive together. A window that lands with placeholders, then gets its text, then moves to make room for the actions reads as a twitch, however smooth each step is. So:
+  - **read while the finger still holds**: start at 80 ms, which leaves 340 ms before anything is seen;
+  - the window goes **once to its final height and place**, with the room for the actions counted in before it starts;
+  - the words the row already said are there in the first frame, with no placeholder under them that fades away.
+- **The data is late all the same**: it still opens at 420 ms. What is missing keeps its room, in the size the row makes likely, and comes in its place without moving the window. The actions come all at once, when it is known which ones there are: one that comes late moves the others under the finger.
 
 ## 4. While it is open
 
@@ -80,7 +85,7 @@ The numbers are a set that was tuned in a real app on an iPhone and works togeth
 | Taps beside it, Back, Escape, pulls it down | it goes back into the row **as it is now**, faster than it came, with no bounce |
 | The row is gone (deleted, filtered, scrolled away) | it fades where it stands, 140 ms |
 
-On the way back the order is turned around: the row's color covers the page in the first 28 % of the way, and only then do its words come, by 58 %: no text of the page is ever seen in a small window. In the frame the window is gone the row is in its place, and gives way once by about 1 %: it landed.
+On the way back the height is ahead of the rest (its part of the way is the third power of the window's), or the row's color fills a tall empty card. The color covers the page between 35 and 55 % of the way, the row's words come from 55 to 75 %: two texts are never seen together. In the frame the window is gone the row is in its place, and gives way once by about 1 %: it landed.
 
 An action is not run twice by a double tap, and nothing is heard once the preview has begun to leave.
 
@@ -132,7 +137,7 @@ Frame by frame at 20–40 ms, slowed down, light and dark, then on a phone:
 3. Hold and lift at once: it stays open, nothing was chosen.
 4. New touch, 100 px down: the window is at 60. Let go at 63 → back; at 65 → closed. Thrown after 40 px → closed.
 5. First and last row, one action and four, a page shorter than the window and a very long one, text × 2 on a 360-wide screen: everything stays 24 inside, nothing overflows.
-6. Open and close: no frame with two copies of the row, none with two texts over each other, no jump in the first or last frame, no empty row after it landed.
+6. Open and close, at the full frame rate, also for an item with nothing in it: the window's height and place change once, no frame with two copies of the row, none with two texts over each other, no tall empty card, no light corner under the content, no jump in the first or last frame, no empty row after it landed.
 7. Interrupt: back during the opening, a tap during the swing, the row deleted while it is open, the network lost.
 8. Slow page: the window opens in time, and nothing under the finger moves when the data comes.
 
@@ -140,12 +145,12 @@ Only a phone can tell: the haptics, the speed of drawing, and whether 420 ms fee
 
 ## Gotchas
 
-- The actions shown before the window stands ride on its edge, and get pressed by the finger that only waits. They take a touch only once they are seen.
+- The actions stand in their final place from their first frame and never ride on the window's edge. They take a touch only once they are seen, or the finger that only waits presses one.
 - On lift, run only the action that was **seen marked**, not whatever has just come under the finger.
 - A list refreshed meanwhile builds the row again: find it by its id when going back, not by the old widget.
 - Buttons hidden in the window leave holes as it grows: fade them in from the start of the growth, in their own places.
-- A page that is loaded late changes the window's height: give it the height the row makes likely, and let a change run over 300 ms.
+- A bar that belongs to the host app and does not dim stays as a bright strip with an empty button: give it one even color, no blank button.
 
 ## Sources
 
-The numbers come from a real app, tuned on an iPhone; Android was not measured. Checked against Apple's [Context menus](https://developer.apple.com/design/human-interface-guidelines/context-menus) (few and relevant items, each also in the main interface, unavailable ones hidden, destructive last) and Android's [ViewConfiguration](https://developer.android.com/reference/android/view/ViewConfiguration) (long press and touch slop). The window standing still under the opening finger is our own decision.
+The numbers come from a real app, tuned on an iPhone; Android was not measured. The opening and closing are still being refined there, so expect small corrections. Checked against Apple's [Context menus](https://developer.apple.com/design/human-interface-guidelines/context-menus) (few and relevant items, each also in the main interface, unavailable ones hidden, destructive last) and Android's [ViewConfiguration](https://developer.android.com/reference/android/view/ViewConfiguration) (long press and touch slop). The window standing still under the opening finger is our own decision.

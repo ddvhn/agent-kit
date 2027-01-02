@@ -173,8 +173,8 @@ function tick(now) {
   }
   p.tail[1].x = Math.max(p.tail[1].x, p.card[1].x - 12);
 
-  // The actions: once the window is within 4 px of its place.
-  const stands = still || p.to === 1 && Math.abs(1 - p.way.x) * p.at.h < 4 || p.menu > 0;
+  // The actions: with the window, from the middle of its way, and at rest when it is.
+  const stands = still || p.to === 1 && p.way.x >= .5 || p.menu > 0;
   const wanted = p.phase === 'preview' && !p.closes && stands;
   p.menu = clamp(p.menu + (wanted ? dt / .22 : -dt / .14));
 
@@ -191,9 +191,11 @@ function paint() {
   const W = $('app').clientWidth, H = $('app').clientHeight, still = reduced();
   const t = p.way.x, in1 = clamp(t), grow = clamp(t - 1), isGrowing = p.to === 2 || p.fromPage && t > 1;
   const spot = still ? p.at : p.to ? p.start : spotOf(p.row) || p.at;
-  const past = isGrowing ? 1 : t;              // 3 % too far, in place and height only
+  const past = isGrowing ? 1 : t;              // 3 % too far, in place only: a taller window shows a strip under its content
+  // Going back the height is ahead, so the row's color never fills a tall empty card.
+  const high = p.to === 0 ? in1 ** 3 : in1;
   let x = mix(spot.x, p.at.x, in1), w = mix(spot.w, p.at.w, in1);
-  let y = mix(spot.y, p.at.y, past), h = mix(spot.h, p.at.h, past);
+  let y = mix(spot.y, p.at.y, past), h = mix(spot.h, p.at.h, high);
   const from = still ? SCALE : Math.max(SCALE, spot.w / W);
   let scale = mix(from, SCALE, in1), cut = CUT, r = mix(ROW_CORNERS, CORNERS, in1);
   if (isGrowing && grow > 0) {
@@ -212,7 +214,7 @@ function paint() {
   // The row's words, then its color, give way to the page; going back, the color comes first.
   let text = 0, ground = 0;
   if (!still && (t < 1 || p.to === 0)) {
-    if (p.to === 0) { const back = t / p.closedAt; text = clamp((.72 - back) / .3); ground = clamp((.96 - back) / .24); }
+    if (p.to === 0) { const back = t / p.closedAt; ground = clamp((.65 - back) / .2); text = clamp((.45 - back) / .2); }
     else { text = clamp((.2475 - t) / .124); ground = clamp((.45 - t) / .2025); }
   }
   $('ground').style.opacity = ground;
