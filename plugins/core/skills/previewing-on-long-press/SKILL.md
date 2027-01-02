@@ -119,7 +119,7 @@ Corners on the way to the whole page: 26 → 44 by 30 % of it, → 0 in the last
 - The row is recorded as a picture at 420 ms, not drawn anew in every frame.
 - What the server answers during the way is shown after it.
 - **The same route as a tap**, which starts as a preview: back, deep links, and analytics need no second page.
-- **Only inside another app's web view**: its bars do not dim by themselves: tell the host the dimmed color once as the dim begins, and the old one once as it begins to go; it fades by itself. The app's own fixed button there must not repeat an action of the preview: no words, and the color of its bar, so that no grey pill is left; keep its height, or the page jumps. A bar the host will not repaint stays as it is.
+- **Only inside another app's web view**: its bars do not dim by themselves: tell the host the dimmed color once as the dim begins, and the old one once as it begins to go; it fades by itself. The app's own fixed button there must not repeat an action of the preview: no words, and the color of its bar, so that no grey pill is left; keep its height, or the page jumps. A bar that stays light may show the app's background and not its own color: Telegram for iOS does so under its glass buttons (read in its source, not yet seen on a phone). Dim both colors, `setBottomBarColor` and `setBackgroundColor`.
 
 **In a Flutter app on the phone** sections 1–7 and the rules above hold as they are: the web is not needed for any of them. [hold_preview.dart](hold_preview.dart) is the whole of it in one file without other packages: copy it and give it the project's look. What differs there:
 
