@@ -1,6 +1,6 @@
 ---
 name: adding-flutter-features
-description: Deliver a new feature end to end in a kit-shaped Flutter app, layer by layer in TDD order. Use when adding a feature, screen, or user flow, or planning one.
+description: Deliver a new feature end to end in a Flutter app, layer by layer in TDD order. Use when adding a feature, screen, or user flow, or planning one.
 ---
 
 # Adding Flutter features

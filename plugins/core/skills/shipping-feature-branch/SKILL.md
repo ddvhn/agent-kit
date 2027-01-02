@@ -1,6 +1,6 @@
 ---
 name: shipping-feature-branch
-description: "Ship a size-L feature on a feature branch: task PRs, parallel tasks, final audit, manual QA gate, release, hotfix. Use when a request is sized L or a feature branch is asked for."
+description: "Ship a size-L feature on a feature branch: task PRs, parallel tasks, final audit, manual QA gate, release, hotfix. Use for a size-L request or a feature branch."
 ---
 
 # Shipping a feature branch

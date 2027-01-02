@@ -54,7 +54,8 @@ Name its job in one word: answer, place (where it came from and went), state, so
 8. **A sheet with a list**: pulled down at the list's top, the sheet goes; anywhere else, the list scrolls. It must close from its content, not only from its handle.
 9. **A hidden gesture is never the only way**: a swipe or a long press has a visible twin.
 10. **A sheet with a stop at half the screen** has rules and numbers of its own: [half-open-sheet.md](half-open-sheet.md).
-11. **Hold to confirm** fills evenly (linear, slow) and empties fast on release.
+11. **A row held that opens into a preview with actions** has its own behavior, springs, and a live sample: `previewing-on-long-press`.
+12. **Hold to confirm** fills evenly (linear, slow) and empties fast on release.
 
 ## 4. Keyboard and fields
 
