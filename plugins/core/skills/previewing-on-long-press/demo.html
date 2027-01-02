@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Long-press preview</title>
+<style>
+:root{--bg:#f2f3f5;--card:#fff;--label:#14181a;--label2:#616b70;--line:#dfe3e5;--accent:#0b7a75;--menu:#fff;--mark:rgba(0,0,0,.08);--danger:#b3261e;--dim:.5;--edge:transparent}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1315;--card:#1a2124;--label:#eef2f3;--label2:#9aa6ab;--line:#2b3438;--accent:#4fc3bb;--menu:#2c3639;--mark:rgba(255,255,255,.08);--danger:#ff9a94;--dim:.65;--edge:rgba(255,255,255,.18)}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--label);font:16px/22px system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;text-align:left;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+#app{position:relative;height:100%;overflow:hidden}
+#list{position:absolute;inset:0;overflow:auto;padding:24px 16px 40px}
+h1{font-size:28px;line-height:34px}
+.hint,small{color:var(--label2);font-size:14px;line-height:20px;display:block}
+.slow{display:flex;align-items:center;gap:8px;min-height:44px;margin:4px 0 8px}
+.rows{display:grid;gap:8px}
+.row{display:flex;flex-direction:column;justify-content:center;width:100%;min-height:68px;padding:12px 16px;border-radius:16px;background:var(--card);touch-action:pan-y}
+.row,#stage{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.row:active{filter:brightness(.97)}
+.row b,.face b{font-weight:600}
+#stage{position:absolute;inset:0;touch-action:none}
+#stage[hidden]{display:none}
+#dim{position:absolute;inset:0;background:#000;opacity:0;width:100%}
+#win{position:absolute;overflow:hidden;background:var(--bg);will-change:transform}
+#stage.page,#stage.page #win{touch-action:pan-y}
+#stage.page #win{overflow-y:auto}
+#win:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--edge);pointer-events:none}
+#page{position:absolute;top:0;left:50%;transform-origin:0 0;padding:72px 16px 40px;background:var(--bg)}
+#page .box{background:var(--card);border-radius:16px;padding:0 16px;margin-top:16px}
+#page .line{display:flex;justify-content:space-between;padding:13px 0;border-top:1px solid var(--line)}
+#page .line:first-child{border:0}
+#bar{position:absolute;top:8px;left:4px;right:4px;display:flex;color:var(--accent);opacity:0;transition:opacity calc(150ms*var(--slow,1))}
+#bar button{min-height:44px;padding:0 12px}
+#back{margin-right:auto}
+.whole #bar{opacity:1}
+#fade{position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(transparent,color-mix(in srgb,var(--bg) 70%,transparent) 55%,var(--bg) 86%);pointer-events:none}
+#ground,.face{position:absolute;pointer-events:none}
+#ground{inset:0;background:var(--card)}
+.face{display:flex;flex-direction:column;justify-content:center;padding:12px 16px;top:0;left:50%;transform-origin:50% 0}
+#menu{position:absolute;background:var(--menu);border-radius:20px;overflow:auto;transform-origin:0 0;opacity:0}
+#menu button{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:12px 16px;position:relative}
+#menu button+button:before{content:"";position:absolute;top:0;left:52px;right:0;height:1px;background:var(--line)}
+#menu .danger{color:var(--danger)}
+#menu .danger:before{left:0!important}
+#menu .on,#menu button:focus-visible{background:var(--mark);outline:0}
+@media(hover:hover) and (pointer:fine){#menu.moved button:hover{background:var(--mark)}}
+#menu svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#said{position:absolute;left:16px;right:16px;bottom:24px;text-align:center;color:var(--label2);font-size:14px;pointer-events:none}
+</style>
+<div id="app">
+  <div id="list">
+    <h1>Lists</h1>
+    <p class="hint">Hold a row. Keep the finger down and slide to an action, or let go and pull the window. A tap opens the page.</p>
+    <label class="slow"><input type="checkbox" id="slow"> Slow motion, 5 times</label>
+    <div class="rows" id="rows"></div>
+  </div>
+  <div id="stage" hidden role="dialog" aria-modal="true" aria-label="Preview">
+    <div id="dim"></div>
+    <div id="win">
+      <div id="page"></div><div id="fade"></div><div id="ground"></div><div class="face" id="face"></div>
+    </div>
+    <div id="menu"></div>
+  </div>
+  <p id="said" role="status"></p>
+</div>
+<script>
+// The numbers of SKILL.md. Springs: mass 1, [stiffness, damping].
+const HOLD = 420, SHRINK_AFTER = 80, SHRINK = 320, SLOP = 8, STILL = 10;
+const OPEN = [361, 28], GROW = [361, 38], CLOSE = [484, 44], RETURN = [300, 20], CHASE = [220, 22];
+const SCALE = .9, TALLEST = .56, MARGIN = 24, GAP = 24, LOWEST = 160, CORNERS = 26, ROW_CORNERS = 16, CUT = 52;
+const GIVE = {down: [.8, 240], up: [.55, 72], side: [.55, 32]}, CLOSES = 64, STAYS = 48;
+
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const mix = (a, b, t) => a + (b - a) * t;
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const slow = () => $('slow').checked ? 5 : 1;
+const buzz = ms => { if (navigator.vibrate) navigator.vibrate(ms); };
+const say = text => { $('said').textContent = text; };
+const give = ([c, L], d) => Math.sign(d) * L * (1 - 1 / (1 + c * Math.abs(d) / L));
+const fingerAt = ([c, L], at) => { const p = Math.min(Math.abs(at) / L, .95); return Math.sign(at) * L / c * (1 / (1 - p) - 1); };
+const slope = ([c, L], d) => c / (1 + c * Math.abs(d) / L) ** 2;
+const vertical = y => y > 0 ? GIVE.down : GIVE.up;
+function spring(s, to, [k, c], dt) {           // s: {x, v}; small steps keep it exact on a long frame
+  for (let n = Math.ceil(dt * 1000), h = dt / n; n-- > 0;) { s.v += (k * (to - s.x) - c * s.v) * h; s.x += s.v * h; }
+}
+const ICONS = {
+  add: '<path d="M12 5v14M5 12h14"/>', share: '<path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/>',
+  remove: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+};
+const ACTIONS = [['Add item', 'add'], ['Share', 'share'], ['Delete', 'remove', true]];
+const items = [['Groceries', 4], ['Weekend trip', 18], ['Books to read', 2], ['Repairs', 9], ['Birthday', 6], ['Work', 12], ['Garden', 3], ['Someday', 24]]
+  .map(([title, count], id) => ({id, title, count}));
+
+const words = item => `<b>${item.title}</b><small>${item.count} items</small>`;
+for (const item of items) {
+  const row = document.createElement('button');
+  row.className = 'row'; row.dataset.id = item.id; row.innerHTML = words(item);
+  $('rows').append(row);
+}
+
+// --- The preview ---------------------------------------------------------
+let p = null;          // the open preview
+let frame = 0, last = 0;
+
+function open(row, {pointer = null, from = null, byKey = false} = {}) {
+  if (p) return;
+  const item = items.find(i => i.id == row.dataset.id), app = $('app').getBoundingClientRect();
+  p = {row, item, pointer, from, byKey, moved: false, chosen: null, phase: 'preview',
+    way: {x: 0, v: 0}, to: 1, spring: OPEN, seen: 0, menu: 0,
+    start: seenRect(row), finger: null, card: [{x: 0, v: 0}, {x: 0, v: 0}], tail: [{x: 0, v: 0}, {x: 0, v: 0}], closes: false, gone: 0};
+  $('page').innerHTML = `<div id="bar"><button id="back">‹ Lists</button>${ACTIONS.map(a => `<button>${a[0]}</button>`).join('')}</div>
+    <h1>${item.title}</h1><small>${item.count} items</small>
+    <div class="box">${Array.from({length: item.count}, (_, i) => `<div class="line"><span>Item ${i + 1}</span><small>${(i * 7) % 5 + 1} pcs</small></div>`).join('')}</div>`;
+  $('page').style.width = app.width + 'px';
+  $('page').inert = true;
+  $('face').innerHTML = words(item);
+  $('menu').innerHTML = ACTIONS.map(([label, icon, danger]) => `<button class="${danger ? 'danger' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]}</svg>${label}</button>`).join('');
+  $('menu').className = ''; $('menu').scrollTop = 0;
+  $('stage').hidden = false; $('stage').classList.remove('whole', 'page'); $('stage').style.opacity = 1;
+  document.documentElement.style.setProperty('--slow', slow());
+
+  // Where it stands: by the row, inside the margins.
+  const H = app.height, W = app.width;
+  $('menu').style.width = Math.min(W * SCALE, 264) + 'px';
+  $('menu').style.maxHeight = H - 2 * MARGIN - GAP - LOWEST + 'px';
+  const menu = $('menu').offsetHeight, free = H - 2 * MARGIN - GAP - menu;
+  const box = $('page').querySelector('.box'), whole = (box.offsetTop + box.offsetHeight - CUT + 16 / SCALE) * SCALE;
+  const h = Math.max(LOWEST, Math.min(whole, H * TALLEST, free));
+  const spot = spotOf(row);
+  p.at = {x: W * (1 - SCALE) / 2, y: clamp(spot.y - 24, MARGIN, Math.max(MARGIN, MARGIN + free - h)), w: W * SCALE, h};
+  p.goesOn = whole > h + .5;
+  row.style.visibility = 'hidden';
+  if (pointer != null) buzz(15);
+  say('');
+  run();
+}
+
+// The row as it is seen now, a little smaller under the finger: the window starts from that.
+function seenRect(row) {
+  const app = $('app').getBoundingClientRect(), r = row.getBoundingClientRect();
+  return {x: r.left - app.left, y: r.top - app.top, w: r.width, h: r.height};
+}
+
+function spotOf(row) {
+  const app = $('app').getBoundingClientRect(), r = row.getBoundingClientRect();
+  return row.isConnected ? {x: r.left - app.left, y: r.top - app.top, w: row.offsetWidth, h: row.offsetHeight} : null;
+}
+
+function run() { if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); } }
+
+function tick(now) {
+  frame = 0;
+  if (!p) return;
+  const dt = Math.min((now - last) / 1000, .1) / slow(); last = now;
+  const still = reduced();
+  if (p.phase === 'gone') {                    // an action was chosen, or there is no row to go back to
+    p.gone += dt / .14;
+    $('stage').style.opacity = 1 - clamp(p.gone);
+    if (p.gone >= 1) return end();
+    return run();
+  }
+  if (still) { p.seen = clamp(p.seen + (p.to ? dt : -dt) / .15); p.way.x = p.to || 1; p.way.v = 0; }
+  else spring(p.way, p.to, p.spring, dt);
+
+  // The pulled window, and the actions after it.
+  for (const i of [0, 1]) {
+    if (!p.finger) spring(p.card[i], 0, still ? [1600, 80] : RETURN, dt);
+    if (still) p.tail[i].x = p.card[i].x; else spring(p.tail[i], p.card[i].x * .8, CHASE, dt);
+  }
+  p.tail[1].x = Math.max(p.tail[1].x, p.card[1].x - 12);
+
+  // The actions: once the window is within 4 px of its place.
+  const stands = still || p.to === 1 && Math.abs(1 - p.way.x) * p.at.h < 4 || p.menu > 0;
+  const wanted = p.phase === 'preview' && !p.closes && stands;
+  p.menu = clamp(p.menu + (wanted ? dt / .22 : -dt / .14));
+
+  const left = Math.abs(p.to - p.way.x), rest = left < .001 && Math.abs(p.way.v) < .01;
+  if (p.to === 0 && (still ? p.seen <= 0 : p.way.x <= .002)) return end(true);
+  if (p.to === 2 && p.way.x > 1.985) { p.way = {x: 2, v: 0}; paint(); if (p.phase !== 'page') { p.phase = 'page'; $('page').inert = false; $('stage').classList.add('page'); $('back').focus({preventScroll: true}); } return; }
+  paint();
+  if (p.byKey && p.menu > 0) { p.byKey = false; $('menu').firstChild.focus({preventScroll: true}); } // not before it is seen
+  const moving = [...p.card, ...p.tail].some(s => Math.abs(s.x) > .05 || Math.abs(s.v) > 1);
+  if (!rest || moving || p.finger || p.menu !== (wanted ? 1 : 0) || still && p.seen < 1) run();
+}
+
+function paint() {
+  const W = $('app').clientWidth, H = $('app').clientHeight, still = reduced();
+  const t = p.way.x, in1 = clamp(t), grow = clamp(t - 1), isGrowing = p.to === 2 || p.fromPage && t > 1;
+  const spot = still ? p.at : p.to ? p.start : spotOf(p.row) || p.at;
+  const past = isGrowing ? 1 : t;              // 3 % too far, in place and height only
+  let x = mix(spot.x, p.at.x, in1), w = mix(spot.w, p.at.w, in1);
+  let y = mix(spot.y, p.at.y, past), h = mix(spot.h, p.at.h, past);
+  const from = still ? SCALE : Math.max(SCALE, spot.w / W);
+  let scale = mix(from, SCALE, in1), cut = CUT, r = mix(ROW_CORNERS, CORNERS, in1);
+  if (isGrowing && grow > 0) {
+    x = mix(x, 0, grow); y = mix(y, 0, grow); w = mix(w, W, grow); h = mix(h, H, grow);
+    scale = mix(scale, 1, grow); cut = mix(CUT, 0, grow);
+    r = grow < .3 ? mix(CORNERS, 44, grow / .3) : grow > .92 ? mix(44, 0, (grow - .92) / .08) : 44;
+  }
+  const [dx, dy] = p.card.map(s => s.x), small = still ? 0 : .03 * clamp(dy / CLOSES);
+  const stay = isGrowing ? 1 - grow : in1;
+  x += dx * stay + w * small / 2; y += dy * stay + h * small / 2; w *= 1 - small; h *= 1 - small;
+  Object.assign($('win').style, {transform: `translate(${x}px,${y}px)`, width: w + 'px', height: h + 'px', borderRadius: r + 'px', opacity: still ? p.seen : 1});
+  $('page').style.transform = `scale(${scale}) translate(-50%,${-cut}px)`;
+  $('fade').style.opacity = p.goesOn ? clamp(Math.min((t - .5) * 2, 1 - grow / .3)) : 0;
+  $('dim').style.opacity = (still ? p.seen : clamp(t * 2)) * getComputedStyle(document.documentElement).getPropertyValue('--dim');
+
+  // The row's words, then its color, give way to the page; going back, the color comes first.
+  let text = 0, ground = 0;
+  if (!still && (t < 1 || p.to === 0)) {
+    if (p.to === 0) { const back = t / p.closedAt; text = clamp((.72 - back) / .3); ground = clamp((.96 - back) / .24); }
+    else { text = clamp((.2475 - t) / .124); ground = clamp((.45 - t) / .2025); }
+  }
+  $('ground').style.opacity = ground;
+  Object.assign($('face').style, {opacity: text, width: p.row.offsetWidth + 'px', height: p.row.offsetHeight + 'px', transform: `translateX(-50%) scale(${spot.w / p.row.offsetWidth})`});
+
+  const e = 1 - (1 - p.menu) ** 2;
+  Object.assign($('menu').style, {opacity: clamp((p.menu - .35) / .5), visibility: p.menu ? 'visible' : 'hidden',
+    left: p.at.x + p.tail[0].x + 'px', top: p.at.y + p.at.h + GAP + p.tail[1].x + 'px', transform: `scale(${still ? 1 : mix(.92, 1, e)})`});
+}
+
+function close() {
+  if (!p || p.to === 0 || p.phase === 'gone') return;
+  p.chosen = null; p.pointer = null; p.finger = null;
+  p.fromPage = p.phase === 'page';
+  if (!p.row.isConnected) { p.phase = 'gone'; return run(); }
+  p.phase = 'closing'; p.closedAt = Math.max(p.way.x, .01);
+  p.to = 0; p.spring = p.fromPage ? GROW : CLOSE;
+  $('page').inert = true; $('win').scrollTop = 0; $('stage').classList.remove('whole', 'page');
+  buzz(5); run();
+}
+
+function grow() {
+  if (!p || p.phase !== 'preview' || p.to !== 1) return;
+  p.phase = 'growing'; p.to = 2; p.spring = GROW;
+  $('stage').classList.add('whole'); buzz(5); run();
+}
+
+function act(index) {
+  if (!p || p.phase !== 'preview') return;      // once, also by a double tap
+  p.phase = 'gone'; p.row.style.visibility = ''; p.pointer = null;
+  say(`${ACTIONS[index][0]}: ${p.item.title}`); buzz(5); run();
+}
+
+function end(landed) {
+  const {row} = p;
+  p = null; $('stage').hidden = true; row.style.visibility = '';
+  row.focus({preventScroll: true});
+  if (landed && !reduced()) row.animate([{scale: 1}, {scale: .99, offset: .3}, {scale: 1}], {duration: 200 * slow(), easing: 'ease-out'});
+}
+
+// --- The finger that holds a row, and then only chooses ---------------------
+let hold = null, swallowsClick = false;
+addEventListener('pointerdown', () => { swallowsClick = false; }, true);
+function dropHold() {
+  if (!hold) return;
+  clearTimeout(hold.shrinks); clearTimeout(hold.opens);
+  const {row} = hold; hold = null;
+  row.style.transition = 'scale 200ms ease-out'; row.style.scale = '';
+}
+$('rows').addEventListener('pointerdown', e => {
+  const row = e.target.closest('.row');
+  if (!e.isPrimary) return dropHold();         // a second finger
+  if (!row || e.button || p) return;
+  hold = {row, id: e.pointerId, x: e.clientX, y: e.clientY};
+  hold.shrinks = setTimeout(() => { if (!reduced()) { row.style.transition = `scale ${SHRINK}ms ease-out`; row.style.scale = .965; } }, SHRINK_AFTER);
+  hold.opens = setTimeout(() => {
+    const {id, x, y} = hold;
+    swallowsClick = true;
+    open(row, {pointer: id, from: [x, y]});
+    dropHold();
+  }, HOLD);
+});
+const choiceAt = (x, y) => {
+  if (!p || p.menu < .85) return null;          // nothing that is not seen yet
+  const i = [...$('menu').children].indexOf(document.elementFromPoint(x, y)?.closest('#menu button'));
+  return i < 0 ? null : i;
+};
+addEventListener('pointermove', e => {
+  if (hold && e.pointerId === hold.id && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > SLOP) dropHold();
+  if (!p || e.pointerId !== p.pointer) return;
+  p.moved ||= Math.hypot(e.clientX - p.from[0], e.clientY - p.from[1]) > STILL;
+  const next = p.moved ? choiceAt(e.clientX, e.clientY) : null;
+  if (next === p.chosen) return;
+  p.chosen = next;
+  [...$('menu').children].forEach((b, i) => b.classList.toggle('on', i === next));
+  if (next != null) buzz(5);
+});
+addEventListener('pointerup', e => {
+  if (hold?.id === e.pointerId) dropHold();
+  if (!p || e.pointerId !== p.pointer) return;
+  p.pointer = null;
+  // Only what was seen marked.
+  if (p.chosen != null && choiceAt(e.clientX, e.clientY) === p.chosen) act(p.chosen);
+});
+addEventListener('pointercancel', e => {
+  if (hold?.id === e.pointerId) dropHold();
+  if (p?.pointer === e.pointerId) { p.pointer = null; p.chosen = null; [...$('menu').children].forEach(b => b.classList.remove('on')); }
+});
+// There before the touch begins, or the slide to an action scrolls the list and ends the touch.
+addEventListener('touchmove', e => { if (p && p.phase !== 'page' && e.cancelable) e.preventDefault(); }, {passive: false});
+addEventListener('contextmenu', e => {
+  const row = e.target.closest?.('.row');
+  if (row || p) e.preventDefault();
+  if (row && e.pointerType !== 'touch' && !hold && !p) open(row, {byKey: e.button !== 2});
+});
+// The click the browser sends after the hold.
+addEventListener('click', e => { if (swallowsClick) { swallowsClick = false; e.stopPropagation(); e.preventDefault(); } }, true);
+$('rows').addEventListener('click', e => {
+  const row = e.target.closest('.row');
+  if (row && !p) { open(row); grow(); }
+});
+
+// --- A new touch: taps, and pulls the window -------------------------------
+let pull = null;
+$('stage').addEventListener('pointerdown', e => {
+  if (!p || p.phase !== 'preview' || p.pointer != null || pull || e.button || e.target.closest('#menu')) return;
+  pull = {id: e.pointerId, x: e.clientX, y: e.clientY, on: !!e.target.closest('#win'), started: false, track: []};
+  if (Math.hypot(p.card[0].x, p.card[1].x) > 1) take(e); // caught on its way back
+});
+function take(e) {
+  pull.started = true; pull.x = e.clientX; pull.y = e.clientY;
+  pull.taken = [fingerAt(GIVE.side, p.card[0].x), fingerAt(vertical(p.card[1].x), p.card[1].x)];
+  p.finger = pull.taken.slice(); p.card.forEach(s => { s.v = 0; });
+}
+addEventListener('pointermove', e => {
+  $('menu').classList.add('moved');
+  if (!p || pull?.id !== e.pointerId || p.phase !== 'preview') return;
+  if (!pull.started) { if (Math.hypot(e.clientX - pull.x, e.clientY - pull.y) <= SLOP) return; take(e); }
+  const d = [e.clientX - pull.x, e.clientY - pull.y];
+  pull.track.push([e.timeStamp, ...d]); while (pull.track[0][0] < e.timeStamp - 80) pull.track.shift();
+  p.finger = [pull.taken[0] + d[0], pull.taken[1] + d[1]];
+  p.card[0].x = give(GIVE.side, p.finger[0]); p.card[1].x = give(vertical(p.finger[1]), p.finger[1]);
+  const y = p.card[1].x, closes = y >= CLOSES || p.closes && y >= STAYS;
+  if (closes !== p.closes) { p.closes = closes; buzz(5); }
+  run();
+});
+function letGo(e, taken) {
+  if (pull?.id !== e.pointerId) return;
+  const {started, on, track} = pull; pull = null;
+  if (!p || p.phase !== 'preview') return;
+  if (!started) { if (!taken) on ? grow() : close(); return; }
+  const first = track[0], end = track.at(-1);
+  const rested = !end || e.timeStamp - end[0] > 50 || end[0] === first[0];
+  const v = taken || rested ? [0, 0] : [1, 2].map(i => (end[i] - first[i]) / (end[0] - first[0]) * 1000);
+  const thrown = v[1] > 450 && end[2] > 40 && v[1] > Math.abs(v[0]);
+  if (!taken && v[1] >= -100 && (p.closes || thrown)) return close();
+  let s = [v[0] * slope(GIVE.side, p.finger[0]), v[1] * slope(vertical(p.finger[1]), p.finger[1])];
+  const k = Math.min(1, 1200 / (Math.hypot(...s) || 1));
+  p.card[0].v = s[0] * k; p.card[1].v = s[1] * k;
+  p.finger = null; p.closes = false; run();
+}
+addEventListener('pointerup', e => letGo(e, false));
+addEventListener('pointercancel', e => letGo(e, true));
+$('menu').addEventListener('click', e => { const i = [...$('menu').children].indexOf(e.target.closest('button')); if (i >= 0) act(i); });
+$('page').addEventListener('click', e => { if (e.target.id === 'back') close(); else if (e.target.closest('#bar button')) say(`${e.target.textContent}: ${p.item.title}`); });
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') close();
+  if (!p || p.phase !== 'preview' || !['ArrowDown', 'ArrowUp', 'Tab'].includes(e.key)) return;
+  e.preventDefault();
+  const all = [...$('menu').children], at = all.indexOf(document.activeElement), back = e.key === 'ArrowUp' || e.shiftKey;
+  all[(at + (back ? -1 : 1) + all.length) % all.length].focus();
+});
+</script>
+</html>

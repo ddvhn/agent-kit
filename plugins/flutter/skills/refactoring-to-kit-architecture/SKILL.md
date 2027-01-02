@@ -1,6 +1,6 @@
 ---
 name: refactoring-to-kit-architecture
-description: Migrate an existing Flutter app onto the kit architecture step by step, every commit green. Use when an app does not follow the kit layout and should move there.
+description: Migrate an existing Flutter app onto the kit architecture step by step, every commit green. Use when an app does not follow the kit layout.
 ---
 
 # Refactoring to the kit architecture

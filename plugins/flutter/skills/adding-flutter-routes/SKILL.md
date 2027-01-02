@@ -1,6 +1,6 @@
 ---
 name: adding-flutter-routes
-description: Add or change typed go_router routes, parameters, tabs, modals, and redirects. Use when adding a screen or route, passing parameters, returning a result, or changing the redirect.
+description: Add or change typed go_router routes, parameters, tabs, modals, and redirects. Use when adding a screen or route, passing parameters, or returning a result.
 ---
 
 # Adding Flutter routes (typed go_router)

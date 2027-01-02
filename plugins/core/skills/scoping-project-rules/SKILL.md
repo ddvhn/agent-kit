@@ -1,6 +1,6 @@
 ---
 name: scoping-project-rules
-description: Split a repository's CLAUDE.md and .claude/rules into path-scoped files so sessions load less. Use when loaded rules grow past the budget or the user asks to slim rules.
+description: Split a repository's CLAUDE.md and .claude/rules into path-scoped files so sessions load less. Use when rules grow past the budget or to slim rules.
 ---
 
 # Scoping project rules
